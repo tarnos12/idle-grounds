@@ -92,4 +92,24 @@ MonoBehaviour:
     - {fileID: -8489687713449919483, guid: 81128b0c74c046c4db5299600a7ed304, type: 3}
     realArt: 0
     overlay: []
+  - key: base
+    sprite: {fileID: 21300000, guid: ddd752f3d1c3f3d429f640fecb853d53, type: 3}
+    frames: []
+    realArt: 0
+    overlay: []
+  - key: layer_front
+    sprite: {fileID: 21300000, guid: 2880ec7ba3bbf8a459e3b0bd2a7ac9d9, type: 3}
+    frames: []
+    realArt: 0
+    overlay: []
+  - key: layer_press
+    sprite: {fileID: 21300000, guid: 5b8205f15dea9dd4a97bf5ebc2ff6667, type: 3}
+    frames: []
+    realArt: 0
+    overlay: []
+  - key: layer_wheel
+    sprite: {fileID: 21300000, guid: a3b4ce37b12e6d04db85d4b14b78ecd5, type: 3}
+    frames: []
+    realArt: 0
+    overlay: []
   prefabOverride: {fileID: 0}

@@ -1,0 +1,9 @@
+Idle Grounds v6.49 — L1R3 final moving-part layer round (buildings)
+
+Draw order / motion
+- Paper Mill: base -> wheel (pivot 36,172; continuous rotation) -> press (pivot 101,139; vertical stroke) -> previously accepted front layer.
+- Infusion Array: base -> crystal (pivot 96,83; bob 3 px).
+- Loom: base -> shuttle (pivot 79,160; horizontal slide +/-8 px).
+- Mill: base -> beam (pivot 104,153; swing +/-15 degrees).
+
+All PNGs preserve native pixels, P01-P40 only, and binary alpha. The previously accepted Paper Mill front layer is intentionally omitted.

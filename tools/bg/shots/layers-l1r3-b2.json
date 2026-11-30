@@ -1,0 +1,11 @@
+{
+  "mode": "play", "width": 1920, "height": 1080, "warmupFrames": 60, "ui": false, "save": "",
+  "shots": [
+    { "name": "l1r3_b2_t0", "island": "center", "x": -13, "y": 7, "size": 4.21875, "frames": 12,
+      "act": ["mute", "welcomeClose", "built:mill@center,36,30", "built:infusion_array@center,36,35", "working:mill@center", "working:infusion_array@center", "animTime:0.0"] },
+    { "name": "l1r3_b2_t1", "island": "center", "x": -13, "y": 7, "size": 4.21875, "frames": 4, "act": ["mute", "animTime:0.17"] },
+    { "name": "l1r3_b2_t2", "island": "center", "x": -13, "y": 7, "size": 4.21875, "frames": 4, "act": ["mute", "animTime:0.33"] },
+    { "name": "l1r3_b2_t3", "island": "center", "x": -13, "y": 7, "size": 4.21875, "frames": 4, "act": ["mute", "animTime:0.5"] },
+    { "name": "l1r3_b2_t4", "island": "center", "x": -13, "y": 7, "size": 4.21875, "frames": 4, "act": ["mute", "animTime:0.67"] }
+  ]
+}
