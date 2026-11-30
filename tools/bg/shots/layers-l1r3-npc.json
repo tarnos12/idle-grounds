@@ -1,0 +1,10 @@
+{
+  "mode": "play", "width": 1920, "height": 1080, "warmupFrames": 60, "ui": false, "save": "",
+  "shots": [
+    { "name": "l1r3_npc_t0", "island": "center", "x": -11.6, "y": 9.8, "size": 2.1, "frames": 12,
+      "act": ["mute", "welcomeClose", "animPreview:npc_kang@center,36,31", "animPreview:npc_xuan@center,36,33", "animPreview:npc_he@center,36,35", "animPreview:npc_yao@center,36,37", "animTime:0.0"] },
+    { "name": "l1r3_npc_t1", "island": "center", "x": -11.6, "y": 9.8, "size": 2.1, "frames": 4, "act": ["mute", "animTime:0.25"] },
+    { "name": "l1r3_npc_t2", "island": "center", "x": -11.6, "y": 9.8, "size": 2.1, "frames": 4, "act": ["mute", "animTime:0.5"] },
+    { "name": "l1r3_npc_t3", "island": "center", "x": -11.6, "y": 9.8, "size": 2.1, "frames": 4, "act": ["mute", "animTime:0.75"] }
+  ]
+}

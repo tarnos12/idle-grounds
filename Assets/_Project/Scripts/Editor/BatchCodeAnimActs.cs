@@ -9,6 +9,7 @@ namespace IdleGrounds.Editor
 {
     /// <summary>
     /// Shot acts for the code animation layer (art reviews; editor only, nothing is saved to the scene or the game state):
+    ///   mute                      editor audio master mute + AudioListener.volume 0 (add as the first act of every review spec)
     ///   animTime:SECONDS          pin <see cref="CodeAnimClock"/> (deterministic frames; negative = live time again)
     ///   calm:1|0                  calm motion on / off for this Play session (in memory; PlayerPrefs are not written)
     ///   animPreview:KEY@island,row,col   temporary still + CodeAnimator for a key without a gameplay view (Shrine, NPCs):
@@ -36,6 +37,7 @@ namespace IdleGrounds.Editor
             switch (name)
             {
                 case "animTime": CodeAnimClock.Override = F(arg); return true;
+                case "mute": EditorUtility.audioMasterMute = true; AudioListener.volume = 0f; return true;   // owner rule: Play for reviews is always silent
                 case "calm":
                 {
                     // review only: calm motion on (calm:1) / off (calm:0) for this Play session, in memory; PlayerPrefs are not

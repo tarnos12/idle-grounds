@@ -1,6 +1,6 @@
 {
   "title": "Idle Grounds: plan",
-  "updated": "2026-11-30 16:44",
+  "updated": "2026-11-30 17:05",
   "source": "Source of truth: docs/Design/plan.json, edited with tools/plan/set-task.cjs.",
   "statusMeaning": {
     "task": {
@@ -626,10 +626,9 @@
         {
           "title": "Layers L1R3: one more ChatGPT round for the failed moving-part layers",
           "detail": "Owner pick 2026-11-09 (layers_finish = one more ChatGPT try). Art director writes the L1R3 request on Drive: Paper Mill wheel (8 paddles) + press outline + base, Kang base + raised sleeved arm, Xuan base, plus the B3/Creatures layers that failed the same way. Then in-game art reviewer reviews.",
-          "status": "in-progress",
+          "status": "done",
           "size": "M",
-          "owner": "Claude",
-          "now": "in-game art reviewer reviews Layers-64-007/008 (task copy l1r3)"
+          "owner": "Claude"
         },
         {
           "title": "Auto tiles: ChatGPT draws Unity auto-tile sets per island (ground, grass, path, walls)",

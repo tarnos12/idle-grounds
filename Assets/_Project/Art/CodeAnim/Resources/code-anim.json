@@ -87,7 +87,9 @@
       "effects": [
         { "type": "glow", "name": "rune ring", "rect": [0, 140, 192, 116], "masks": [ { "hue": [165, 205], "sat": [0.2, 1], "val": [0.55, 1] } ],
           "colorA": "#5ED4E8", "colorB": "#C4F6FF", "alpha": [0.25, 0.75], "period": 2.4, "additive": true },
-        { "type": "glow", "name": "crystal and lamps", "rect": [0, 50, 192, 90], "masks": [ { "hue": [165, 205], "sat": [0.2, 1], "val": [0.55, 1] } ],
+        { "type": "glow", "name": "lamp left", "rect": [0, 50, 66, 90], "masks": [ { "hue": [165, 205], "sat": [0.2, 1], "val": [0.55, 1] } ],
+          "colorA": "#5ED4E8", "colorB": "#FFFFFF", "alpha": [0, 0.5], "period": 2.4, "phase": 0.5, "additive": true, "note": "lamps only: the glow is cut from the still, so it must not cover the old crystal (L1R3: the crystal is the bobbing layer)" },
+        { "type": "glow", "name": "lamp right", "rect": [126, 50, 66, 90], "masks": [ { "hue": [165, 205], "sat": [0.2, 1], "val": [0.55, 1] } ],
           "colorA": "#5ED4E8", "colorB": "#FFFFFF", "alpha": [0, 0.5], "period": 2.4, "phase": 0.5, "additive": true },
         { "type": "layer", "name": "crystal", "sprite": "crystal", "pivot": [96, 83], "note": "bobs 3 px up and back ([dx, dy] per step)",
           "offsets": [0, 0, 0, -1, 0, -2, 0, -3, 0, -3, 0, -2, 0, -1, 0, 0] }
@@ -510,7 +512,7 @@
         { "type": "shift", "name": "nod", "onlyWithoutLayers": true, "rect": [24, 14, 19, 26], "axis": "y", "offsets": [0, 1, 2, 1] },
         { "type": "flicker", "name": "head lamp", "sprite": "mask", "rect": [30, 19, 8, 9], "masks": [ { "hue": [20, 62], "sat": [0.3, 1], "val": [0.8, 1] } ],
           "colorA": "#FF8A1F", "alpha": [0, 0.5], "additive": true, "offsets": [0, 1, 2, 1] },
-        { "type": "layer", "name": "arm", "sprite": "arm", "note": "pose swap rest / raised (brow wipe)", "poses": ["", "raised", "raised", ""] }
+        { "type": "layer", "name": "arm", "sprite": "arm", "note": "pose swap rest / raised (in-house raised arm L1R3: the whole arm swung 30 deg out about the shoulder)", "poses": ["", "raised", "raised", ""] }
       ]
     },
     {
@@ -579,11 +581,11 @@
     },
     {
       "key": "npc_yao",
-      "note": "Still npc_yao@64 (Creatures-64-004). The pup's tail wags +/-12 deg about the root (11,71) from npc_yao_layer_pup_tail (ART-SPEC 3.9.8); until the layer and the base pass, the tail tip sways 2 px in code.",
+      "note": "Still npc_yao@64 (Creatures-64-004). The pup's tail wags +/-12 deg about the root (10,84) from npc_yao_layer_pup_tail (ART-SPEC 3.9.8); until the layer and the base pass, the tail tip sways 2 px in code.",
       "still": [64, 96], "fps": 4, "steps": 4, "play": "always",
       "effects": [
         { "type": "sway", "name": "tail sway", "onlyWithoutLayers": true, "rect": [2, 72, 7, 18], "pivot": [8, 72], "axis": "x", "offsets": [0, 2, 0, -2] },
-        { "type": "layer", "name": "pup_tail", "sprite": "pup_tail", "note": "wag: turns about the tail root (pivot from NOTES.txt)", "pivot": [11, 71], "angles": [0, 12, 0, -12] }
+        { "type": "layer", "name": "pup_tail", "sprite": "pup_tail", "note": "wag: turns about the tail root (10,84), in-house tail layer (L1R3)", "pivot": [10, 84], "angles": [0, 12, 0, -12] }
       ]
     },
     {
