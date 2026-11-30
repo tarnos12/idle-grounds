@@ -1,6 +1,6 @@
 {
   "title": "Idle Grounds: plan",
-  "updated": "2026-11-30 16:30",
+  "updated": "2026-11-30 16:44",
   "source": "Source of truth: docs/Design/plan.json, edited with tools/plan/set-task.cjs.",
   "statusMeaning": {
     "task": {
@@ -634,10 +634,9 @@
         {
           "title": "Auto tiles: ChatGPT draws Unity auto-tile sets per island (ground, grass, path, walls)",
           "detail": "Owner pick 2026-11-09 (tiles_finish note): replace hand-placed tile pieces with Unity auto tiles (Rule Tiles). Art director defines the auto-tile template (layout, sizes, which sets each island needs) and requests it; feature builder wires Rule Tiles into the island builder; first for the 4 failing future islands, then where it helps on built ones.",
-          "status": "in-progress",
+          "status": "done",
           "size": "L",
-          "owner": "Claude",
-          "now": "in-game art reviewer reviews Islands-071..074 on the dual grid (task copy at1)"
+          "owner": "Claude"
         },
         {
           "title": "Auto tiles: dual-grid builder for the Wang-16 sheets (feature builder)",
