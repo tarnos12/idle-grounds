@@ -1,8 +1,8 @@
 # Idle Grounds: plan
 
-Updated 2026-11-09 17:50. Source of truth: docs/Design/plan.json, edited with tools/plan/set-task.cjs. Do not edit PLAN.md by hand: edit plan.json and run `node tools/plan/build-plan.cjs`.
+Updated 2026-11-30 16:41. Source of truth: docs/Design/plan.json, edited with tools/plan/set-task.cjs. Do not edit PLAN.md by hand: edit plan.json and run `node tools/plan/build-plan.cjs`.
 
-**73 of 97 tasks done**, 4 in progress, 1 to do, 4 blocked, 15 waiting.
+**76 of 97 tasks done**, 4 in progress, 0 to do, 4 blocked, 13 waiting.
 
 ## Being worked on now
 
@@ -10,7 +10,7 @@ Updated 2026-11-09 17:50. Source of truth: docs/Design/plan.json, edited with to
 - **M3** Designer team visual pass: find and fix what makes the game look off: Batch A done; waiting for your answers (batch B) and sending the art request (batch C)
 - **M3** Art redo: dragon_stir@64, icicle underside, snowfall loop (Creatures-64-007 / Islands-066 / FX-009 rejections): Islands-070 accepted in game 2026-10-27 (v6.32)
 - **M3** Art redo: icicle underside (Islands-066 / -068 rejections; dragon_stir + snowfall passed in v6.26): Islands-070 accepted in game 2026-10-27 (v6.32)
-- **M3** Fishing: fish and algae only in the drawn pond, same pace: feature builder changes the Sim spawn zone
+- **M3** Layers L1R3: one more ChatGPT round for the failed moving-part layers: in-game art reviewer reviews Layers-64-007/008 (task copy l1r3)
 - **M7** Owner tests APK round 2: APK round 2 on Drive
 
 | # | Milestone | Gate | Status | Tasks done |
@@ -18,7 +18,7 @@ Updated 2026-11-09 17:50. Source of truth: docs/Design/plan.json, edited with to
 | M1 | Unity port of the browser game |  | Done | 2 / 2 |
 | M2 | Balance and onboarding |  | Done | 3 / 3 |
 | M2b | Island requesters replace ascension (ADR 0007, accepted) |  | Waiting | 3 / 8 |
-| M3 | 3/4 world look (ADR 0005) |  | In progress | 56 / 70 |
+| M3 | 3/4 world look (ADR 0005) |  | In progress | 59 / 70 |
 | M4 | Art coverage |  | Later | 2 / 4 |
 | M5 | Builds and tech health |  | Waiting | 2 / 3 |
 | M6 | Agent team and background copy |  | In progress | 2 / 2 |
@@ -141,11 +141,11 @@ Give every Island the agreed 3/4 look: cliff walls, side faces, hanging undersid
 | Done | Code: decor motion + per-island decor swap | Step D integrator notes (ART-SPEC 3.9.8): code-anim hook for decor (edge-ring DecorMotion + NodeView decor rings; variant frames baked per frame, mirror-correct overlays, wind-wave phase, zero GC, calm = still); entries deco_tree / deco_pine_snow / deco_snow_props_64x96 (+#0 lantern) / deco_snow_props_128x128 that only match the @64 frame sizes; glints auto-picked from snow texels; size aliases in 32-px world units so island-decor.json props/bigProps (deco_snow_props_32x48 / _64x64) take the @64 strips when they land. Decor rings exist on Center only (Sim + SaveCodec), so no green trees on Fishing: no per-Island swap needed there (Sim test guards it). | Claude |
 | Done | Art review: step C repairs 3 Nodes-64-018..021 (bamboo, reedbed, boneheap, soulvine, moonshrub) | In-game art reviewer: diff each against its _v2_REJECTED (frame 0 identical, only named rows change; soulvine vs v2), integrate Grove/Celestial nodes that pass and Play intact/after hit; Lotus/Ravine validated on previews; 3rd failure of bamboo/reeds/boneheap/moonshrub = rejected 3x, awaiting orchestrator (in-house pixel fix proposed). | Claude |
 | Done | Art review: step D repairs Trees-64-003/-004 (deco_tree, deco_pine_snow) + soul vine Nodes-64-022 | In-game art reviewer: pull each zip alone, diff against the rejected files, integrate accepted trees, rebuild the edge ring, Play on Center and Fishing; soul vine on a Ravine preview. Props-64-003/-004 are a separate review. | Claude |
-| Waiting | Layers L1R3: one more ChatGPT round for the failed moving-part layers | Owner pick 2026-11-09 (layers_finish = one more ChatGPT try). Art director writes the L1R3 request on Drive: Paper Mill wheel (8 paddles) + press outline + base, Kang base + raised sleeved arm, Xuan base, plus the B3/Creatures layers that failed the same way. Then in-game art reviewer reviews. | Claude |
-| Waiting | Auto tiles: ChatGPT draws Unity auto-tile sets per island (ground, grass, path, walls) | Owner pick 2026-11-09 (tiles_finish note): replace hand-placed tile pieces with Unity auto tiles (Rule Tiles). Art director defines the auto-tile template (layout, sizes, which sets each island needs) and requests it; feature builder wires Rule Tiles into the island builder; first for the 4 failing future islands, then where it helps on built ones. | Claude |
-| To do | Auto tiles: dual-grid builder for the Wang-16 sheets (feature builder) | ART-SPEC §3.10.3 contract: import 128x160 sheets as 32x32 sprites (layout L = [[10,13,12,4],[14,15,7,9],[3,11,5,2],[8,6,1,0]] + F0-F3), display tilemap Auto_<terrain> offset (-0.5,-0.5) fed from a data cell set / hidden data tilemap, overlays at the Macro slot, water 3, path 4, side-face strip frame = cellY mod 4, menu Rebuild Auto Tiles, EditMode test 2x2 block -> [8,12,4]/[10,15,5]/[2,3,1]. Can start now on the template alpha (docs/art/reference/autotile) as placeholder art; preview Island for the AT1 review. | Claude |
+| In progress | Layers L1R3: one more ChatGPT round for the failed moving-part layers **(NOW)** | Owner pick 2026-11-09 (layers_finish = one more ChatGPT try). Art director writes the L1R3 request on Drive: Paper Mill wheel (8 paddles) + press outline + base, Kang base + raised sleeved arm, Xuan base, plus the B3/Creatures layers that failed the same way. Then in-game art reviewer reviews. | Claude |
+| Done | Auto tiles: ChatGPT draws Unity auto-tile sets per island (ground, grass, path, walls) | Owner pick 2026-11-09 (tiles_finish note): replace hand-placed tile pieces with Unity auto tiles (Rule Tiles). Art director defines the auto-tile template (layout, sizes, which sets each island needs) and requests it; feature builder wires Rule Tiles into the island builder; first for the 4 failing future islands, then where it helps on built ones. | Claude |
+| Done | Auto tiles: dual-grid builder for the Wang-16 sheets (feature builder) | ART-SPEC §3.10.3 contract: import 128x160 sheets as 32x32 sprites (layout L = [[10,13,12,4],[14,15,7,9],[3,11,5,2],[8,6,1,0]] + F0-F3), display tilemap Auto_<terrain> offset (-0.5,-0.5) fed from a data cell set / hidden data tilemap, overlays at the Macro slot, water 3, path 4, side-face strip frame = cellY mod 4, menu Rebuild Auto Tiles, EditMode test 2x2 block -> [8,12,4]/[10,15,5]/[2,3,1]. Can start now on the template alpha (docs/art/reference/autotile) as placeholder art; preview Island for the AT1 review. | Claude |
 | Done | Apply in-house pixel fixes: 6 nodes + fox, boar, wolf | Owner pick 2026-11-09 (nodes_finish = use our fixes). Apply the prepared candidates (bamboo 1x1/2x2, reed bed 1x1/2x2, bone heap, soul vine leaves, fox 98 px, boar, wolf 33 px), integrate the ones whose islands exist (bamboo, fox, boar), check in Play; rest validated as previews. | Claude |
-| In progress | Fishing: fish and algae only in the drawn pond, same pace **(NOW)** | Owner pick 2026-11-09 (fish_zone = pond_zone). Spawn fish/algae and the Algae Farm water rule only on pond cells; rebalance spawn targets so the fishing pace stays the same (playthrough bot before/after). | Claude |
+| Done | Fishing: fish and algae only in the drawn pond, same pace | Owner pick 2026-11-09 (fish_zone = pond_zone). Spawn fish/algae and the Algae Farm water rule only on pond cells; rebalance spawn targets so the fishing pace stays the same (playthrough bot before/after). | Claude |
 
 ## M4: Art coverage. Later
 
