@@ -1,0 +1,6 @@
+Idle Grounds v6.49 — AT1 Lotus Marsh auto tiles
+
+Import: Sprite Multiple, 32x32 grid, PPU 32, Point filtering, no compression, no mipmaps, centre pivot.
+Rows 0-3 are the fixed Wang-16 corner layout; row 4 contains F0-F3. T15 equals F0 exactly. Alpha matches the supplied templates byte-for-byte.
+Side-face strips (when present) are W at x0-17 and E at x46-63; row 127 wraps to row 0.
+Generated texture exploration was used as a visual reference; final files are deterministic palette-locked pixels painted into the supplied templates.
