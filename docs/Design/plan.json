@@ -1,6 +1,6 @@
 {
   "title": "Idle Grounds: plan",
-  "updated": "2026-11-30 16:29",
+  "updated": "2026-11-30 16:30",
   "source": "Source of truth: docs/Design/plan.json, edited with tools/plan/set-task.cjs.",
   "statusMeaning": {
     "task": {
@@ -412,10 +412,9 @@
         {
           "title": "Fix: fish and algae nodes surface on snow around the Fishing pond",
           "detail": "Seen in the snowy Fishing review 2026-10-26: water nodes spawn on the shore/snow, not only in the water.",
-          "status": "waiting",
+          "status": "done",
           "size": "S",
-          "owner": "Claude",
-          "blockedBy": "Not a placement bug: fish/algae spawn in zone 'centre' (43x43 cells, rows/cols 25-67, also the Algae Farm waterOnly area) while the drawn pond is 14x10 cells; needs a decision: bigger pond/lake vs a smaller 'pond' spawn zone (+ Algae Farm rule)"
+          "owner": "Claude"
         },
         {
           "title": "Review snowy Fishing P2 + P1 redo (Islands-055/056/057, Fixtures-007)",
