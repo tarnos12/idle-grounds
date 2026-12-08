@@ -1,6 +1,6 @@
 {
   "title": "Idle Grounds: plan",
-  "updated": "2026-12-08 00:12",
+  "updated": "2026-12-08 00:25",
   "source": "Source of truth: docs/Design/plan.json, edited with tools/plan/set-task.cjs.",
   "statusMeaning": {
     "task": {
@@ -738,10 +738,9 @@
         {
           "title": "Rebuild Windows + WebGL with the new island look",
           "detail": "Current builds predate the cliff walls and cloud sea.",
-          "status": "in-progress",
+          "status": "done",
           "size": "S",
-          "owner": "Claude",
-          "now": "release builder makes Windows + WebGL builds (task copy rel)"
+          "owner": "Claude"
         },
         {
           "title": "Keep the scene file under GitHub's 100 MB limit",
