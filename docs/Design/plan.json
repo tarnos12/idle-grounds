@@ -1,6 +1,6 @@
 {
   "title": "Idle Grounds: plan",
-  "updated": "2026-12-07 23:54",
+  "updated": "2026-12-08 00:01",
   "source": "Source of truth: docs/Design/plan.json, edited with tools/plan/set-task.cjs.",
   "statusMeaning": {
     "task": {
@@ -81,10 +81,17 @@
         {
           "title": "Close the Farm -> Grove gap (35-40 min, rule 8-30)",
           "detail": "Balance finding 2026-11-04 (docs/guides/balance.md): at human pace the Farm -> Grove Tribute gap is 35-40 min, above the ADR 0007 8-30 min rule. Tune Grove Tribute / Farm outputs so the gap is <= 30 min without moving the 2-3 h ending.",
+          "status": "done",
+          "size": "M",
+          "owner": "Claude"
+        },
+        {
+          "title": "Close the Grove -> Volcano gap (~52 min, rule 8-30)",
+          "detail": "After the Farm->Grove fix (bot order, 2026-12-08) the long wait moved: Volcano waits on Dragon 4, ~52 min after Grove. Tune Dragon 4 / Volcano Tribute so every gap is 8-30 min and the ending stays 2-3 h.",
           "status": "in-progress",
           "size": "M",
           "owner": "Claude",
-          "now": "balance designer tunes the gap (task copy gap)"
+          "now": "balance designer tunes Dragon 4 / Volcano (task copy gap2)"
         }
       ]
     },
