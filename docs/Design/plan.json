@@ -88,10 +88,9 @@
         {
           "title": "Close the Grove -> Volcano gap (~52 min, rule 8-30)",
           "detail": "After the Farm->Grove fix (bot order, 2026-12-08) the long wait moved: Volcano waits on Dragon 4, ~52 min after Grove. Tune Dragon 4 / Volcano Tribute so every gap is 8-30 min and the ending stays 2-3 h.",
-          "status": "waiting",
+          "status": "done",
           "size": "M",
-          "owner": "Claude",
-          "blockedBy": "Done on bg/gap2 (bot pays Volcano after Invest 2; gap 18.7/18.5/18.8 min), awaiting merge"
+          "owner": "Claude"
         }
       ]
     },
@@ -142,7 +141,7 @@
         },
         {
           "title": "Phase 5: balance to a ~3 h ending",
-          "detail": "Playthrough bot: greedy run 2:30-3:30, no-requests run under 4:15.",
+          "detail": "Playthrough bot: greedy run 2:30-3:30, no-requests run under 4:15. Note 2026-12-08: with 7 Islands the Volcano -> Celestial gap is 42-45 min (rule 8-30) and mid-run auto/hand is ~5x (seed 2 4.96); the 4 new Islands (Phase 4) fill this stretch - re-check all gaps + the ratio then.",
           "status": "waiting",
           "size": "M",
           "owner": "Claude",
