@@ -1,6 +1,6 @@
 {
   "title": "Idle Grounds: plan",
-  "updated": "2026-12-08 00:01",
+  "updated": "2026-12-08 00:12",
   "source": "Source of truth: docs/Design/plan.json, edited with tools/plan/set-task.cjs.",
   "statusMeaning": {
     "task": {
@@ -88,10 +88,10 @@
         {
           "title": "Close the Grove -> Volcano gap (~52 min, rule 8-30)",
           "detail": "After the Farm->Grove fix (bot order, 2026-12-08) the long wait moved: Volcano waits on Dragon 4, ~52 min after Grove. Tune Dragon 4 / Volcano Tribute so every gap is 8-30 min and the ending stays 2-3 h.",
-          "status": "in-progress",
+          "status": "waiting",
           "size": "M",
           "owner": "Claude",
-          "now": "balance designer tunes Dragon 4 / Volcano (task copy gap2)"
+          "blockedBy": "Done on bg/gap2 (bot pays Volcano after Invest 2; gap 18.7/18.5/18.8 min), awaiting merge"
         }
       ]
     },

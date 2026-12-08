@@ -351,6 +351,8 @@ namespace IdleGrounds.Sim.Tests
             // the Grove Tribute (wood + algae) is paid as soon as Invest 1 is done, not only when Dragon 4 needs herbs: Farm -> Grove gap rule 8-30 min
             if (!Sim.World.IsAreaUnlocked("grove")) yield return T("unlock grove", Unlock("grove"));
             yield return T("invest 2", Invest(2));
+            // the Volcano Tribute (iron bar 60) needs no Dragon 4: pay it after Invest 2, Grove -> Volcano gap rule 8-30 min
+            if (!Sim.World.IsAreaUnlocked("volcano")) yield return T("unlock volcano", Unlock("volcano"));
             // 3. awaken the dragon
             yield return T("dragon stage 4", FeedDragon(Cfg.dragonStages.Count));
             yield return T("invest 3", Invest(3));
