@@ -348,6 +348,8 @@ namespace IdleGrounds.Sim.Tests
             yield return T("hand upgrades", Upgrades());
             yield return T("invest 1", Invest(1));
             yield return T("spirit bridge", BridgeSetup());
+            // the Grove Tribute (wood + algae) is paid as soon as Invest 1 is done, not only when Dragon 4 needs herbs: Farm -> Grove gap rule 8-30 min
+            if (!Sim.World.IsAreaUnlocked("grove")) yield return T("unlock grove", Unlock("grove"));
             yield return T("invest 2", Invest(2));
             // 3. awaken the dragon
             yield return T("dragon stage 4", FeedDragon(Cfg.dragonStages.Count));

@@ -1,6 +1,6 @@
 {
   "title": "Idle Grounds: plan",
-  "updated": "2026-12-07 23:52",
+  "updated": "2026-12-08 00:00",
   "source": "Source of truth: docs/Design/plan.json, edited with tools/plan/set-task.cjs.",
   "statusMeaning": {
     "task": {
@@ -81,10 +81,10 @@
         {
           "title": "Close the Farm -> Grove gap (35-40 min, rule 8-30)",
           "detail": "Balance finding 2026-11-04 (docs/guides/balance.md): at human pace the Farm -> Grove Tribute gap is 35-40 min, above the ADR 0007 8-30 min rule. Tune Grove Tribute / Farm outputs so the gap is <= 30 min without moving the 2-3 h ending.",
-          "status": "in-progress",
+          "status": "waiting",
           "size": "M",
           "owner": "Claude",
-          "now": "balance designer tunes the gap (task copy gap)"
+          "blockedBy": "published, waiting for merge"
         }
       ]
     },
