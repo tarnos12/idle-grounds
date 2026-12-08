@@ -5,6 +5,8 @@ commit, git fetch first) live in `CLAUDE.md` — not repeated here.
 
 ## ▶ NEXT SESSION: start here
 
+**Grove -> Volcano gap closed (2026-12-08, balance designer, branch bg/gap2, not merged):** bot ordering again (Volcano Tribute is only iron_bar 60). `PlaythroughBot` pays it right after Invest 2. Seeds 777/1/2: gap 52 -> 18.7/18.5/18.8 min; endings 2:34:38/2:33:27/2:37:06; mid auto/hand 5.11/5.33/4.96 (at the 5x floor). No data change. Open: Volcano -> Celestial about 44 min (7-Island order). See balance.md.
+
 **Auto tiles AT2 requested (2026-12-08, art director, branch bg/at2, not merged; ART-SPEC v6.52 section 3.10.5):** 33 sheets for the 7 built Islands in `Idle-Grounds-Islands-075` (Center) ... `-081` (Celestial), Center first, same template as AT1 plus "no edge band on the sheet canvas border"; mirrored to Drive. Plan task "Auto tiles AT2" = waiting on ChatGPT. Next: when a zip lands, the in-game art reviewer checks it alone (AT1 checks + canvas-border band).
 **Farm -> Grove gap closed (2026-12-08, balance designer, branch bg/gap, not merged):** the 33-36 min gap was bot ordering (Grove only unlocked when Dragon 4 needed herbs). `PlaythroughBot` now pays the Grove Tribute right after the bridge step. Human seeds 777/1/2: gap 33.6/35.3/35.7 -> 21.4/21.9/22.7 min; ending 2:35:18/2:35:19/2:39:00 -> 2:34:39/2:33:30/2:37:15; mid auto/hand 7.2-7.7x. No game-data.json change. Gate: run.sh --all 177 passed, 1 skipped. Open: Grove -> Volcano about 52 min. See docs/guides/balance.md.
 
