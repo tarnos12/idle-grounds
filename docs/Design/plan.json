@@ -1,6 +1,6 @@
 {
   "title": "Idle Grounds: plan",
-  "updated": "2026-12-24 14:56",
+  "updated": "2026-12-24 15:39",
   "source": "Source of truth: docs/Design/plan.json, edited with tools/plan/set-task.cjs.",
   "statusMeaning": {
     "task": {
@@ -132,18 +132,16 @@
         {
           "title": "Phase 4: 4 new islands (Lotus Marsh, Thunder Crag, Azure Beast Ravine, Tribulation Peak) + their NPCs",
           "detail": "Nodes, Azure Wolf, 9 buildings, 12 items, 4 NPCs; placeholder art until delivered.",
-          "status": "waiting",
+          "status": "done",
           "size": "L",
-          "owner": "Claude",
-          "blockedBy": "merge"
+          "owner": "Claude"
         },
         {
           "title": "Phase 5: balance to a ~3 h ending",
           "detail": "Playthrough bot: greedy run 2:30-3:30, no-requests run under 4:15. Note 2026-12-08: with 7 Islands the Volcano -> Celestial gap is 42-45 min (rule 8-30) and mid-run auto/hand is ~5x (seed 2 4.96); the 4 new Islands (Phase 4) fill this stretch - re-check all gaps + the ratio then.",
-          "status": "waiting",
+          "status": "next",
           "size": "M",
-          "owner": "Claude",
-          "blockedBy": "After phase 4"
+          "owner": "Claude"
         },
         {
           "title": "Art for the shrine, NPCs and 4 new islands (ART-SPEC §3.7, 144 files)",
@@ -677,6 +675,13 @@
           "size": "L",
           "owner": "Claude",
           "blockedBy": "waiting on ChatGPT: AT2 request (Islands-075..081, 33 sheets, Center first) is in ART-SPEC 3.10.5 and on Drive"
+        },
+        {
+          "title": "New Islands look pass (Lotus, Thunder, Ravine, Tribulation)",
+          "detail": "Phase 4 ground is rough: blocky overlay patches at zoom-out, marsh water is a plain rectangle, Immortal Furnace uses the Pill Furnace icon. In-game art reviewer + art fixes in a bg copy.",
+          "status": "next",
+          "size": "M",
+          "owner": "Claude"
         }
       ]
     },
