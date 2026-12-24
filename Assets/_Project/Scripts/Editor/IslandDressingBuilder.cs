@@ -1370,6 +1370,60 @@ namespace IdleGrounds.Editor
             foreach (var v in tufts) busy.Add(v);
         }
 
+        static readonly Vector2Int[] N8 = { new Vector2Int(-1,-1), new Vector2Int(0,-1), new Vector2Int(1,-1), new Vector2Int(-1,0), new Vector2Int(1,0), new Vector2Int(-1,1), new Vector2Int(0,1), new Vector2Int(1,1) };
+
+        /// <summary>Majority filter (cell on when >= 5 of its 3 x 3 block is on).</summary>
+        static void SmoothMask(HashSet<Vector2Int> m, int passes)
+        {
+            for (int p = 0; p < passes; p++)
+            {
+                var cand = new HashSet<Vector2Int>(m);
+                foreach (var v in m) foreach (var n in N8) cand.Add(v + n);
+                var next = new HashSet<Vector2Int>();
+                foreach (var v in cand)
+                {
+                    int c = m.Contains(v) ? 1 : 0;
+                    foreach (var n in N8) if (m.Contains(v + n)) c++;
+                    if (c >= 5) next.Add(v);
+                }
+                m.Clear(); m.UnionWith(next);
+            }
+        }
+
+        static List<HashSet<Vector2Int>> Components(HashSet<Vector2Int> m)
+        {
+            var res = new List<HashSet<Vector2Int>>();
+            var seen = new HashSet<Vector2Int>();
+            foreach (var s0 in m)
+            {
+                if (!seen.Add(s0)) continue;
+                var comp = new HashSet<Vector2Int> { s0 };
+                var q = new Queue<Vector2Int>(); q.Enqueue(s0);
+                while (q.Count > 0)
+                {
+                    var v = q.Dequeue();
+                    foreach (var d in new[] { Vector2Int.up, Vector2Int.down, Vector2Int.left, Vector2Int.right })
+                        if (m.Contains(v + d) && seen.Add(v + d)) { comp.Add(v + d); q.Enqueue(v + d); }
+                }
+                res.Add(comp);
+            }
+            return res;
+        }
+
+        static HashSet<Vector2Int> KeepLargest(HashSet<Vector2Int> m)
+        {
+            var best = new HashSet<Vector2Int>();
+            foreach (var c in Components(m)) if (c.Count > best.Count) best = c;
+            return best;
+        }
+
+        static HashSet<Vector2Int> DropSmall(HashSet<Vector2Int> m, int min)
+        {
+            var r = new HashSet<Vector2Int>();
+            foreach (var c in Components(m)) if (c.Count >= min) r.UnionWith(c);
+            return r;
+        }
+
         /// <summary>
         /// ART-SPEC §3.10.3 auto tiles (ADR 0007 Phase 4 Islands): the biome's water sheet on its Region's water zone (Lotus Marsh)
         /// and its overlay sheet (grass / grit / earth) in low-frequency noise clusters of 2 x 2 cells on interior land, as dual-grid
@@ -1384,33 +1438,49 @@ namespace IdleGrounds.Editor
             var water = new HashSet<Vector2Int>();
             if (terrains.Contains("water") && def != null && cfg != null && !string.IsNullOrEmpty(def.waterZone))
             {
+                // organic pond: a rounded, noise-wobbled blob inside the zone rect(s) (the Sim zone stays the full rect)
                 foreach (var r in cfg.ZoneRects(def.waterZone))
+                {
+                    float cx = (r.c0 + r.c1 + 1) * 0.5f, cy = -(r.r0 + r.r1 + 1) * 0.5f;
+                    float hx = (r.c1 - r.c0 + 1) * 0.5f, hy = (r.r1 - r.r0 + 1) * 0.5f;
+                    var blob = new HashSet<Vector2Int>();
                     for (int row = r.r0; row <= r.r1; row++)
-                        for (int col = r.c0; col <= r.c1; col++) water.Add(new Vector2Int(col, -row - 1));
+                        for (int col = r.c0; col <= r.c1; col++)
+                        {
+                            float dx = Mathf.Abs(col + 0.5f - cx) / hx, dy = Mathf.Abs(-row - 0.5f - cy) / hy;
+                            float d = Mathf.Pow(dx, 2.6f) + Mathf.Pow(dy, 2.6f);
+                            float wob = (Fbm(col / 5f, row / 5f, seed + 523) - 0.5f) * 0.55f;
+                            if (d + wob < 0.98f) blob.Add(new Vector2Int(col, -row - 1));
+                        }
+                    SmoothMask(blob, 2);
+                    water.UnionWith(KeepLargest(blob));
+                }
                 AutoTileBuilder.BuildDisplay(root, biome, "water", water);
                 foreach (var v in water) busy.Add(v);
             }
             string overlay = null;
             foreach (var t in terrains) if (AutoTileBuilder.IsOverlay(t)) { overlay = t; break; }
             if (overlay == null) return false;
-            // 2 x 2 blocks (no single cells, steps of 2 cells) where a slow noise is high, one cell clear of the water
+            // big soft regions: per-cell low-frequency noise, majority-smoothed, small specks dropped (dual grid gives the edges)
             var cells = new HashSet<Vector2Int>();
             int x0 = int.MaxValue, x1 = int.MinValue, y0 = int.MaxValue, y1 = int.MinValue;
             foreach (var v in land) { x0 = Mathf.Min(x0, v.x); x1 = Mathf.Max(x1, v.x); y0 = Mathf.Min(y0, v.y); y1 = Mathf.Max(y1, v.y); }
-            for (int y = y0 - (y0 & 1); y <= y1; y += 2)
-                for (int x = x0 - (x0 & 1); x <= x1; x += 2)
+            var allowed = new HashSet<Vector2Int>();
+            for (int y = y0; y <= y1; y++)
+                for (int x = x0; x <= x1; x++)
                 {
-                    if (Fbm(x / 12f, y / 12f, seed + 311) < 0.66f) continue;      // sparse clusters: the fill stays the main read
+                    if (!interior(x, y)) continue;
                     bool ok = true;
-                    for (int dy = -1; dy <= 2 && ok; dy++)
-                        for (int dx = -1; dx <= 2 && ok; dx++)
+                    for (int dy = -2; dy <= 2 && ok; dy++)
+                        for (int dx = -2; dx <= 2 && ok; dx++)
                             if (water.Contains(new Vector2Int(x + dx, y + dy))) ok = false;
-                    for (int dy = 0; dy <= 1 && ok; dy++)
-                        for (int dx = 0; dx <= 1 && ok; dx++)
-                            if (!interior(x + dx, y + dy)) ok = false;
                     if (!ok) continue;
-                    for (int dy = 0; dy <= 1; dy++) for (int dx = 0; dx <= 1; dx++) cells.Add(new Vector2Int(x + dx, y + dy));
+                    allowed.Add(new Vector2Int(x, y));
+                    if (Fbm(x / 10f, y / 10f, seed + 311) > 0.56f) cells.Add(new Vector2Int(x, y));
                 }
+            SmoothMask(cells, 3);
+            cells.IntersectWith(allowed);
+            cells = DropSmall(cells, 40);
             AutoTileBuilder.BuildDisplay(root, biome, overlay, cells);
             return true;
         }
