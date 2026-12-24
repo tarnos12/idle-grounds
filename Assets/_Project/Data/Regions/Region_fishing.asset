@@ -29,10 +29,19 @@ MonoBehaviour:
     ry: 1
     islandCol: 125
     islandRow: 126
-    unlockSide: down
-    unlockCost:
-    - item: wood
-      qty: 120
+    tributeOrder: 2
+    tribute:
+    - item: iron_ore
+      qty: 15
+    - item: iron_bar
+      qty: 10
+    - item: brick
+      qty: 15
+    - item: plank
+      qty: 15
+    - item: spirit_stone
+      qty: 5
+    pathFrom: center
     tiers:
     - name: Koi
       hits: 0

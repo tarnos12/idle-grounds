@@ -29,12 +29,19 @@ MonoBehaviour:
     ry: 1
     islandCol: 8
     islandRow: 131
-    unlockSide: down-left
-    unlockCost:
-    - item: wood
-      qty: 150
-    - item: algae
-      qty: 100
+    tributeOrder: 4
+    tribute:
+    - item: wheat
+      qty: 20
+    - item: flour
+      qty: 15
+    - item: cloth
+      qty: 10
+    - item: rope
+      qty: 10
+    - item: glass
+      qty: 10
+    pathFrom: fishing
     tiers:
     - name: Spirit Herb
       hits: 2

@@ -18,7 +18,7 @@ namespace IdleGrounds.Editor
     ///   menu | settings (Menu on its Settings page) | font:OPTION_ID (Text font setting, applied live; kept in PlayerPrefs)
     ///   recipe:island,TYPE | link:island | bridge:island | pavilion:island   (first BUILT building of that type)
     ///   pairBridges:island (art reviews: the first two built Spirit Bridges there are paired in memory, 1st sends, 2nd receives)
-    ///   give:ITEM,N (hand) | clearHand
+    ///   give:ITEM,N (hand) | clearHand | tribute:island (pay Shrine Tributes in order up to it) | shrinePanel
     ///   flowerSpot:TYPE@island (log free spots whose footprint covers a flower decor tile) | demolishAt:island,row,col | drop:ITEM,N@island,row,col
     /// </summary>
     public static partial class Batch
@@ -232,6 +232,21 @@ namespace IdleGrounds.Editor
                     if (ar != null) foreach (var en in ar.enemies.ToArray()) runner.Sim.Combat.DamageEnemy(arg.Trim(), en, en.hp);
                     break;
                 }
+                case "tribute":   // ADR 0007: pay the Shrine's Tributes in order through the sim up to and incl. the Island (tribute:volcano), so the Sky Paths rise
+                {
+                    var sim = runner.Sim; string goal = arg.Trim();
+                    for (int guard = 0; guard < 60 && !sim.World.IsAreaUnlocked(goal); guard++)
+                    {
+                        string next = sim.NextIsland();
+                        if (next == null) break;
+                        foreach (var e in sim.UnlockRemaining(next)) sim.Hand.Add(e.item, Mathf.Min(e.qty, sim.Hand.Space()));
+                        sim.UnlockArea(next);
+                    }
+                    runner.State.hand.Clear();
+                    Debug.Log(Tag + "tribute " + goal + " -> next " + (sim.NextIsland() ?? "none"));
+                    break;
+                }
+                case "shrinePanel": build.OpenShrinePanel(runner.Sim.Shrine.Area, runner.Sim.Shrine.Building()); break;
                 case "unlockIsland":   // review only: mark an Island unlocked in the running game (unlockIsland:island), so its
                 {                      // nodes animate like in play (a locked Island freezes; surfaced fish only bob / ripple when unlocked)
                     runner.State.world.SetUnlocked(arg.Trim(), true);

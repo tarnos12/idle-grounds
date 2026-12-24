@@ -26,17 +26,22 @@ MonoBehaviour:
     surfaceWindow: 0
     tierSprite: 
     rx: 1
-    ry: 2
-    islandCol: 127
-    islandRow: 252
-    unlockSide: down
-    unlockCost:
-    - item: spirit_stone
-      qty: 40
-    - item: jade
-      qty: 20
+    ry: -1
+    islandCol: 125
+    islandRow: -128
+    tributeOrder: 6
+    tribute:
     - item: obsidian
-      qty: 60
+      qty: 15
+    - item: firestone
+      qty: 5
+    - item: glass
+      qty: 15
+    - item: jade
+      qty: 10
+    - item: spirit_stone
+      qty: 15
+    pathFrom: shrine
     tiers:
     - name: Star Fragment
       hits: 3

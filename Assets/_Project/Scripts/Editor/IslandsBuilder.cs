@@ -17,7 +17,7 @@ namespace IdleGrounds.Editor
     /// on the "Sky" sorting layer), camera clear colour = sky base (the abyss), the QiTrail
     /// world prefab + <see cref="QiTrailSync"/> (Runtime/QiTrails), <see cref="SkyWispViewSync"/>
     /// (Runtime/SkyWisps, reusing the Wisp prefab), the BridgePanel UI prefab under UI/Canvas wired into
-    /// BuildController, and the unlock steles' camera link. The Islands themselves: <see cref="WorldBuilder"/>.
+    /// BuildController, the ShrinePanel (ADR 0007) and <see cref="SkyPathSync"/> (Runtime/SkyPaths). The Islands themselves: <see cref="WorldBuilder"/>.
     /// </summary>
     public static class IslandsBuilder
     {
@@ -35,6 +35,7 @@ namespace IdleGrounds.Editor
             Directory.CreateDirectory(UiPrefabDir);
             BuildQiTrailPrefab();
             BuildBridgePanelPrefab();
+            BuildShrinePanelPrefab();
             AssetDatabase.SaveAssets();
             Debug.Log("[IdleGrounds] Island + bridge prefabs built.");
         }
@@ -45,6 +46,7 @@ namespace IdleGrounds.Editor
             EnsureShapes();
             Directory.CreateDirectory(UiPrefabDir);
             BuildBridgePanelPrefab();
+            BuildShrinePanelPrefab();
             AssetDatabase.SaveAssets();
         }
 
@@ -140,6 +142,56 @@ namespace IdleGrounds.Editor
             empty.gameObject.SetActive(false);
             panel.gameObject.SetActive(false);
             Save(root.gameObject, UiPrefabDir + "/BridgePanel.prefab");
+        }
+
+        /// <summary>Sky-Bridge Shrine panel (ADR 0007): header (icon, title, close), hint, one row per Island in Tribute order.</summary>
+        static void BuildShrinePanelPrefab()
+        {
+            var root = Stretch(NewUi("ShrinePanel", null));
+            var view = root.gameObject.AddComponent<ShrinePanelView>();
+            var panel = Chip(root, "Panel", new Color(UiPalette.Bg2.r, UiPalette.Bg2.g, UiPalette.Bg2.b, 0.97f), UiPalette.Line, raycast: true);
+            UiSkin.Attach(panel.gameObject, "ui_panel_jade");
+            panel.gameObject.AddComponent<UiDock>();
+            var prt = panel.rectTransform;
+            prt.anchorMin = new Vector2(0f, 0f); prt.anchorMax = new Vector2(1f, 0f);
+            prt.pivot = new Vector2(0.5f, 0f);
+            prt.sizeDelta = new Vector2(-24f, 100f);
+            prt.anchoredPosition = new Vector2(0f, 68f);
+            ColW(panel.gameObject, 14, 8);
+            Fit(panel.gameObject, false, true);
+
+            var head = NewUi("Header", prt);
+            Row(head.gameObject, 0, 0, 10);
+            var icon = Icon(head, "Icon", Emoji("ui_shrine"), 33);
+            var title = Label(head, "Title", "Sky-Bridge Shrine", 21f, UiPalette.Text, true);
+            Le(NewUi("Spacer", head), flexW: 1);
+            var close = SmallButton(head, "Close", "x", UiPalette.Text, 42, 36);
+            var hint = Wrap(Label(prt, "Hint", "", 18f, UiPalette.Muted, false));
+
+            var rows = NewUi("Islands", prt);
+            ColW(rows.gameObject, 0, 4);
+            Fit(rows.gameObject, false, true);
+            // row template: [island icon] "2. Fishing  [item] 3/15  [item] 0/10 ..."
+            var rowImg = Chip(rows, "RowTemplate", UiPalette.Panel, UiPalette.Line, raycast: false);
+            Row(rowImg.gameObject, 10, 3, 10);
+            Le(rowImg, -1, 38);
+            var sr = rowImg.gameObject.AddComponent<ShrineRow>();
+            sr.background = rowImg;
+            sr.icon = Icon(rowImg.rectTransform, "Icon", Emoji("ui_area_mine"), 26);
+            sr.label = Label(rowImg.rectTransform, "Label", "1. Mine", 18f, UiPalette.Text, true);
+            Le(sr.label, flexW: 1);
+            EditorUtility.SetDirty(sr);
+
+            Set(view, "panel", panel.gameObject);
+            Set(view, "icon", icon);
+            Set(view, "titleText", title);
+            Set(view, "hintText", hint);
+            Set(view, "rowsRoot", rows);
+            Set(view, "rowTemplate", sr);
+            Set(view, "closeButton", close);
+            rowImg.gameObject.SetActive(false);
+            panel.gameObject.SetActive(false);
+            Save(root.gameObject, UiPrefabDir + "/ShrinePanel.prefab");
         }
 
         // ------------------------------------------------------------------ scene
@@ -371,8 +423,11 @@ namespace IdleGrounds.Editor
             Set(sw, "prefab", AssetDatabase.LoadAssetAtPath<WispView>(WorldPrefabDir + "/Wisp.prefab"));
             Set(sw, "root", skyRoot.transform);
 
-            var signs = Object.FindFirstObjectByType<UnlockSignSync>();
-            if (signs != null && camCtl != null) Set(signs, "cameraController", camCtl);
+            // Sky Paths (ADR 0007): jade paths to the open Islands, from the delivered fx_sky_path_* tiles
+            var pathsRoot = FindOrCreate("SkyPaths", runtime);
+            var spth = Ensure<SkyPathSync>(pathsRoot);
+            Set(spth, "runner", runner);
+            Set(spth, "root", pathsRoot.transform);
 
             var canvas = GameObject.Find("UI/Canvas");
             var bc = Object.FindFirstObjectByType<BuildController>();
@@ -384,6 +439,12 @@ namespace IdleGrounds.Editor
                 var panel = go.GetComponent<BridgePanelView>();
                 Set(panel, "runner", runner);
                 if (bc != null) Set(bc, "bridgePanel", panel);
+                var oldShrine = canvas.transform.Find("ShrinePanel");
+                if (oldShrine != null) Object.DestroyImmediate(oldShrine.gameObject);
+                var sgo = (GameObject)PrefabUtility.InstantiatePrefab(AssetDatabase.LoadAssetAtPath<GameObject>(UiPrefabDir + "/ShrinePanel.prefab"), canvas.transform);
+                Set(sgo.GetComponent<ShrinePanelView>(), "runner", runner);
+                if (bc != null) Set(bc, "shrinePanel", sgo.GetComponent<ShrinePanelView>());
+                sgo.transform.SetSiblingIndex(go.transform.GetSiblingIndex() + 1);
                 // keep the bottom bar + hand cursor on top
                 var pav = canvas.transform.Find("PavilionPanel");
                 if (pav != null) go.transform.SetSiblingIndex(pav.GetSiblingIndex() + 1);

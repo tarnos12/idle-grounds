@@ -26,11 +26,14 @@ MonoBehaviour:
   dragon: {fileID: 1761070528920596416, guid: c98cb8a1b3adaa446873d139bad561ed, type: 3}
   spiritBridge: {fileID: 5269814933747387364, guid: 742c0ff1af845c54c9ab855267114f44, type: 3}
   heavenlyGate: {fileID: 3417318820931048896, guid: fd598abc3a63e654699901b40daa220d, type: 3}
+  skyShrine: {fileID: 8337992526667303513, guid: 6891b110f12b88b4290e5a3d60d9a0a5, type: 3}
   entries:
   - type: center
     prefab: {fileID: 6178716484569919784, guid: f2fc56723b16f69448ba63f28f3a047a, type: 3}
   - type: dragon
     prefab: {fileID: 1761070528920596416, guid: c98cb8a1b3adaa446873d139bad561ed, type: 3}
+  - type: sky_shrine
+    prefab: {fileID: 8337992526667303513, guid: 6891b110f12b88b4290e5a3d60d9a0a5, type: 3}
   - type: workbench
     prefab: {fileID: 1640764719475180201, guid: fccc4783044fd6147b7b64503de8ade8, type: 3}
   - type: kiln

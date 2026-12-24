@@ -30,8 +30,9 @@ MonoBehaviour:
     ry: 0
     islandCol: 123
     islandRow: 0
-    unlockSide: 
-    unlockCost: []
+    tributeOrder: 0
+    tribute: []
+    pathFrom: 
     tiers:
     - name: Oak
       hits: 3

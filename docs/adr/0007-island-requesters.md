@@ -182,6 +182,12 @@ removed), ART-SPEC §3.7 (≈140 new keys; perk/vow/AP art retired).
 1. **Data + removal:** tables above, importer, delete perks/vows/offerings/Prestige + their UI, Heavenly Gate ending,
    SaveCodec migration + tests. The game stays playable on 7 Islands (old order until step 2).
 2. **Shrine:** Sky-Bridge Shrine, fixed order, Celestial north, Sky Paths, quest/milestone retarget, ShrineTests.
+   *Built 2026-12-24 (bg/phase2):* building `sky_shrine` (5x5, Center col 44 row 1, indestructible, game-data `SHRINE`);
+   right-click feeds item by item, left-click opens the Shrine panel (order, next Island paid/need, later ones greyed);
+   unlock steles removed. Celestial's scene place mirrors the Center -> Fishing row spacing (y +221; menu World/Place
+   Celestial North; Respace now uses a north row). Sky Paths: `SkyPathSync` from the FX-007/-008 tiles, under both
+   coasts, raised with fx_sky_path_raise when an Island opens. Save schema 3: installments toward the next Island
+   are kept (capped at its Tribute), all others are refunded as ground items before the Shrine.
 3. **Requesters (7 existing Islands):** RequesterSystem, Request panel, feeding, 7 NPCs, their 21 rewards, bonus
    wiring, RequesterTests (select/installments/rewards/bonus/save round-trip/veteran migration).
 4. **New Islands:** 4 AREAS in IslandsBuilder (after the Game.unity split, M5), nodes, Azure Wolf, 6 on-unlock and

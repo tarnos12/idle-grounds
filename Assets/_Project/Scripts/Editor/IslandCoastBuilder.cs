@@ -1339,8 +1339,30 @@ namespace IdleGrounds.Editor
         [MenuItem("Idle Grounds/World/Respace Islands (from coasts)")]
         public static void RespaceMenu() { Respace(); MarkDirty(); }
 
+        /// <summary>ADR 0007 Phase 2: moves only Celestial Peak north of the Center, mirroring the scene's own Center ->
+        /// Fishing row spacing (the other Islands keep their tuned places; Respace would re-derive them all from the coasts).</summary>
+        [MenuItem("Idle Grounds/World/Place Celestial North (ADR 0007)")]
+        public static void PlaceCelestialNorthMenu()
+        {
+            Island center = null, fishing = null, celestial = null;
+            foreach (var i in Islands())
+            {
+                if (i.islandKey == "center") center = i;
+                else if (i.islandKey == "fishing") fishing = i;
+                else if (i.islandKey == "celestial") celestial = i;
+            }
+            if (center == null || celestial == null) return;
+            var c = center.transform.position;
+            float step = fishing != null ? c.y - fishing.transform.position.y : Cells * 2f;
+            celestial.transform.position = new Vector3(c.x, c.y + step, 0f);
+            EditorUtility.SetDirty(celestial.transform);
+            MarkDirty();
+            Debug.Log("[IdleGrounds] Celestial Peak placed north of the Center at y=" + (c.y + step));
+        }
+
         /// <summary>
-        /// Re-spaces the Island GameObjects on the original 3x3 neighbour layout so there are at least
+        /// Re-spaces the Island GameObjects on the neighbour layout (3 columns; Celestial Peak in a north row above the
+        /// Center since ADR 0007 Phase 2, the others as the original 3x3) so there are at least
         /// <see cref="CoastGap"/> cells of open sky between neighbouring coasts (incl. islets). The Center keeps its place;
         /// the scene stays the authority (GameRunner pushes the offsets to the sim).
         /// </summary>
@@ -1355,7 +1377,7 @@ namespace IdleGrounds.Editor
             {
                 { "farm", new Vector2Int(0, 0) }, { "center", new Vector2Int(1, 0) }, { "mine", new Vector2Int(2, 0) },
                 { "grove", new Vector2Int(0, 1) }, { "fishing", new Vector2Int(1, 1) }, { "volcano", new Vector2Int(2, 1) },
-                { "celestial", new Vector2Int(1, 2) },
+                { "celestial", new Vector2Int(1, -1) },     // ADR 0007: north of the Center, behind the Sky-Bridge Shrine
             };
             var ext = new Dictionary<string, (float l, float r, float t, float b)>();
             foreach (var kv in byKey)
@@ -1381,20 +1403,22 @@ namespace IdleGrounds.Editor
                 undersideExt[kv.Key] = c1x >= c0x ? UndersideExtent(c1x - c0x + 1) : 0f;
             }
             float MaxUnder(int row) { float m = 0f; foreach (var kv in grid) if (kv.Value.y == row && undersideExt.TryGetValue(kv.Key, out var u)) m = Mathf.Max(m, u); return m; }
-            var cx = new float[3]; var cy = new float[3];
+            var cx = new float[3]; var cy = new Dictionary<int, float>();
             var c0 = byKey["center"].transform.position;
             cx[1] = c0.x; cy[0] = c0.y;
             cx[0] = cx[1] - Cells - (MaxOver(0, 0, true, e => e.r) + MaxOver(1, 0, true, e => e.l) + CoastGap);
             cx[2] = cx[1] + Cells + (MaxOver(1, 0, true, e => e.r) + MaxOver(2, 0, true, e => e.l) + CoastGap);
-            cy[1] = cy[0] - Cells - (MaxOver(0, 0, false, e => e.b) + MaxOver(0, 1, false, e => e.t) + SkyGap + MaxUnder(0));
-            cy[2] = cy[1] - Cells - (MaxOver(0, 1, false, e => e.b) + MaxOver(0, 2, false, e => e.t) + SkyGap + MaxUnder(1));
+            // each row below the one above it: upper row's bottom overhang + lower row's top overhang + sky + the upper underside
+            float Gap(int upper) => MaxOver(0, upper, false, e => e.b) + MaxOver(0, upper + 1, false, e => e.t) + SkyGap + MaxUnder(upper);
+            cy[-1] = cy[0] + Cells + Gap(-1);
+            cy[1] = cy[0] - Cells - Gap(0);
             foreach (var kv in grid)
             {
                 if (!byKey.TryGetValue(kv.Key, out var isl)) continue;
                 isl.transform.position = new Vector3(Mathf.Round(cx[kv.Value.x]), Mathf.Round(cy[kv.Value.y]), 0f);
                 EditorUtility.SetDirty(isl.transform);
             }
-            Debug.Log("[IdleGrounds] Islands re-spaced: columns x=" + Mathf.Round(cx[0]) + "/" + Mathf.Round(cx[1]) + "/" + Mathf.Round(cx[2]) + ", rows y=" + Mathf.Round(cy[0]) + "/" + Mathf.Round(cy[1]) + "/" + Mathf.Round(cy[2]));
+            Debug.Log("[IdleGrounds] Islands re-spaced: columns x=" + Mathf.Round(cx[0]) + "/" + Mathf.Round(cx[1]) + "/" + Mathf.Round(cx[2]) + ", rows y=" + Mathf.Round(cy[-1]) + "/" + Mathf.Round(cy[0]) + "/" + Mathf.Round(cy[1]));
         }
     }
 }

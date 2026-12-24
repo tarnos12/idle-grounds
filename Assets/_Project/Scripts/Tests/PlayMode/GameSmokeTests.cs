@@ -20,7 +20,7 @@ namespace IdleGrounds.PlayMode.Tests
     public class GameSmokeTests
     {
         const string SceneName = "Game";
-        const string Center = "center", Farm = "farm";
+        const string Center = "center";
 
         byte[] savedBytes, savedTmpBytes;
 
@@ -259,25 +259,42 @@ namespace IdleGrounds.PlayMode.Tests
         // ------------------------------------------------------------------ 6. island + bridge
 
         [UnityTest, Timeout(60000)]
-        public IEnumerator Island_UnlockFarm_PairBridges_SkyWispLaunches()
+        public IEnumerator Island_ShrineTributeMine_SkyPath_PairBridges_SkyWispLaunches()
         {
+            const string Mine = "mine";
             S.quest.idx = Sim.Config.quests.Count;
-            // pay the Farm unlock from the hand
-            for (int i = 0; i < 20 && !Sim.World.IsAreaUnlocked(Farm); i++)
+            Assert.AreEqual(Mine, Sim.NextIsland(), "the Mine is the Shrine's first Tribute");
+            var shrine = Sim.Shrine.Building();
+            Assert.IsNotNull(shrine, "Sky-Bridge Shrine placed");
+            // ADR 0007: the Shrine panel lists the fixed order
+            var bc = Object.FindFirstObjectByType<BuildController>();
+            Assert.IsNotNull(bc.ShrinePanel, "ShrinePanel wired");
+            bc.OpenShrinePanel(Sim.Shrine.Area, shrine);
+            yield return null;
+            Assert.IsTrue(bc.ShrinePanelOpen, "Shrine panel open");
+            Assert.AreEqual(Sim.Config.ShrineOrder.Count, bc.ShrinePanel.Rows.Count, "one row per Island");
+            StringAssert.Contains("Mine", bc.ShrinePanel.Hint);
+            bc.CloseShrinePanel();
+            // pay the Mine Tribute from the hand (installments)
+            for (int i = 0; i < 20 && !Sim.World.IsAreaUnlocked(Mine); i++)
             {
-                var rem = Sim.UnlockRemaining(Farm);
+                var rem = Sim.UnlockRemaining(Mine);
                 foreach (var e in rem) Sim.Hand.Add(e.item, Mathf.Min(e.qty, Sim.Hand.Space()));
-                Sim.UnlockArea(Farm);
+                Sim.UnlockArea(Mine);
             }
-            Assert.IsTrue(Sim.World.IsAreaUnlocked(Farm), "Farm unlocked");
+            Assert.IsTrue(Sim.World.IsAreaUnlocked(Mine), "Mine unlocked");
             yield return null; yield return null;
-            Assert.IsTrue(GameRunner.Instance.IsUnlocked(Farm));
+            Assert.IsTrue(GameRunner.Instance.IsUnlocked(Mine));
+            var paths = Object.FindFirstObjectByType<SkyPathSync>();
+            Assert.IsNotNull(paths, "SkyPathSync");
+            Assert.IsTrue(paths.HasPath(Mine), "a Sky Path rose to the Mine");
+            Assert.Greater(paths.TileCount(Mine), 5, "the path spans the sky");
             Assert.IsTrue(Sim.IsBuildingUnlocked("spirit_bridge"), "bridge revealed with two Islands");
 
             var a = BuildViaHand(Center, "spirit_bridge");
-            var b = BuildViaHand(Farm, "spirit_bridge");
+            var b = BuildViaHand(Mine, "spirit_bridge");
             Assert.IsTrue(a.built && b.built, "both bridges built");
-            Assert.IsNull(Sim.PairBridges(Center, a.id, Farm, b.id), "pairing refused");
+            Assert.IsNull(Sim.PairBridges(Center, a.id, Mine, b.id), "pairing refused");
             Assert.AreSame(b, Sim.BridgePartner(Center, a));
 
             var sender = a.pairSends ? a : b;

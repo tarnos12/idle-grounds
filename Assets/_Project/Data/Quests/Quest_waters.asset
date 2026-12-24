@@ -16,8 +16,8 @@ MonoBehaviour:
     id: waters
     icon: "\U0001F3A3"
     name: Unlock the waters
-    desc: "Algae and Spring Water come from the Fishing Island \u2014 fly over the
-      sky to its unlock stele and pay it in wood."
+    desc: "Algae and Spring Water come from the Fishing Island \u2014 feed its Tribute
+      (iron, bricks, planks, spirit stones) to the Sky-Bridge Shrine."
     goalKind: 5
     goalItem: 
     goalStat: 
@@ -36,6 +36,6 @@ MonoBehaviour:
     builds: []
     target:
       area: fishing
-      kind: stele
+      kind: shrine
       id: 
   icon: {fileID: 21300000, guid: dcd597c0ce9f1be4fad79604e21b2f07, type: 3}

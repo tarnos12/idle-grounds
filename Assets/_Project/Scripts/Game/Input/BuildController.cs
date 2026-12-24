@@ -29,6 +29,8 @@ namespace IdleGrounds.Game
         [SerializeField] DragonDialogView dragonDialog;
         [Header("ADR 0003 Spirit Bridges")]
         [SerializeField] BridgePanelView bridgePanel;
+        [Header("ADR 0007 Sky-Bridge Shrine")]
+        [SerializeField] ShrinePanelView shrinePanel;
 
         IdleGroundsControls controls;
 
@@ -43,10 +45,12 @@ namespace IdleGrounds.Game
         public bool DragonDialogOpen => dragonDialog != null && dragonDialog.IsOpen;
         public bool BridgePanelOpen => bridgePanel != null && bridgePanel.IsOpen;
         public BridgePanelView BridgePanel => bridgePanel;
+        public bool ShrinePanelOpen => shrinePanel != null && shrinePanel.IsOpen;
+        public ShrinePanelView ShrinePanel => shrinePanel;
         public UpgradeTreeView UpgradeTree => upgradeTree;
         public PavilionPanelView PavilionPanel => pavilionPanel;
         public DragonDialogView DragonDialog => dragonDialog;
-        public bool AnyPanelOpen => BuildMenuOpen || RecipePickerOpen || LinkEditorOpen || PavilionOpen || BridgePanelOpen || UpgradeTreeOpen || DragonDialogOpen;
+        public bool AnyPanelOpen => BuildMenuOpen || RecipePickerOpen || LinkEditorOpen || PavilionOpen || BridgePanelOpen || ShrinePanelOpen || UpgradeTreeOpen || DragonDialogOpen;
         /// <summary>Building under the cursor (null in void / when over UI).</summary>
         public Building Hovered { get; private set; }
         public string HoveredArea { get; private set; }
@@ -100,7 +104,7 @@ namespace IdleGrounds.Game
         public void OpenBuildMenu()
         {
             Placing = null; Demolishing = false;
-            CloseRecipePicker(); CloseLinkEditor(); ClosePavilion(); CloseBridgePanel();
+            CloseRecipePicker(); CloseLinkEditor(); ClosePavilion(); CloseBridgePanel(); CloseShrinePanel();
             if (buildMenu != null) buildMenu.Open();
         }
 
@@ -144,6 +148,7 @@ namespace IdleGrounds.Game
             if (RecipePickerOpen) { CloseRecipePicker(); return true; }
             if (PavilionOpen) { pavilionPanel.Close(); return true; }
             if (BridgePanelOpen) { bridgePanel.Close(); return true; }
+            if (ShrinePanelOpen) { shrinePanel.Close(); return true; }
             if (LinkEditorOpen) { linkEditor.Escape(); return true; }  // picking backs out to the menu, then closes
             if (DragonDialogOpen) { dragonDialog.Continue(); return true; }
             if (meta != null && meta.Escape()) return true;            // M7 modals
@@ -232,7 +237,7 @@ namespace IdleGrounds.Game
         public void OpenRecipePicker(string area, Building b)
         {
             if (recipePicker == null || b == null) return;
-            CloseBuildMenu(); CloseBridgePanel();
+            CloseBuildMenu(); CloseBridgePanel(); CloseShrinePanel();
             recipePicker.Open(area, b);
         }
 
@@ -243,24 +248,34 @@ namespace IdleGrounds.Game
         public void OpenLinkEditor(string area, Building lantern)
         {
             if (linkEditor == null || lantern == null) return;
-            CloseBuildMenu(); CloseRecipePicker(); CloseBridgePanel();
+            CloseBuildMenu(); CloseRecipePicker(); CloseBridgePanel(); CloseShrinePanel();
             linkEditor.Open(area, lantern);
         }
 
         public void CloseLinkEditor() { if (linkEditor != null && linkEditor.IsOpen) linkEditor.Close(); }
 
         /// <summary>Clicking elsewhere on the map closes the one open building panel (ui.js:3014).</summary>
-        public void CloseBuildingPanels() { CloseRecipePicker(); CloseLinkEditor(); ClosePavilion(); CloseBridgePanel(); }
+        public void CloseBuildingPanels() { CloseRecipePicker(); CloseLinkEditor(); ClosePavilion(); CloseBridgePanel(); CloseShrinePanel(); }
 
         /// <summary>Spirit Bridge panel (ADR 0003): pairing list / partner + Unpair.</summary>
         public void OpenBridgePanel(string area, Building b)
         {
             if (bridgePanel == null || b == null) return;
-            CloseBuildMenu(); CloseRecipePicker(); CloseLinkEditor(); ClosePavilion();
+            CloseBuildMenu(); CloseRecipePicker(); CloseLinkEditor(); ClosePavilion(); CloseShrinePanel();
             bridgePanel.Open(area, b);
         }
 
         public void CloseBridgePanel() { if (BridgePanelOpen) bridgePanel.Close(); }
+
+        /// <summary>Sky-Bridge Shrine panel (ADR 0007): the Tribute order, the next Island paid/need, later ones greyed.</summary>
+        public void OpenShrinePanel(string area, Building b)
+        {
+            if (shrinePanel == null || b == null) return;
+            CloseBuildMenu(); CloseRecipePicker(); CloseLinkEditor(); ClosePavilion(); CloseBridgePanel();
+            shrinePanel.Open(area, b);
+        }
+
+        public void CloseShrinePanel() { if (ShrinePanelOpen) shrinePanel.Close(); }
 
         // ================= M5: Altar tree + pavilion roster =================
 
@@ -274,7 +289,7 @@ namespace IdleGrounds.Game
         public void OpenPavilion(string area, Building b)
         {
             if (pavilionPanel == null || b == null) return;
-            CloseBuildMenu(); CloseRecipePicker(); CloseLinkEditor(); CloseBridgePanel();
+            CloseBuildMenu(); CloseRecipePicker(); CloseLinkEditor(); CloseBridgePanel(); CloseShrinePanel();
             pavilionPanel.Open(area, b);
         }
 

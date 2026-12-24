@@ -13,10 +13,10 @@ using static IdleGrounds.Editor.CoreLoopBuilder;
 namespace IdleGrounds.Editor
 {
     /// <summary>
-    /// M5 "Progression" + M6 "Combat &amp; idle" view side, reproducible: Enemy + UnlockSign world
+    /// M5 "Progression" + M6 "Combat &amp; idle" view side, reproducible: Enemy world
     /// prefabs; DragonDialog, UpgradeTree, QuestPanel, PavilionPanel, BuffPill and AutoSkipChips UI
-    /// prefabs; scene wiring (EnemyViewSync under Runtime/Enemies, UnlockSignSync under
-    /// Runtime/UnlockSigns, panels under UI/Canvas, BuildController / HandController refs, the buff
+    /// prefabs; scene wiring (EnemyViewSync under Runtime/Enemies, the retired
+    /// Runtime/UnlockSigns removed, panels under UI/Canvas, BuildController / HandController refs, the buff
     /// pill inside the bottom bar after the hand pill). The Altar job line, dragon murmur, AUTO badge
     /// and Spirit Tree sparkles live in the Altar/Dragon/Node prefabs (BuildingsBuilder/CoreLoopBuilder).
     /// </summary>
@@ -33,7 +33,6 @@ namespace IdleGrounds.Editor
             Directory.CreateDirectory(WorldPrefabDir);
             Directory.CreateDirectory(UiPrefabDir);
             BuildEnemyPrefab();
-            BuildUnlockSignPrefab();
             BuildDragonDialogPrefab();
             BuildUpgradeTreePrefab();
             BuildQuestPanelPrefab();
@@ -96,37 +95,6 @@ namespace IdleGrounds.Editor
             Set(v, "barFill", fill);
             Set(v, "sortingGroup", sg);
             Save(root, WorldPrefabDir + "/Enemy.prefab");
-        }
-
-        static void BuildUnlockSignPrefab()
-        {
-            const string L = "Overlay";
-            var root = new GameObject("UnlockSign");
-            var v = root.AddComponent<UnlockSignView>();
-            var panel = Sr(root.transform, "Panel", 30, rounded, L);
-            panel.drawMode = SpriteDrawMode.Sliced;
-            panel.color = UnlockSignView.PanelColour;
-            var glow = Frame(root.transform, "Glow", 29);
-            var frame = Frame(root.transform, "Frame", 31);
-            var icon = Sr(root.transform, "Icon", 32, Emoji("ui_unlock"), L);
-            var title = BuildingsBuilder.Text(root.transform, "Title", 15f, UiPalette.Gold, true, 33, TextAlignmentOptions.Center, 4f);
-            var cost = IconRowNode(root.transform, "Cost", 32);
-            var pay = BuildingsBuilder.Text(root.transform, "Pay", 12f, UiPalette.Gold, true, 33, TextAlignmentOptions.Center, 4f);
-            IslandArtBuilder.EnsureArt();
-            var stele = Sr(root.transform, "Stele", 28, IslandArtBuilder.Single(IslandArtBuilder.SteleLocked), L);
-            foreach (var r in root.GetComponentsInChildren<Renderer>(true)) r.sortingLayerName = L;
-            Set(v, "panel", panel);
-            Set(v, "frame", frame);
-            Set(v, "glow", glow);
-            Set(v, "icon", icon);
-            Set(v, "title", title);
-            Set(v, "cost", cost);
-            Set(v, "pay", pay);
-            Set(v, "stele", stele);
-            Set(v, "steleLocked", IslandArtBuilder.Single(IslandArtBuilder.SteleLocked));
-            Set(v, "stelePartial", IslandArtBuilder.Single(IslandArtBuilder.StelePartial));
-            SetArray(v, "steleReady", IslandArtBuilder.Frames(IslandArtBuilder.SteleReady));
-            Save(root, WorldPrefabDir + "/UnlockSign.prefab");
         }
 
         // ------------------------------------------------------------------ UI helpers
@@ -618,15 +586,9 @@ namespace IdleGrounds.Editor
             Set(es, "root", enemiesRoot.transform);
             Set(es, "fx", fx);
 
-            var signsRoot = FindOrCreate("UnlockSigns", runtime);
-            var us = Ensure<UnlockSignSync>(signsRoot);
-            Set(us, "runner", runner);
-            Set(us, "prefab", AssetDatabase.LoadAssetAtPath<UnlockSignView>(WorldPrefabDir + "/UnlockSign.prefab"));
-            Set(us, "root", signsRoot.transform);
-            Set(us, "fx", fx);
-            Set(us, "hand", hand);
-            Set(us, "cameraController", cam);
-            Set(hand, "unlockSigns", us);
+            // ADR 0007 Phase 2: the unlock steles are retired (Islands open at the Sky-Bridge Shrine)
+            var oldSigns = runtime.Find("UnlockSigns");
+            if (oldSigns != null) Object.DestroyImmediate(oldSigns.gameObject);
 
             // quest target ring (H2): Runtime/QuestRing — circle segments are created at runtime from the square sprite
             EnsureShapes();
