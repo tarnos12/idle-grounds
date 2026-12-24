@@ -74,7 +74,7 @@ namespace IdleGrounds.Sim.Tests
             int cell = sim.Config.grid.cell;
             Assert.AreEqual((123.0 * cell, 0.0), sim.IslandOffsetPx(C));
             Assert.AreEqual((249.0 * cell, 4.0 * cell), sim.IslandOffsetPx(M));
-            Assert.AreEqual((127.0 * cell, 252.0 * cell), sim.IslandOffsetPx("celestial"));
+            Assert.AreEqual((125.0 * cell, -128.0 * cell), sim.IslandOffsetPx("celestial"));   // north of the Center, behind the Shrine (ADR 0007)
             // every pair of Islands is separated by sky (no overlap of the 93-cell squares)
             int n = sim.Config.grid.cells;
             var regs = sim.Config.regions;

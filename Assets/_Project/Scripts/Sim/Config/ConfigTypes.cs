@@ -200,8 +200,13 @@ namespace IdleGrounds.Sim
         public int rx, ry;
         /// <summary>Default world offset (cells) of this Island's top-left cell (ADR 0003, WORLD.islands). The scene overrides it at boot via Simulation.SetIslandOffsets.</summary>
         public int islandCol, islandRow;
-        public string unlockSide;
-        public List<ItemQty> unlockCost = new List<ItemQty>();
+        // SHRINE (ADR 0007 §1): the Island's Tribute at the Sky-Bridge Shrine
+        /// <summary>1-based place in SHRINE.order (0 = no Tribute: the Center, or not in the order).</summary>
+        public int tributeOrder;
+        /// <summary>The Tribute (5 items); empty = no Tribute.</summary>
+        public List<ItemQty> tribute = new List<ItemQty>();
+        /// <summary>Where its Sky Path starts: an earlier Island's key, or <see cref="ShrineDef.PathFromShrine"/>.</summary>
+        public string pathFrom;
         // content
         public List<TierDef> tiers = new List<TierDef>();
         public List<SpawnerDef> spawners = new List<SpawnerDef>();
@@ -353,9 +358,9 @@ namespace IdleGrounds.Sim
     public class QuestTarget
     {
         public string area;
-        /// <summary>fixture | dragon | enemyZone | altar | building | stele | bridge ; empty = none.
-        /// stele: the unlock stele of a locked Island (area = that Island, or empty = cheapest locked one of the
-        /// quest's goalRegions). bridge: a Spirit Bridge on any Island (id "pair" = an unpaired one, "send" = a sender).</summary>
+        /// <summary>fixture | dragon | enemyZone | altar | building | shrine | bridge ; empty = none.
+        /// shrine: the Sky-Bridge Shrine, where the Tribute of a locked Island is paid (area = that Island, or empty =
+        /// the first locked one of the quest's goalRegions in the Shrine order). bridge: a Spirit Bridge on any Island (id "pair" = an unpaired one, "send" = a sender).</summary>
         public string kind;
         public string id;
     }
@@ -401,10 +406,25 @@ namespace IdleGrounds.Sim
         public List<RevealCond> any = new List<RevealCond>();
     }
 
+    /// <summary>SHRINE (ADR 0007 §1): the Sky-Bridge Shrine building and where it stands. The order and the
+    /// Tributes live on the regions (<see cref="RegionDef.tributeOrder"/>, <see cref="RegionDef.tribute"/>).</summary>
+    [Serializable]
+    public class ShrineDef
+    {
+        /// <summary><see cref="RegionDef.pathFrom"/> value: the Sky Path starts at the Shrine itself (Celestial Peak).</summary>
+        public const string PathFromShrine = "shrine";
+        public string building = "sky_shrine";
+        public string area = "center";
+        /// <summary>Island-local top-left cell of the 5×5 footprint.</summary>
+        public int col = 44, row = 1;
+    }
+
     /// <summary>Scalar DATA constants + the engine.js constants table (engine-systems §0).</summary>
     [Serializable]
     public class GameBalance
     {
+        /// <summary>SHRINE: the Sky-Bridge Shrine (ADR 0007 §1).</summary>
+        public ShrineDef shrine = new ShrineDef();
         // DATA
         public int handCap = 20;
         public int fuelSlots = 6;

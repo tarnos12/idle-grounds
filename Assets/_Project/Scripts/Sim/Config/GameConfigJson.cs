@@ -84,9 +84,20 @@ namespace IdleGrounds.Sim
             var areas = Obj(root, "AREAS");
             var tierSprites = Obj(root, "TIER_SPRITES");
             var wRegions = world != null ? Obj(world, "regions") : null;
-            var wSide = world != null ? Obj(world, "unlockSide") : null;
-            var wCost = world != null ? Obj(world, "unlockCost") : null;
             var wIslands = world != null ? Obj(world, "islands") : null;
+            // SHRINE (ADR 0007 §1): building + anchor; order + Tributes go onto the regions
+            var shrine = Obj(root, "SHRINE");
+            var shOrder = new List<string>();
+            JsonObject shTributes = null;
+            if (shrine != null)
+            {
+                var sd = bal.shrine;
+                sd.building = Str(shrine, "building") ?? sd.building;
+                var an = Obj(shrine, "anchor");
+                if (an != null) { sd.area = Str(an, "area") ?? sd.area; sd.col = Int(an, "x", sd.col); sd.row = Int(an, "y", sd.row); }
+                foreach (var x in shrine.Get("order") as List<object> ?? new List<object>()) if (x is string sk) shOrder.Add(sk);
+                shTributes = Obj(shrine, "tributes");
+            }
             if (areas != null)
                 foreach (var e in areas.Entries)
                 {
@@ -113,8 +124,10 @@ namespace IdleGrounds.Sim
                     var wi = wIslands != null ? Obj(wIslands, e.Key) : null;
                     reg.islandCol = wi != null ? Int(wi, "col", 0) : reg.rx * 123;
                     reg.islandRow = wi != null ? Int(wi, "row", 0) : reg.ry * 123;
-                    reg.unlockSide = wSide != null ? Str(wSide, e.Key) : null;
-                    reg.unlockCost = Map(wCost != null ? Obj(wCost, e.Key) : null);
+                    reg.tributeOrder = shOrder.IndexOf(e.Key) + 1;
+                    var tr = shTributes != null ? Obj(shTributes, e.Key) : null;
+                    reg.tribute = Map(tr != null ? Obj(tr, "needs") : null);
+                    reg.pathFrom = tr != null ? Str(tr, "pathFrom") : null;
 
                     foreach (var t in Objs(a, "tiers"))
                         reg.tiers.Add(new TierDef

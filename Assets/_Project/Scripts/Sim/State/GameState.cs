@@ -379,7 +379,7 @@ namespace IdleGrounds.Sim
     public class GameState
     {
         /// <summary>2 = ADR 0007 phase 1: ascension removed (see SaveCodec.MigrateFromV1).</summary>
-        public const int SchemaVersion = 2;
+        public const int SchemaVersion = 3;
         public int schemaVersion = SchemaVersion;
 
         public List<HandStack> hand = new List<HandStack>();
@@ -449,8 +449,8 @@ namespace IdleGrounds.Sim
             foreach (var r in cfg.regions)
             {
                 s.areas.Add(new AreaState(r.key));
-                // only the region with no unlock cost (center) starts open
-                s.world.SetUnlocked(r.key, r.unlockCost.Count == 0);
+                // only the region without a Tribute (center) starts open
+                s.world.SetUnlocked(r.key, r.tribute.Count == 0);
             }
             s.quest.chain = cfg.balance.questChain;
             s.stats.started = nowMs;

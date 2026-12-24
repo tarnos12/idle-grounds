@@ -21,7 +21,7 @@ namespace IdleGrounds.Sim.Tests
             var cfg = SimTestUtil.LoadConfig();
             Assert.AreEqual(46, cfg.items.Count, "items");
             Assert.AreEqual(7, cfg.regions.Count, "regions");
-            Assert.AreEqual(27, cfg.buildings.Count, "buildings (26 of data.js + Spirit Bridge, ADR 0003)");
+            Assert.AreEqual(28, cfg.buildings.Count, "buildings (26 of data.js + Spirit Bridge, ADR 0003 + Sky-Bridge Shrine, ADR 0007)");
             Assert.AreEqual(28, cfg.buildings.Sum(b => b.recipes.Count), "recipes");
             Assert.AreEqual(17, cfg.quests.Count, "quests");
             Assert.AreEqual(19, cfg.upgradeTree.Count, "upgrade nodes");
@@ -39,7 +39,7 @@ namespace IdleGrounds.Sim.Tests
             Assert.AreEqual(20, cfg.balance.handCap);
             Assert.AreEqual(6, cfg.balance.fuelSlots);
             Assert.AreEqual(3, cfg.balance.questChain);
-            Assert.AreEqual(53, cfg.balance.versionNum);
+            Assert.AreEqual(54, cfg.balance.versionNum);
             CollectionAssert.AreEqual(new[] { 2, 6, 20 }, cfg.balance.automationClicks);
             Assert.IsFalse(SimTestUtil.LoadDataConfig().test.enabled, "ADR 0004: the data ships with TEST off");
             Assert.IsTrue(cfg.test.enabled, "unit tests pin TEST scaling");
@@ -57,7 +57,8 @@ namespace IdleGrounds.Sim.Tests
             var cfg = SimTestUtil.LoadConfig();
             var c = cfg.Region("center");
             Assert.AreEqual((1, 0), (c.rx, c.ry));
-            Assert.IsEmpty(c.unlockCost);
+            Assert.IsEmpty(c.tribute);
+            Assert.AreEqual(0, c.tributeOrder);
             CollectionAssert.AreEqual(new[] { "corners", "midTop" }, c.noBuild);
             Assert.AreEqual("bush", c.spawners[0].kind);
             Assert.IsFalse(c.spawners[0].scaleWithArea);
@@ -73,7 +74,11 @@ namespace IdleGrounds.Sim.Tests
             Assert.AreEqual(8, c.enemies.baitSpawn.hp);
 
             var grove = cfg.Region("grove");
-            CollectionAssert.AreEqual(new[] { "wood", "algae" }, grove.unlockCost.Select(q => q.item).ToArray());
+            CollectionAssert.AreEqual(new[] { "wheat", "flour", "cloth", "rope", "glass" }, grove.tribute.Select(q => q.item).ToArray());
+            Assert.AreEqual(("fishing", 4), (grove.pathFrom, grove.tributeOrder));
+            CollectionAssert.AreEqual(new[] { "mine", "fishing", "farm", "grove", "volcano", "celestial" }, cfg.ShrineOrder.ToArray());
+            Assert.AreEqual(("sky_shrine", "center", 44, 1), (cfg.balance.shrine.building, cfg.balance.shrine.area, cfg.balance.shrine.col, cfg.balance.shrine.row));
+            Assert.AreEqual(ShrineDef.PathFromShrine, cfg.Region("celestial").pathFrom);
             CollectionAssert.AreEqual(new[] { "centre" }, cfg.Region("mine").noBuild);
             Assert.AreEqual(3, cfg.Region("fishing").surfaceWindow);
             var mine = cfg.Region("mine");
@@ -123,7 +128,7 @@ namespace IdleGrounds.Sim.Tests
             Assert.AreEqual(QuestGoalKind.StatAtLeast, Q("fox").goalKind);
             Assert.AreEqual("foxKills", Q("fox").goalStat);
             Assert.AreEqual(QuestGoalKind.AnyRegionUnlocked, Q("explore").goalKind);
-            CollectionAssert.AreEqual(new[] { "farm", "mine", "fishing" }, Q("explore").goalRegions);
+            CollectionAssert.AreEqual(new[] { "mine" }, Q("explore").goalRegions);
             CollectionAssert.AreEqual(new[] { "fishing" }, Q("waters").goalRegions);
             Assert.AreEqual(QuestGoalKind.DragonTributeItem, Q("iron").goalKind);
             Assert.AreEqual(2, Q("iron").goalStage);

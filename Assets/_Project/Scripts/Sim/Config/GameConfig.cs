@@ -63,9 +63,16 @@ namespace IdleGrounds.Sim
             foreach (var b in dragonBuffs) if (b != null && b.item != null) _buffs[b.item] = b;
             _fuelKeys = new List<string>();
             foreach (var it in items) if (it != null && it.fuelMs > 0) _fuelKeys.Add(it.key);
+            _shrineOrder = new List<string>();
+            foreach (var r in regions) if (r?.key != null && r.tributeOrder > 0) _shrineOrder.Add(r.key);
+            _shrineOrder.Sort((a, b) => _regions[a].tributeOrder.CompareTo(_regions[b].tributeOrder));
             _built = true;
             return this;
         }
+
+        [NonSerialized] List<string> _shrineOrder;
+        /// <summary>SHRINE.order (ADR 0007 §1): the fixed Island unlock order, Center excluded.</summary>
+        public IReadOnlyList<string> ShrineOrder { get { Ensure(); return _shrineOrder; } }
 
         void Ensure() { if (!_built) Build(); }
 
@@ -140,7 +147,13 @@ namespace IdleGrounds.Sim
             {
                 string rc = "region " + reg.key;
                 foreach (var nb in reg.noBuild) ZoneRef(rc + ".noBuild", nb);
-                Items(rc + ".unlockCost", reg.unlockCost);
+                Items(rc + ".tribute", reg.tribute);
+                // ADR 0007 §1: every Island but the Shrine's own has a Tribute; a Sky Path starts at an earlier Island or the Shrine
+                if (reg.key != balance.shrine.area && reg.tributeOrder <= 0) errs.Add(rc + ": not in SHRINE.order");
+                if (reg.tributeOrder > 0 && reg.tribute.Count == 0) errs.Add(rc + ": no Tribute");
+                if (reg.tributeOrder > 0 && reg.pathFrom != ShrineDef.PathFromShrine
+                    && (Region(reg.pathFrom) == null || (Region(reg.pathFrom).tributeOrder >= reg.tributeOrder && reg.pathFrom != balance.shrine.area)))
+                    errs.Add(rc + ": Sky Path from " + reg.pathFrom + " (must be an earlier Island or \"shrine\")");
                 for (int i = 0; i < reg.tiers.Count; i++) { Specs(rc + ".tier" + i, reg.tiers[i].perHit); Specs(rc + ".tier" + i, reg.tiers[i].drops); }
                 foreach (var sp in reg.spawners)
                 {
@@ -190,6 +203,8 @@ namespace IdleGrounds.Sim
                 }
                 if (b.gen.enabled) CheckItem(c + ".gen", b.gen.item);
             }
+            if (Building(balance.shrine.building) == null) errs.Add("SHRINE: unknown building " + balance.shrine.building);
+            if (Region(balance.shrine.area) == null) errs.Add("SHRINE: unknown anchor area " + balance.shrine.area);
             for (int i = 0; i < dragonStages.Count; i++) Items("dragonStage" + i, dragonStages[i].needs);
             foreach (var bf in dragonBuffs) CheckItem("dragonBuff", bf.item);
             CheckItem("vitality", vitality.item);
@@ -206,7 +221,7 @@ namespace IdleGrounds.Sim
                 string c = "quest " + q.id;
                 if (q.goalKind == QuestGoalKind.Unknown) errs.Add(c + ": untranslated goal");
                 if (q.goalKind == QuestGoalKind.HandCount || q.goalKind == QuestGoalKind.DragonTributeItem || q.goalKind == QuestGoalKind.ItemProducedThisRun) CheckItem(c + ".goal", q.goalItem);
-                if (q.target != null && q.target.kind == "stele" && !string.IsNullOrEmpty(q.target.area) && Region(q.target.area) == null) errs.Add(c + ": unknown stele island " + q.target.area);
+                if (q.target != null && q.target.kind == "shrine" && !string.IsNullOrEmpty(q.target.area) && Region(q.target.area)?.tributeOrder is not > 0) errs.Add(c + ": shrine target " + q.target.area + " has no Tribute");
                 foreach (var gi in q.goalItems) CheckItem(c + ".goal", gi.item);
                 foreach (var r in q.goalRegions) if (Region(r) == null) errs.Add(c + ": unknown region " + r);
                 Items(c + ".reward", q.rewardItems);

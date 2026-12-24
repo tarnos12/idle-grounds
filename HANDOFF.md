@@ -5,6 +5,8 @@ commit, git fetch first) live in `CLAUDE.md` — not repeated here.
 
 ## ▶ NEXT SESSION: start here
 
+**ADR 0007 Phase 2 in progress (2026-12-24, feature builder, branch bg/phase2, not merged):** Sim done: `ShrineSystem` (Sky-Bridge Shrine `sky_shrine` at Center 44,1; fixed order Mine, Fishing, Farm, Grove, Volcano, Celestial; right-click feeding), `SHRINE` data (steles' `WORLD.unlockCost/unlockSide` gone), Celestial default offset 125,-128, save schema 3, `ShrineTests`, bot pays Tributes at the Shrine. Views + scene next.
+
 **Grove -> Volcano gap closed (2026-12-08, balance designer, branch bg/gap2, not merged):** bot ordering again (Volcano Tribute is only iron_bar 60). `PlaythroughBot` pays it right after Invest 2. Seeds 777/1/2: gap 52 -> 18.7/18.5/18.8 min; endings 2:34:38/2:33:27/2:37:06; mid auto/hand 5.11/5.33/4.96 (at the 5x floor). No data change. Open: Volcano -> Celestial about 44 min (7-Island order). See balance.md.
 
 **Auto tiles AT2 requested (2026-12-08, art director, branch bg/at2, not merged; ART-SPEC v6.52 section 3.10.5):** 33 sheets for the 7 built Islands in `Idle-Grounds-Islands-075` (Center) ... `-081` (Celestial), Center first, same template as AT1 plus "no edge band on the sheet canvas border"; mirrored to Drive. Plan task "Auto tiles AT2" = waiting on ChatGPT. Next: when a zip lands, the in-game art reviewer checks it alone (AT1 checks + canvas-border band).
@@ -240,6 +242,7 @@ the active scene after MCP editor work.
 
 ## Last session summary
 
+- 2026-12-24: feature builder (bg/phase2): ADR 0007 Phase 2 - Sky-Bridge Shrine + fixed Tribute order + Celestial north + Sky Paths (see the top entry).
 - 2026-11-30: in-game art reviewer (bg/l1r3): L1R3 (Layers-64-007/-008) reviewed: 6 files accepted, 11 finished in-house (see the top entry); ART-SPEC v6.51 + Drive mirror; plan task Layers L1R3 done.
 - 2026-11-09: art director (bg/artbrief): L1R3 layer brief (17 files, Layers-64-007/-008) and auto-tile AT1 request (Wang-16 dual-grid template, Islands-071..074) in ART-SPEC v6.49, mirrored to Drive with the templates; plan tasks waiting on ChatGPT; new todo task for the dual-grid builder.
 - 2026-10-27: in-game art reviewer (bg/wolf64): step F round 5: Azure Wolf (Creatures-64-022, preview-only) idle + move pass (move f3 P05 -14.7 %); hit + die rejected a 3rd time - held for the orchestrator (hit f1 chest ledge + new 1-px hole (75,22); die f2 rear still toothed, 7 px changed); 33-px in-house fix + candidates in docs/art/reference/wolf64-r5-inhouse; rejects *_v4_REJECTED; integrate 0 changes, 105 unwired; ART-SPEC v6.47 + Drive mirror; sheet wolf64-r5.jpg; HANDOFF

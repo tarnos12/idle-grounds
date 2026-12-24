@@ -63,8 +63,8 @@ namespace IdleGrounds.Sim.Tests
             Assert.AreEqual(QuestGoalKind.ItemProducedThisRun, Q["wine"].goalKind);
             Assert.AreEqual("spirit_wine", Q["wine"].goalItem);
             Assert.AreEqual(3, Q["wine"].goalNeed);
-            Assert.AreEqual("stele", Q["explore"].target.kind);
-            Assert.AreEqual("stele", Q["waters"].target.kind);
+            Assert.AreEqual(("shrine", "mine"), (Q["explore"].target.kind, Q["explore"].target.area));
+            Assert.AreEqual("shrine", Q["waters"].target.kind);
             Assert.AreEqual("fishing", Q["waters"].target.area);
             Assert.AreEqual("bridge", Q["bridge"].target.kind);
             CollectionAssert.Contains(Q["bridge"].builds, "spirit_bridge");
@@ -145,27 +145,23 @@ namespace IdleGrounds.Sim.Tests
         // ---------------------------------------------------------------- targets, build menu, hints
 
         [Test]
-        public void UnlockQuests_RingALockedIslandsStele()
+        public void UnlockQuests_RingTheShrine()
         {
             var sim = At("explore", out _);
             sim.State.world.SetUnlocked("mine", false);
             sim.State.world.SetUnlocked(F, false);
             var t = sim.QuestTarget();
             Assert.IsNotNull(t);
-            Assert.AreEqual("stele", t.kind);
-            Assert.AreEqual("farm", t.area, "the cheapest neighbouring Island");
-            StringAssert.Contains("Farm unlock stele", sim.QuestHint());
-            // an Island with installments paid wins
-            sim.Hand.Add("wood", 1);
-            Assert.AreEqual(UnlockResultKind.Paid, sim.UnlockArea("fishing").kind);
-            Assert.AreEqual("fishing", sim.QuestTarget().area);
+            Assert.AreEqual(("shrine", "center"), (t.kind, t.area));
+            Assert.AreEqual("sky_shrine", t.building.type);
+            StringAssert.Contains("Mine Tribute", sim.QuestHint());
             sim.State.world.SetUnlocked("mine", true);
             Assert.IsNull(sim.QuestTarget(), "done ⇒ no ring");
 
             sim.State.quest.idx = sim.Config.QuestIndex("waters");
             t = sim.QuestTarget();
-            Assert.AreEqual("stele", t.kind);
-            Assert.AreEqual("fishing", t.area);
+            Assert.AreEqual("shrine", t.kind);
+            StringAssert.Contains("Fishing Tribute", sim.QuestHint());
         }
 
         [Test]
