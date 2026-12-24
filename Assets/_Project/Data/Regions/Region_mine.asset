@@ -29,10 +29,19 @@ MonoBehaviour:
     ry: 0
     islandCol: 249
     islandRow: 4
-    unlockSide: right
-    unlockCost:
+    tributeOrder: 1
+    tribute:
     - item: wood
-      qty: 80
+      qty: 20
+    - item: leaves
+      qty: 15
+    - item: stone
+      qty: 20
+    - item: plank
+      qty: 10
+    - item: brick
+      qty: 10
+    pathFrom: center
     tiers:
     - name: Stone
       hits: 2

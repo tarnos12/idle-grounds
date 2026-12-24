@@ -3,7 +3,7 @@
  "source": "Source of truth for the Hub's Islands tab. Positions: Assets/_Project/Data/Source/game-data.json WORLD.islands (7 built) and docs/adr/0007-island-requesters.md section 2 (the rest, and Celestial's move north). Tributes, NPCs and requests: ADR 0007 sections 1, 3 and 4 (quantities are first guesses until the playthrough bot tunes them).",
  "islandSize": 93,
  "statusMeaning": {
-  "built": "In the game today (Celestial is built but moves north under ADR 0007).",
+  "built": "In the game today. Celestial Peak moved north of the Center, behind the Sky-Bridge Shrine (ADR 0007 Phase 2).",
   "planned": "Designed in ADR 0007, not built yet."
  },
  "biomes": {
@@ -278,10 +278,10 @@
    "biome": "water",
    "biomeNote": "Lake and shallows where fish and algae surface.",
    "tribute": {
-    "iron_ore": 20,
+    "iron_ore": 15,
     "iron_bar": 10,
-    "brick": 20,
-    "plank": 20,
+    "brick": 15,
+    "plank": 15,
     "spirit_stone": 5
    },
    "pathFrom": "center",
@@ -364,10 +364,10 @@
    "biomeNote": "Rice paddies and cotton fields.",
    "tribute": {
     "algae": 20,
-    "iron_bar": 15,
+    "iron_bar": 10,
     "tools": 5,
     "jade": 10,
-    "charcoal": 20
+    "charcoal": 15
    },
    "pathFrom": "center",
    "automation": "Algae Farm (Dragon 2); Jade Carver; Charcoal Pit.",
@@ -527,11 +527,11 @@
    "biome": "lava",
    "biomeNote": "Obsidian fields and fire veins.",
    "tribute": {
-    "spirit_herb": 20,
-    "paper": 15,
+    "spirit_herb": 10,
+    "paper": 10,
     "robe": 5,
-    "qi_elixir": 10,
-    "spirit_buns": 10
+    "qi_elixir": 6,
+    "spirit_buns": 6
    },
    "pathFrom": "mine",
    "automation": "Grove herbs by hand (Herb Garden from Dragon 3); Paper Mill, Loom, Cauldron, Mill.",
@@ -961,6 +961,14 @@
     "soul_lamp": 5,
     "spirit_stone": 20
    },
+   "tributeNow": {
+    "obsidian": 15,
+    "firestone": 5,
+    "glass": 15,
+    "jade": 10,
+    "spirit_stone": 15
+   },
+   "tributeNote": "Paid now (7 Islands, ADR 0007 Phase 2): tributeNow. The tribute list returns with the 4 new Islands (Phase 4), whose items it needs.",
    "pathFrom": "shrine",
    "automation": "Peach fixture; Tribulation Array.",
    "nodes": [

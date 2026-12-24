@@ -26,9 +26,9 @@ namespace IdleGrounds.Sim
     public sealed class QuestTargetInfo
     {
         public string area;
-        public string kind;         // fixture | enemyZone | dragon | altar | building
+        public string kind;         // fixture | enemyZone | dragon | altar | building | shrine | bridge
         public Node node;           // fixture
-        public Building building;   // dragon / altar / building
+        public Building building;   // dragon / altar / building / shrine (the Sky-Bridge Shrine) / bridge
         public ZoneRect zone;       // enemyZone
     }
 
@@ -79,7 +79,7 @@ namespace IdleGrounds.Sim
     public sealed class MilestoneInfo
     {
         public MilestoneKind kind;
-        /// <summary>OpenIsland: the Island the Heavenly Gate needs (its unlock remainder is in <see cref="needs"/>).</summary>
+        /// <summary>OpenIsland: the Shrine's next Island on the way to the Heavenly Gate's Island (its Tribute remainder is in <see cref="needs"/>).</summary>
         public string island;
         // dragon tribute
         public int tributeNumber, tributeTotal;
@@ -246,13 +246,13 @@ namespace IdleGrounds.Sim
         {
             var q = CurrentQuest;
             if (q?.target == null || string.IsNullOrEmpty(q.target.kind)) return false;
-            if (q.target.kind == "stele")
+            if (q.target.kind == "shrine")
             {
-                // a locked Island's unlock stele (the Game layer knows where it stands; area = that Island)
-                string k = string.IsNullOrEmpty(q.target.area) ? SteleIsland(q) : q.target.area;
-                if (k == null || Cfg.Region(k) == null || S.world.IsUnlocked(k)) return false;
-                if (!CurrentQuestUnfinished()) return false;
-                into.area = k; into.kind = "stele"; into.node = null; into.building = null; into.zone = null;
+                // the Sky-Bridge Shrine on the Center (ADR 0007): the quest's Island Tribute is paid there
+                string k = TributeIsland(q);
+                var sb = _ctx.Shrine.Building();
+                if (k == null || sb == null || !CurrentQuestUnfinished()) return false;
+                into.area = _ctx.Shrine.Area; into.kind = "shrine"; into.node = null; into.building = sb; into.zone = null;
                 return true;
             }
             if (q.target.kind == "bridge")
@@ -336,7 +336,7 @@ namespace IdleGrounds.Sim
             }
         }
 
-        // ---- Island onboarding helpers (bridges / steles) ----
+        // ---- Island onboarding helpers (bridges) ----
 
         /// <summary>Unlocked Islands holding at least one BUILT Spirit Bridge.</summary>
         public int IslandsWithBridge()
@@ -390,28 +390,37 @@ namespace IdleGrounds.Sim
             return null;
         }
 
-        readonly ItemCounts _costScratch = new ItemCounts();
 
         /// <summary>
-        /// Which locked Island an unlock quest points at: one of its goalRegions — where installments are already
-        /// paid first, else the cheapest (fewest items still owed), ties in goalRegions order. Null = all unlocked.
+        /// Which still-locked Island an unlock quest is about: its target area, else the first of its goalRegions in
+        /// the Shrine order. Null = already open.
         /// </summary>
-        string SteleIsland(QuestDef q)
+        string TributeIsland(QuestDef q)
         {
-            string best = null; int bestLeft = int.MaxValue; bool bestPaid = false;
-            foreach (var k in q.goalRegions)
-            {
-                if (Cfg.Region(k) == null || S.world.IsUnlocked(k)) continue;
-                var pe = PaidEntry(k, false);
-                bool paid = pe != null && pe.paid.Count > 0;
-                int left = 0;
-                if (UnlockCost(k, _costScratch)) foreach (var e in _costScratch) left += Math.Max(0, e.qty - (pe?.paid.Get(e.item) ?? 0));
-                if (best == null || (paid && !bestPaid) || (paid == bestPaid && left < bestLeft)) { best = k; bestLeft = left; bestPaid = paid; }
-            }
-            return best;
+            string k = q.target != null && !string.IsNullOrEmpty(q.target.area) ? q.target.area : null;
+            if (k == null)
+                foreach (var g in q.goalRegions)
+                    if (Cfg.Region(g) != null && !S.world.IsUnlocked(g) && (k == null || _ctx.Shrine.OrderOf(g) < _ctx.Shrine.OrderOf(k))) k = g;
+            return k != null && Cfg.Region(k) != null && !S.world.IsUnlocked(k) ? k : null;
         }
 
         string RegionName(string k) => Cfg.Region(k)?.name ?? k;
+
+        /// <summary>
+        /// Where to pay toward Island k: the Shrine's current Tribute (k itself, or the earlier Island that comes
+        /// first in the fixed order) with the items still owed.
+        /// </summary>
+        public string TributeHint(string k)
+        {
+            string next = _ctx.Shrine.NextIsland();
+            if (next == null) return null;
+            var rem = UnlockRemaining(next);
+            var parts = new List<string>();
+            if (rem != null) foreach (var e in rem) parts.Add(e.qty + " " + ItemName(e.item));
+            string pay = "Right-click the Sky-Bridge Shrine (north edge of the Center) with the " + RegionName(next) + " Tribute" +
+                         (parts.Count > 0 ? ": " + string.Join(" + ", parts) : "") + " (installments count).";
+            return next == k ? pay : "The " + RegionName(next) + " comes first. " + pay;
+        }
 
         /// <summary>
         /// One plain-text "next step" line for the active quest (quest panel), or null: where to pay an Island
@@ -426,13 +435,9 @@ namespace IdleGrounds.Sim
             {
                 case QuestGoalKind.AnyRegionUnlocked:
                 {
-                    string k = SteleIsland(q);
+                    string k = TributeIsland(q);
                     if (k == null) return null;
-                    var rem = UnlockRemaining(k);
-                    var parts = new List<string>();
-                    if (rem != null) foreach (var e in rem) parts.Add(e.qty + " " + ItemName(e.item));
-                    return "Pan over the sky to the " + RegionName(k) + " unlock stele and click it" +
-                           (parts.Count > 0 ? " holding " + string.Join(" + ", parts) : "") + " (installments count).";
+                    return TributeHint(k);
                 }
                 case QuestGoalKind.BridgePaired:
                 {
@@ -465,10 +470,10 @@ namespace IdleGrounds.Sim
         }
 
         // ================================================================
-        // region unlocks (§3.6)
+        // region unlocks: Tributes at the Sky-Bridge Shrine (§3.6, ADR 0007 §1; placement + feeding: ShrineSystem)
         // ================================================================
 
-        /// <summary>`areaUnlockCost(k)` — null when the region has no cost (Center).</summary>
+        /// <summary>The Island's Tribute (SHRINE.tributes, scaled) — null when it has none (Center).</summary>
         public ItemCounts UnlockCost(string k)
         {
             var res = new ItemCounts();
@@ -480,12 +485,12 @@ namespace IdleGrounds.Sim
         {
             into.ClearReuse();
             var reg = Cfg.Region(k);
-            if (reg == null || reg.unlockCost.Count == 0) return false;
-            foreach (var c in reg.unlockCost) into.Set(c.item, Math.Max(1, _ctx.Timing.Scaled(c.qty)));
+            if (reg == null || reg.tribute.Count == 0) return false;
+            foreach (var c in reg.tribute) into.Set(c.item, Math.Max(1, _ctx.Timing.Scaled(c.qty)));
             return true;
         }
 
-        RegionPaid PaidEntry(string k, bool create)
+        internal RegionPaid PaidEntry(string k, bool create)
         {
             foreach (var e in S.world.unlockPaid) if (e.region == k) return e;
             if (!create) return null;
@@ -494,7 +499,7 @@ namespace IdleGrounds.Sim
             return n;
         }
 
-        void DeletePaid(string k) => S.world.unlockPaid.RemoveAll(e => e.region == k);
+        internal void DeletePaid(string k) => S.world.unlockPaid.RemoveAll(e => e.region == k);
 
         /// <summary>`unlockPaidOf(k)` — installments paid so far (copy-free view; empty when none).</summary>
         public ItemCounts UnlockPaid(string k) => PaidEntry(k, false)?.paid ?? new ItemCounts();
@@ -547,11 +552,15 @@ namespace IdleGrounds.Sim
             _ctx.Events.RaiseRegionUnlocked(k);
         }
 
-        /// <summary>`unlockArea(k)` — pay installments from the hand; opens when nothing remains.</summary>
+        /// <summary>
+        /// Pay the Shrine's current Tribute from the hand in one go (every matching item; installments count); opens
+        /// the Island when nothing remains. Refused unless k is the Shrine's next Island (fixed order, ADR 0007 §1).
+        /// Right-click feeding goes item by item through <see cref="ShrineSystem.Feed"/>.
+        /// </summary>
         public UnlockResult UnlockArea(string k)
         {
             var refused = new UnlockResult { kind = UnlockResultKind.Refused };
-            if (Cfg.Region(k) == null || S.world.IsUnlocked(k)) return refused;
+            if (Cfg.Region(k) == null || S.world.IsUnlocked(k) || _ctx.Shrine.NextIsland() != k) return refused;
             var rem = UnlockRemaining(k);
             if (rem == null) return refused;
             int n = 0;
@@ -566,9 +575,7 @@ namespace IdleGrounds.Sim
             }
             if (UnlockRemaining(k).Count > 0)
                 return n > 0 ? new UnlockResult { kind = UnlockResultKind.Paid, paid = n } : refused;
-            DeletePaid(k);
-            OpenRegion(k);
-            _ctx.Events.RaiseSound("unlock", k);
+            _ctx.Shrine.Complete(k);
             return new UnlockResult { kind = UnlockResultKind.Unlocked, paid = n };
         }
 
@@ -904,8 +911,9 @@ namespace IdleGrounds.Sim
                 m.needs = NeedRows(rem);
                 m.tributeProgress = all > 0 ? (double)paid / all : 0;
             }
-            else if (GateIslandLocked() is string isl)
+            else if (GateIslandLocked() != null && _ctx.Shrine.NextIsland() is string isl)
             {
+                // "Tribute -> <Island>": the Shrine's next Island on the way to the gate's Island (fixed order)
                 m.kind = MilestoneKind.OpenIsland;
                 m.island = isl;
                 m.needs = NeedRows(UnlockRemaining(isl) ?? new ItemCounts());

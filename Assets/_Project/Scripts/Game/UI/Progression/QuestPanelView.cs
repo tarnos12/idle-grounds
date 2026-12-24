@@ -123,50 +123,21 @@ namespace IdleGrounds.Game
             return res;
         }
 
-        // ---- stele vs quest panel: fade the panel while an unlock stele sits under it (so its cost label stays
-        //      readable); hovering the panel itself restores it so it can still be used.
-        UnlockSignSync signs;
+        // ---- VP-05: nothing of the quest panel peeks out beside an open modal
         CanvasGroup fadeGroup;
-        readonly Vector3[] corners = new Vector3[4];
 
-        void FadeOverSteles()
+        void FadeUnderModal()
         {
             if (fadeGroup == null) { if (!TryGetComponent(out fadeGroup)) fadeGroup = gameObject.AddComponent<CanvasGroup>(); }
-            if (ModalScrim.Any)      // VP-05: nothing of the quest panel peeks out beside an open modal
-            {
-                fadeGroup.alpha = Mathf.MoveTowards(fadeGroup.alpha, 0f, Time.unscaledDeltaTime * 12f);
-                fadeGroup.blocksRaycasts = false;
-                return;
-            }
-            fadeGroup.blocksRaycasts = true;
-            if (signs == null) signs = FindFirstObjectByType<UnlockSignSync>();
-            if (worldCamera == null || signs == null) return;
-            var target = panel != null && panel.activeSelf ? (RectTransform)panel.transform : chip != null ? (RectTransform)chip.transform : null;
-            if (target == null) return;
-            target.GetWorldCorners(corners);
-            var canvas = target.GetComponentInParent<Canvas>();
-            var cam = canvas != null && canvas.renderMode != RenderMode.ScreenSpaceOverlay ? canvas.worldCamera : null;
-            var a = RectTransformUtility.WorldToScreenPoint(cam, corners[0]);
-            var b = RectTransformUtility.WorldToScreenPoint(cam, corners[2]);
-            var ui = Rect.MinMaxRect(Mathf.Min(a.x, b.x), Mathf.Min(a.y, b.y), Mathf.Max(a.x, b.x), Mathf.Max(a.y, b.y));
-            bool over = false;
-            foreach (var s in signs.Signs)
-            {
-                var r = s.WorldRect;
-                var p0 = worldCamera.WorldToScreenPoint(new Vector3(r.xMin, r.yMin, 0f));
-                var p1 = worldCamera.WorldToScreenPoint(new Vector3(r.xMax, r.yMax, 0f));
-                if (ui.Overlaps(Rect.MinMaxRect(Mathf.Min(p0.x, p1.x), Mathf.Min(p0.y, p1.y), Mathf.Max(p0.x, p1.x), Mathf.Max(p0.y, p1.y)))) { over = true; break; }
-            }
-            var mouse = UnityEngine.InputSystem.Pointer.current;      // mouse, pen or the finger
-            bool pointerOnPanel = mouse != null && ui.Contains(mouse.position.ReadValue());
-            float goal = over && !pointerOnPanel ? 0.18f : 1f;
-            fadeGroup.alpha = Mathf.MoveTowards(fadeGroup.alpha, goal, Time.unscaledDeltaTime * 6f);
+            bool hide = ModalScrim.Any;
+            fadeGroup.alpha = Mathf.MoveTowards(fadeGroup.alpha, hide ? 0f : 1f, Time.unscaledDeltaTime * 12f);
+            fadeGroup.blocksRaycasts = !hide;
         }
 
         void LateUpdate()
         {
             if (runner == null || runner.Sim == null || sprites == null) return;
-            FadeOverSteles();
+            FadeUnderModal();
             PulseClaim();
             FitWidth();
             if (Time.unscaledTime < nextRefresh) return;
@@ -307,8 +278,8 @@ namespace IdleGrounds.Game
                     msBarAt = msItems.Count; msBarValue = (float)m.tributeProgress;
                     break;
                 case MilestoneKind.OpenIsland:
-                    Add(sprites.Building("heavenly_gate"), "<b>Open " + RegionName(m.island) + "</b>", UiPalette.Text);
-                    Add(null, "The Gate can only stand there. Pay its unlock stele:", UiPalette.Muted);
+                    Add(sprites.Building("sky_shrine"), "<b>Tribute: " + RegionName(m.island) + "</b>", UiPalette.Text);
+                    Add(null, "On the way to Celestial Peak. Right-click the Sky-Bridge Shrine with:", UiPalette.Muted);
                     NeedRows(m);
                     break;
                 case MilestoneKind.RaiseGate:

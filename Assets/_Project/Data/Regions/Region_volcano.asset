@@ -29,10 +29,19 @@ MonoBehaviour:
     ry: 1
     islandCol: 252
     islandRow: 122
-    unlockSide: up
-    unlockCost:
-    - item: iron_bar
-      qty: 60
+    tributeOrder: 5
+    tribute:
+    - item: spirit_herb
+      qty: 10
+    - item: paper
+      qty: 10
+    - item: robe
+      qty: 5
+    - item: qi_elixir
+      qty: 6
+    - item: spirit_buns
+      qty: 6
+    pathFrom: mine
     tiers:
     - name: Obsidian
       hits: 3

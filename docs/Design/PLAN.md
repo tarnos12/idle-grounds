@@ -1,27 +1,25 @@
 # Idle Grounds: plan
 
-Updated 2026-12-07 23:54. Source of truth: docs/Design/plan.json, edited with tools/plan/set-task.cjs. Do not edit PLAN.md by hand: edit plan.json and run `node tools/plan/build-plan.cjs`.
+Updated 2026-12-24 11:40. Source of truth: docs/Design/plan.json, edited with tools/plan/set-task.cjs. Do not edit PLAN.md by hand: edit plan.json and run `node tools/plan/build-plan.cjs`.
 
-**78 of 99 tasks done**, 5 in progress, 0 to do, 4 blocked, 12 waiting.
+**81 of 100 tasks done**, 3 in progress, 0 to do, 4 blocked, 12 waiting.
 
 ## Being worked on now
 
-- **M2** Close the Farm -> Grove gap (35-40 min, rule 8-30): balance designer tunes the gap (task copy gap)
 - **M3** South cliff walls, side faces, grass lips: art loop: integrating deliveries as they arrive
 - **M3** Designer team visual pass: find and fix what makes the game look off: Batch A done; waiting for your answers (batch B) and sending the art request (batch C)
 - **M3** Art redo: dragon_stir@64, icicle underside, snowfall loop (Creatures-64-007 / Islands-066 / FX-009 rejections): Islands-070 accepted in game 2026-10-27 (v6.32)
 - **M3** Art redo: icicle underside (Islands-066 / -068 rejections; dragon_stir + snowfall passed in v6.26): Islands-070 accepted in game 2026-10-27 (v6.32)
-- **M5** Rebuild Windows + WebGL with the new island look: release builder makes Windows + WebGL builds (task copy rel)
 - **M7** Owner tests APK round 2: APK round 2 on Drive
 
 | # | Milestone | Gate | Status | Tasks done |
 |---|---|---|---|---|
 | M1 | Unity port of the browser game |  | Done | 2 / 2 |
-| M2 | Balance and onboarding |  | Done | 3 / 4 |
+| M2 | Balance and onboarding |  | Done | 5 / 5 |
 | M2b | Island requesters replace ascension (ADR 0007, accepted) |  | Waiting | 3 / 8 |
 | M3 | 3/4 world look (ADR 0005) |  | In progress | 61 / 71 |
 | M4 | Art coverage |  | Later | 2 / 4 |
-| M5 | Builds and tech health |  | Waiting | 2 / 3 |
+| M5 | Builds and tech health |  | Waiting | 3 / 3 |
 | M6 | Agent team and background copy |  | In progress | 2 / 2 |
 | M7 | Android build |  | In progress | 3 / 5 |
 
@@ -51,7 +49,8 @@ Make the first run take about 2 to 3 hours, with machines overtaking hand work i
 | Done | Real balance: 2-3 h first run, machines beat hands mid-game | TEST mode off by default; playthrough bot checks the pacing (ADR 0004). | Claude |
 | Done | Island onboarding quests | Quests that teach bridges, caravans and cross-island trade, with next-step hints. | Claude |
 | Done | Rebalance after the empty start | With no starter buildings, machines out-produce hands only 3.8x mid-run (target 5-10x, ADR 0004); ending at 2:33 is still in the 2-3 h band. | Claude |
-| In progress | Close the Farm -> Grove gap (35-40 min, rule 8-30) **(NOW)** | Balance finding 2026-11-04 (docs/guides/balance.md): at human pace the Farm -> Grove Tribute gap is 35-40 min, above the ADR 0007 8-30 min rule. Tune Grove Tribute / Farm outputs so the gap is <= 30 min without moving the 2-3 h ending. | Claude |
+| Done | Close the Farm -> Grove gap (35-40 min, rule 8-30) | Balance finding 2026-11-04 (docs/guides/balance.md): at human pace the Farm -> Grove Tribute gap is 35-40 min, above the ADR 0007 8-30 min rule. Tune Grove Tribute / Farm outputs so the gap is <= 30 min without moving the 2-3 h ending. | Claude |
+| Done | Close the Grove -> Volcano gap (~52 min, rule 8-30) | After the Farm->Grove fix (bot order, 2026-12-08) the long wait moved: Volcano waits on Dragon 4, ~52 min after Grove. Tune Dragon 4 / Volcano Tribute so every gap is 8-30 min and the ending stays 2-3 h. | Claude |
 
 ## M2b: Island requesters replace ascension (ADR 0007, accepted). Waiting
 
@@ -66,7 +65,7 @@ Replace ascension with optional Island requesters: eleven Islands unlocked in a 
 | Waiting | Phase 2: Sky-Bridge Shrine, fixed unlock order, Celestial moves north, Sky Paths | Replaces the unlock steles; quests retargeted to the new order. | Claude |
 | Waiting | Phase 3: requester NPCs on the 7 existing islands (21 requests) | Request panel, right-click feeding, rewards: new buildings and automation utilities. | Claude |
 | Waiting | Phase 4: 4 new islands (Lotus Marsh, Thunder Crag, Azure Beast Ravine, Tribulation Peak) + their NPCs | Nodes, Azure Wolf, 9 buildings, 12 items, 4 NPCs; placeholder art until delivered. | Claude |
-| Waiting | Phase 5: balance to a ~3 h ending | Playthrough bot: greedy run 2:30-3:30, no-requests run under 4:15. | Claude |
+| Waiting | Phase 5: balance to a ~3 h ending | Playthrough bot: greedy run 2:30-3:30, no-requests run under 4:15. Note 2026-12-08: with 7 Islands the Volcano -> Celestial gap is 42-45 min (rule 8-30) and mid-run auto/hand is ~5x (seed 2 4.96); the 4 new Islands (Phase 4) fill this stretch - re-check all gaps + the ratio then. | Claude |
 | Waiting | Art for the shrine, NPCs and 4 new islands (ART-SPEC §3.7, 144 files) | P1 shrine + 7 NPC sprites first, then the new island tilesets, buildings and items. | Artist |
 | Done | Fix the flaky PlayMode test Logistics_WispLaunches_ConverterCompletes | The first converter batch takes 20.5 s of game time but the test waits only 18 s; it fails before and after phase 1. | Claude |
 
@@ -172,7 +171,7 @@ Keep the project healthy to build and store: Windows and WebGL builds that work,
 | Status | Task | Detail | Owner |
 |---|---|---|---|
 | Done | Windows and WebGL builds | One-click builds; browser saves fixed so progress survives a reload. | Claude |
-| In progress | Rebuild Windows + WebGL with the new island look **(NOW)** | Current builds predate the cliff walls and cloud sea. | Claude |
+| Done | Rebuild Windows + WebGL with the new island look | Current builds predate the cliff walls and cloud sea. | Claude |
 | Done | Keep the scene file under GitHub's 100 MB limit | Picked 'Yes, move it out' (2026-10-12): generated island layers become separate asset files in the repo (still on GitHub), so Game.unity shrinks well below the 100 MB limit. | Claude |
 
 ## M6: Agent team and background copy. In progress

@@ -16,26 +16,24 @@ MonoBehaviour:
     id: explore
     icon: "\U0001F513"
     name: Across the sky
-    desc: "Other Islands float beyond the Center's cliffs. Pan over the sky (WASD)
-      to a neighbouring Island's stone unlock stele and click it while carrying wood
-      \u2014 installments count \u2014 to unlock the Farm, the Mine or Fishing."
+    desc: "Other Islands float beyond the Center's cliffs. Walk to the Sky-Bridge
+      Shrine \u26E9\uFE0F on the Center's north edge and RIGHT-click it with the
+      Mine's Tribute (wood, leaves, stone, planks, bricks) \u2014 installments count
+      \u2014 to raise a Sky Path to the Mine."
     goalKind: 5
     goalItem: 
     goalStat: 
     goalStage: 0
     goalNeed: 1
     goalRegions:
-    - farm
     - mine
-    - fishing
     goalItems: []
-    goalSource: "() => {\r\n      const u = window.GS.world.unlocked;\r\n      return
-      { cur: (u.farm || u.mine || u.fishing) ? 1 : 0, need: 1 };\r\n    }"
+    goalSource: '() => ({ cur: window.GS.world.unlocked.mine ? 1 : 0, need: 1 })'
     rewardReveal: []
     rewardItems: []
     builds: []
     target:
-      area: 
-      kind: stele
+      area: mine
+      kind: shrine
       id: 
   icon: {fileID: 21300000, guid: 53bc58e94939ad04cafcb97ec763f032, type: 3}

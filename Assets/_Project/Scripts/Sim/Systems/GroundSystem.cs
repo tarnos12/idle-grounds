@@ -23,6 +23,9 @@ namespace IdleGrounds.Sim
 
         GameBalance Bal => _ctx.Config.balance;
 
+        /// <summary>Tribute Islands (in Shrine order) whose drops count as raw common for eviction.</summary>
+        const int RawCommonIslands = 4;
+
         // ---- §4.2 eviction class ----
 
         /// <summary>Static class map derived from DATA (engine.js:726): 0 raw common, 1 other raw, 2 protected.</summary>
@@ -37,9 +40,10 @@ namespace IdleGrounds.Sim
                 foreach (var b in cfg.buildings) foreach (var r in b.recipes) crafted.Add(r.output);
                 foreach (var a in cfg.regions)
                 {
-                    bool rawCost = true;
-                    foreach (var c in a.unlockCost) if (crafted.Contains(c.item)) rawCost = false;
-                    if (!rawCost) continue;
+                    // engine.js: drops of Islands opened with raw goods only (the Center + the first four) are
+                    // "raw common"; later Islands' drops (obsidian, firestone, star fragments…) stay class 1.
+                    // With Tributes (ADR 0007) every unlock takes crafted goods, so the split keys on the order.
+                    if (a.tributeOrder > RawCommonIslands) continue;
                     foreach (var t in a.tiers) { foreach (var s in t.perHit) raw.Add(s.item); foreach (var s in t.drops) raw.Add(s.item); }
                     foreach (var sp in a.spawners) { foreach (var s in sp.perHit) raw.Add(s.item); foreach (var s in sp.drops) raw.Add(s.item); }
                     foreach (var fx in a.fixtures) if (!string.IsNullOrEmpty(fx.drop)) raw.Add(fx.drop);

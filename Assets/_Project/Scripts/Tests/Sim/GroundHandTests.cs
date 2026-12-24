@@ -262,7 +262,7 @@ namespace IdleGrounds.Sim.Tests
             Assert.IsFalse(w.InNoBuild("center", 30, 5));
             Assert.IsTrue(w.InNoBuild("farm", 30, 5));
             Assert.AreEqual((0, 98), w.RegionOrigin("center"));
-            Assert.AreEqual((196, 98), w.RegionOrigin("celestial"));
+            Assert.AreEqual((-98, 98), w.RegionOrigin("celestial"));   // north of the Center (ADR 0007)
             Assert.AreEqual("center", w.RegionAt(0, 98));
             Assert.AreEqual("farm", w.RegionAt(92, 92));
             Assert.IsNull(w.RegionAt(95, 50), "gap");

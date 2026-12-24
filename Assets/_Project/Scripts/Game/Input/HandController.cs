@@ -25,8 +25,6 @@ namespace IdleGrounds.Game
         [SerializeField] FxService fx;
         [SerializeField] BuildController build;
         [SerializeField] Camera worldCamera;
-        [Tooltip("World-space Island unlock steles (clicked before anything else, like the DOM buttons).")]
-        [SerializeField] UnlockSignSync unlockSigns;
 
         [Header("Debug / automation (drives the cursor without a mouse)")]
         public bool useDebugCursor;
@@ -167,7 +165,7 @@ namespace IdleGrounds.Game
         public bool TouchSource => touchDown || touchPinned || (touchLingerUntil != 0 && Now < touchLingerUntil);
         public bool TouchDown => touchDown;
 
-        public enum TouchTarget { Empty, Node, Enemy, Withdraw, Building, Sign }
+        public enum TouchTarget { Empty, Node, Enemy, Withdraw, Building }
 
         /// <summary>Move the virtual cursor to a screen point. <paramref name="down"/> = a finger is on the glass;
         /// <paramref name="pinned"/> = keep the cursor there after the finger lifts (placement / demolish aim).</summary>
@@ -197,7 +195,6 @@ namespace IdleGrounds.Game
         public TouchTarget TouchClassify()
         {
             UpdateCursor();
-            if (unlockSigns != null && unlockSigns.HitTest(CursorWorld) != null) return TouchTarget.Sign;
             string area = CursorArea;
             if (area == null || !runner.IsUnlocked(area)) return TouchTarget.Empty;
             if (Sim.EnemyAt(area, Lx, Ly) != null) return TouchTarget.Enemy;
@@ -238,15 +235,13 @@ namespace IdleGrounds.Game
         void LeftDown()
         {
             string area = CursorArea;
-            // 0. an Island unlock stele pays the hand toward that Island (DOM button in the original)
-            if (TryUnlockSign()) return;
             // 1-2. placement / demolish modes capture the click
             if (build != null && build.HandleWorldLeftClick(area, Lx, Ly, BuildController.ShiftHeld)) return;
             if (area == null) return;
             if (!runner.IsUnlocked(area))
             {
-                // clicking a still-locked Island: nudge toward its unlock stele
-                Error(area, Lx, Ly, "Unlock this Island first");
+                // clicking a still-locked Island: Islands open at the Sky-Bridge Shrine (ADR 0007)
+                Error(area, Lx, Ly, Sim.NextIsland() == area ? "Pay its Tribute at the Sky-Bridge Shrine" : "Opens later at the Sky-Bridge Shrine");
                 return;
             }
             double lx = Lx, ly = Ly; int row = LRow, col = LCol;
@@ -317,6 +312,11 @@ namespace IdleGrounds.Game
                 if (build != null) build.OpenUpgradeTree();
                 return true;
             }
+            if (b.built && Sim.Shrine.IsShrine(b))     // the Sky-Bridge Shrine: Tribute order panel (ADR 0007)
+            {
+                if (build != null) build.OpenShrinePanel(area, b);
+                return true;
+            }
             if (b.built && def != null && def.ending)     // the Heavenly Gate offers "Ascend to Immortality" (ADR 0007)
             {
                 if (build != null) build.CloseBuildingPanels();
@@ -365,7 +365,6 @@ namespace IdleGrounds.Game
 
         void RightDown()
         {
-            if (TryUnlockSign()) return;     // right-click on an unlock sign pays like left click
             // 1. right-click cancels placing / demolish and stops
             if (build != null && build.CancelModeFromRightClick()) return;
             string area = CursorArea;
@@ -512,15 +511,6 @@ namespace IdleGrounds.Game
         bool AnyModalOpen() =>
             (MetaUiController.Instance != null && MetaUiController.Instance.AnyOpen) ||
             (build != null && (build.DragonDialogOpen || build.UpgradeTreeOpen));
-
-        bool TryUnlockSign()
-        {
-            if (unlockSigns == null) return false;
-            var sign = unlockSigns.HitTest(CursorWorld);
-            if (sign == null) return false;
-            unlockSigns.Pay(sign, CursorWorld);
-            return true;
-        }
 
         int FloorCell(double px) => (int)System.Math.Floor(px / Cell);
 

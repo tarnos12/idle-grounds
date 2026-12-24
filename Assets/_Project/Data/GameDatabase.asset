@@ -70,6 +70,7 @@ MonoBehaviour:
   buildings:
   - {fileID: 11400000, guid: 9e8c7f6de6b2e2844ae22cf53dfd25a8, type: 2}
   - {fileID: 11400000, guid: b3cb1789638480140955296ce300c765, type: 2}
+  - {fileID: 11400000, guid: 6bbf53a942fb1e84ab9b5a28f08e5eef, type: 2}
   - {fileID: 11400000, guid: 530a54985d897224ab4cef3fb9524d54, type: 2}
   - {fileID: 11400000, guid: dd41451ea8d7f3a4094040d9309e3f23, type: 2}
   - {fileID: 11400000, guid: fcac0af29e6597f4eadd16eced46742c, type: 2}
@@ -139,14 +140,19 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 90757227de498c24790fde18a1ee557c, type: 2}
   - {fileID: 11400000, guid: e4137c9129ded9749bc69489714b1669, type: 2}
   balance:
+    shrine:
+      building: sky_shrine
+      area: center
+      col: 44
+      row: 1
     handCap: 20
     fuelSlots: 6
     fuelCap: 60000
     automationClicks: 020000000600000014000000
     questChain: 3
-    versionNum: 53
-    versionDesc: 'ADR 0007 phase 1: ascension removed (no perks, vows, offerings);
-      the Heavenly Gate on Celestial Peak ends the game'
+    versionNum: 54
+    versionDesc: 'ADR 0007 phase 2: the Sky-Bridge Shrine unlocks Islands in a fixed
+      order (Tributes), Celestial Peak moves north, Sky Paths'
     worldCols: 3
     worldRows: 3
     hasteStep: 0.98

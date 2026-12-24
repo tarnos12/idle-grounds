@@ -37,17 +37,20 @@ utilities). The Altar upgrade tree is unchanged. The game ends at the **Heavenly
 |---|---|---|---|
 | 0 | Center (`center`) | start | — |
 | 1 | Mine (`mine`) | wood 20, leaves 15, stone 20, plank 10, brick 10 | Center automation + Gathering Stones; Workbench/Kiln by lantern |
-| 2 | Fishing (`fishing`) | iron_ore 20, iron_bar 10, brick 20, plank 20, spirit_stone 5 | Mine automation; Forge (Dragon 1); Infusion Array |
-| 3 | Farm (`farm`) | algae 20, iron_bar 15, tools 5, jade 10, charcoal 20 | Algae Farm (Dragon 2); Jade Carver; Charcoal Pit |
+| 2 | Fishing (`fishing`) | iron_ore 15, iron_bar 10, brick 15, plank 15, spirit_stone 5 | Mine automation; Forge (Dragon 1); Infusion Array |
+| 3 | Farm (`farm`) | algae 20, iron_bar 10, tools 5, jade 10, charcoal 15 | Algae Farm (Dragon 2); Jade Carver; Charcoal Pit |
 | 4 | Spirit Grove (`grove`) | wheat 20, flour 15, cloth 10, rope 10, glass 10 | Farm automation; Mill, Loom, Kiln (sand) |
-| 5 | Volcano (`volcano`) | spirit_herb 20, paper 15, robe 5, qi_elixir 10, spirit_buns 10 | Grove herbs by hand (Herb Garden from Dragon 3); Paper Mill, Loom, Cauldron, Mill |
+| 5 | Volcano (`volcano`) | spirit_herb 10, paper 10, robe 5, qi_elixir 6, spirit_buns 6 | Grove herbs by hand (Herb Garden from Dragon 3); Paper Mill, Loom, Cauldron, Mill |
 | 6 | Lotus Marsh (`lotus`) | obsidian 20, firestone 10, glass 20, ember_pill 5, spirit_stone 20 | obsidian/firestone by hand (small); Pill Furnace (Dragon 3) |
 | 7 | Thunder Crag (`thunder`) | spirit_lotus 20, reed 20, iron_bar 20, glass 15, talisman 5 | Lotus Pond, reed by hand; Talisman Atelier |
 | 8 | Azure Beast Ravine (`ravine`) | thunderwood 20, storm_crystal 15, thunder_steel 5, beast_bait 20, robe 10 | Lightning Rod, Thunder Forge; Cauldron |
 | 9 | Tribulation Peak (`tribulation`) | soulvine 20, beast_core 10, soul_lamp 5, thunder_steel 10, spirit_jade 15 | Ravine nodes/wolves by hand; Soul Refinery |
 | 10 | Celestial Peak (`celestial`, final) | immortal_peach 15, tribulation_essence 10, talisman 10, soul_lamp 5, spirit_stone 20 | Peach fixture; Tribulation Array |
 
-Quantities are first guesses inside the owner's 5–20 band; the bot tunes them (§6). Hand-only raw items are kept
+Quantities are first guesses inside the owner's 5–20 band; the bot tunes them (§6). **Phase 2 (2026-12-24, 7 Islands):**
+Fishing, Farm and Volcano trimmed by the bot (above); until Phase 4 adds the items Celestial's list needs, its Tribute
+is obsidian 15, firestone 5, glass 15, jade 10, spirit_stone 15 (game-data `SHRINE`, islands.json `tributeNow`).
+Sky Paths: Mine, Fishing, Farm from the Center; Grove from Fishing; Volcano from the Mine; Celestial from the Shrine. Hand-only raw items are kept
 ≤ 20 and appear only after the Island that produces them (its requester sells the automation utility).
 
 ### 2. Layout (world offsets, cells; Island-local coordinates unchanged)
@@ -179,6 +182,12 @@ removed), ART-SPEC §3.7 (≈140 new keys; perk/vow/AP art retired).
 1. **Data + removal:** tables above, importer, delete perks/vows/offerings/Prestige + their UI, Heavenly Gate ending,
    SaveCodec migration + tests. The game stays playable on 7 Islands (old order until step 2).
 2. **Shrine:** Sky-Bridge Shrine, fixed order, Celestial north, Sky Paths, quest/milestone retarget, ShrineTests.
+   *Built 2026-12-24 (bg/phase2):* building `sky_shrine` (5x5, Center col 44 row 1, indestructible, game-data `SHRINE`);
+   right-click feeds item by item, left-click opens the Shrine panel (order, next Island paid/need, later ones greyed);
+   unlock steles removed. Celestial's scene place mirrors the Center -> Fishing row spacing (y +221; menu World/Place
+   Celestial North; Respace now uses a north row). Sky Paths: `SkyPathSync` from the FX-007/-008 tiles, under both
+   coasts, raised with fx_sky_path_raise when an Island opens. Save schema 3: installments toward the next Island
+   are kept (capped at its Tribute), all others are refunded as ground items before the Shrine.
 3. **Requesters (7 existing Islands):** RequesterSystem, Request panel, feeding, 7 NPCs, their 21 rewards, bonus
    wiring, RequesterTests (select/installments/rewards/bonus/save round-trip/veteran migration).
 4. **New Islands:** 4 AREAS in IslandsBuilder (after the Game.unity split, M5), nodes, Azure Wolf, 6 on-unlock and

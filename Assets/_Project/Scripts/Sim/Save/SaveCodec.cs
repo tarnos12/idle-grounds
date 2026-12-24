@@ -134,6 +134,7 @@ namespace IdleGrounds.Sim
                 int savedSchema = o.Get("schemaVersion") is double sv0 ? (int)sv0 : 1;
                 Populate(fresh, o);
                 if (savedSchema < 2) MigrateFromV1(fresh, o, cfg);
+                if (savedSchema < 3) MigrateToV3(fresh, cfg);
                 // lastSeen / offlineAwayFrom: absent or null ⇒ null (NaN). Legacy, unused (ADR 0002).
                 fresh.lastSeen = o.Get("lastSeen") is double ls ? ls : double.NaN;
                 fresh.offlineAwayFrom = o.Get("offlineAwayFrom") is double af ? af : double.NaN;
@@ -422,6 +423,45 @@ namespace IdleGrounds.Sim
             }
         }
 
+        /// <summary>
+        /// ADR 0007 Phase 2 (schema 3): Island unlocks move from per-Island steles to Tributes at the Sky-Bridge Shrine
+        /// in a fixed order. Unlocked Islands stay unlocked even out of order. Installments toward the Shrine's next
+        /// Island stay paid up to its Tribute; everything else that was paid (other Islands, items the Tribute does not
+        /// take, the excess) drops as ground items in front of the Shrine. The Shrine building itself is inserted at
+        /// boot (ShrineSystem.EnsurePlaced), nudging anything on its footprint.
+        /// </summary>
+        public static void MigrateToV3(GameState s, GameConfig cfg)
+        {
+            cfg.Build();
+            var paidIn = s.world?.unlockPaid;
+            if (paidIn == null || paidIn.Count == 0) return;
+            string next = null;
+            foreach (var k in cfg.ShrineOrder) if (!s.world.IsUnlocked(k)) { next = k; break; }
+            var refund = new ItemCounts();
+            var kept = new List<RegionPaid>();
+            foreach (var e in paidIn)
+            {
+                if (e?.paid == null) continue;
+                var reg = e.region == next ? cfg.Region(next) : null;
+                var keep = new ItemCounts();
+                foreach (var p in e.paid)
+                {
+                    if (!(p.qty > 0)) continue;
+                    int cap = 0;
+                    if (reg != null) foreach (var t in reg.tribute) if (t.item == p.item) cap = Math.Max(1, t.qty);
+                    int k = Math.Min(cap, p.qty);
+                    if (k > 0) keep.Set(p.item, k);
+                    if (p.qty - k > 0) refund.Add(p.item, p.qty - k);
+                }
+                if (keep.Count > 0) kept.Add(new RegionPaid { region = e.region, paid = keep });
+            }
+            s.world.unlockPaid = kept;
+            var area = s.Area(cfg.balance.shrine.area);
+            if (area == null || refund.Count == 0) return;
+            var (w, h) = cfg.BuildingSize(cfg.balance.shrine.building);
+            DropRefund(area, cfg, refund, (cfg.balance.shrine.col + w / 2.0) * cfg.grid.cell, (cfg.balance.shrine.row + h + 1.5) * cfg.grid.cell);
+        }
+
         /// <summary>The gate's offerings per item (≤ 2 each, ≤ 6 total); a count-only save attributes from the last item.</summary>
         static ItemCounts LegacyOfferings(JsonObject gate)
         {
@@ -516,7 +556,7 @@ namespace IdleGrounds.Sim
             {
                 var sf = savedFlags.Find(x => x != null && x.region == r.key);
                 var ff = freshUnlocked?.Find(x => x.region == r.key);
-                bool def = ff?.unlocked ?? r.unlockCost.Count == 0;
+                bool def = ff?.unlocked ?? r.tribute.Count == 0;
                 s.world.unlocked.Add(new RegionFlag { region = r.key, unlocked = sf != null ? sf.unlocked : def });
             }
             // world.unlockPaid: known, still-locked regions; live items > 0; no empty maps; one entry per region

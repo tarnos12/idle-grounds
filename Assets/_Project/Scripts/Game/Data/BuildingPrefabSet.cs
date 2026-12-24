@@ -26,6 +26,8 @@ namespace IdleGrounds.Game.Data
             wispLantern, generator, pavilion, altar, dragon, spiritBridge;
         [UnityEngine.Serialization.FormerlySerializedAs("ascensionGate")]
         public GameObject heavenlyGate;
+        [Tooltip("Sky-Bridge Shrine (ADR 0007): the Island Tribute face.")]
+        public GameObject skyShrine;
         [Tooltip("Per-type rows (filled by the editor builder; edit freely).")]
         public List<Entry> entries = new List<Entry>();
 
@@ -40,11 +42,15 @@ namespace IdleGrounds.Game.Data
 
         GameObject Or(GameObject g) => g != null ? g : fallback;
 
+        /// <summary>The Sky-Bridge Shrine's building key (game-data SHRINE.building).</summary>
+        public const string ShrineKey = "sky_shrine";
+
         /// <summary>Family prefab from the def's flags.</summary>
         public GameObject Family(BuildingDef def)
         {
             if (def.key == "center") return altar;
             if (def.key == "dragon") return dragon;
+            if (def.key == ShrineKey) return skyShrine;
             if (def.ending) return heavenlyGate;
             if (def.IsConverter) return def.fuel ? burner : converter;
             if (def.key == "storehouse") return storehouse;

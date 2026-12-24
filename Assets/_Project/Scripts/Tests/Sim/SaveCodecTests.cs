@@ -32,7 +32,7 @@ namespace IdleGrounds.Sim.Tests
             S.buff = new BuffState { kind = cfg.dragonBuffs[0].item, until = clock.NowMs + 30000 };
             S.combatBuff = new CombatBuffState { until = clock.NowMs + 5000 };
             S.world.unlockPaid.Add(new RegionPaid { region = "farm" });
-            S.world.unlockPaid[0].paid.Set(cfg.Region("farm").unlockCost[0].item, 1);
+            S.world.unlockPaid[0].paid.Set(cfg.Region("farm").tribute[0].item, 1);
             return sim;
         }
 

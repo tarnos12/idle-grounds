@@ -61,6 +61,8 @@ namespace IdleGrounds.Sim
         public HandSystem.BuildingFeedHook AltarFeed;
         /// <summary>Step 4: built Sleeping Dragon. Default (null): handled, nothing happens.</summary>
         public HandSystem.BuildingFeedHook DragonFeed;
+        /// <summary>dropFromHand on the Sky-Bridge Shrine (ShrineSystem.Feed).</summary>
+        public HandSystem.BuildingFeedHook ShrineFeed;
 
         // ================================================================
         // §8.3 unlock / reveal (pure queries for the UI)
@@ -588,6 +590,12 @@ namespace IdleGrounds.Sim
                 if (b.type == "dragon")
                 {
                     if (DragonFeed != null) return DragonFeed(areaKey, b, out result) || true;
+                    return true;
+                }
+                // 4b. Sky-Bridge Shrine (ADR 0007): the next Island's Tribute
+                if (b.type == Cfg.balance.shrine.building)
+                {
+                    if (ShrineFeed != null) return ShrineFeed(areaKey, b, out result) || true;
                     return true;
                 }
                 // 5. Furnace Spirit

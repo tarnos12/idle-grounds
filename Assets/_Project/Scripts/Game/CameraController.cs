@@ -12,8 +12,7 @@ namespace IdleGrounds.Game
     /// release) all land on a stop; the tween between stops is smoothed and, at rest, the view snaps to the screen-pixel
     /// grid so texels never swim. <see cref="Zoom"/> keeps its meaning (view width / 17.5 cells), so the world-label LOD
     /// thresholds still work.</para>
-    /// Floating Islands (ADR 0003): clamped to the bounding box of the unlocked Islands plus any extra rects (the
-    /// unlock steles of frontier Islands), expanded by <see cref="skyMargin"/> cells — so the view can pan
+    /// Floating Islands (ADR 0003): clamped to the bounding box of the unlocked Islands, expanded by <see cref="skyMargin"/> cells — so the view can pan
     /// over the open sky between unlocked Islands.
     /// </summary>
     [RequireComponent(typeof(Camera))]
@@ -35,7 +34,7 @@ namespace IdleGrounds.Game
 #pragma warning disable 0414
         [SerializeField] float zoomMax = 6f;
 #pragma warning restore 0414
-        [Tooltip("Cells of open sky the view may show beyond the unlocked Islands / steles.")]
+        [Tooltip("Cells of open sky the view may show beyond the unlocked Islands.")]
         [SerializeField] float skyMargin = 12f;
         [Tooltip("Initial camera centre: Island key + local row/col.")]
         [UnityEngine.Serialization.FormerlySerializedAs("startRegionKey")]
@@ -52,7 +51,6 @@ namespace IdleGrounds.Game
         float startZoomWanted;
         bool sprint;
         Rect unlockedBounds;
-        readonly System.Collections.Generic.List<Rect> extraBounds = new System.Collections.Generic.List<Rect>();
         bool hasBounds;
         Vector2 centre;
         float pinchUntil;                    // a pinch drives the zoom directly until shortly after the last pinch step
@@ -87,15 +85,7 @@ namespace IdleGrounds.Game
             if (cam != null) Clamp();
         }
 
-        /// <summary>Extra world rects the view must be able to reach (frontier unlock steles). Re-clamps.</summary>
-        public void SetExtraBounds(System.Collections.Generic.IEnumerable<Rect> rects)
-        {
-            extraBounds.Clear();
-            if (rects != null) extraBounds.AddRange(rects);
-            RecomputeBounds();
-        }
-
-        /// <summary>Union of the unlocked Islands' play rects and the extra rects.</summary>
+        /// <summary>Union of the unlocked Islands' play rects.</summary>
         public void RecomputeBounds()
         {
             bool any = false;
@@ -108,7 +98,6 @@ namespace IdleGrounds.Game
             }
             foreach (var r in FindObjectsByType<Island>(FindObjectsSortMode.None))
                 if (r.unlocked) Add(r.VisualRect);
-            foreach (var r in extraBounds) Add(r);
             if (any) SetUnlockedBounds(box); else hasBounds = false;
         }
 

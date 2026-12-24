@@ -505,49 +505,6 @@ namespace IdleGrounds.Sim.Tests
         }
     }
 
-    public class RegionUnlockTests
-    {
-        [Test]
-        public void Installments_ThenOpen()
-        {
-            var sim = SimTestUtil.NewSim(out _);
-            var S = sim.State;
-            string opened = null; int sfx = 0;
-            sim.Events.RegionUnlocked += k => opened = k;
-            sim.Events.SoundRequested += (n, a) => { if (n == "unlock") sfx++; };
-            Assert.IsNull(sim.AreaUnlockCost("center"));
-            S.handCap = 500;
-            var farmCfg = sim.Config.Region("farm");
-            int farmCost = sim.Timing.Scaled(farmCfg.unlockCost.Single(c => c.item == "wood").qty);
-            Assert.AreEqual(farmCost, sim.AreaUnlockCost("farm").Get("wood"));
-            Assert.AreEqual(UnlockResultKind.Refused, sim.UnlockArea("farm").kind);
-            Assert.IsFalse(sim.CanPayUnlock("farm"));
-            sim.Hand.Add("wood", 3);
-            Assert.AreEqual(UnlockPayState.Partial, sim.UnlockPayInfo("farm").state);
-            var r = sim.UnlockArea("farm");
-            Assert.AreEqual((UnlockResultKind.Paid, 3), (r.kind, r.paid));
-            Assert.IsFalse(S.world.IsUnlocked("farm"));
-            Assert.AreEqual(3, sim.UnlockPaid("farm").Get("wood"));
-            Assert.AreEqual(farmCost - 3, sim.UnlockRemaining("farm").Get("wood"));
-            sim.Hand.Add("wood", farmCost - 3 + 3);
-            Assert.AreEqual(UnlockPayState.Afford, sim.UnlockPayInfo("farm").state);
-            Assert.AreEqual(UnlockResultKind.Unlocked, sim.UnlockArea("farm").kind);
-            Assert.IsTrue(S.world.IsUnlocked("farm"));
-            Assert.AreEqual(3, sim.Hand.Count("wood"));
-            Assert.IsFalse(S.world.unlockPaid.Any(e => e.region == "farm"));
-            Assert.AreEqual(("farm", 1), (opened, sfx));
-            Assert.AreEqual(UnlockResultKind.Refused, sim.UnlockArea("farm").kind);
-
-            // multi-item grove: wood + algae
-            var groveCost = sim.AreaUnlockCost("grove");
-            sim.Hand.Add("wood", 1);
-            Assert.AreEqual(UnlockResultKind.Paid, sim.UnlockArea("grove").kind);
-            sim.Hand.Add("algae", groveCost.Get("algae"));
-            sim.Hand.Add("wood", groveCost.Get("wood") - 1);
-            Assert.AreEqual(UnlockResultKind.Unlocked, sim.UnlockArea("grove").kind);
-        }
-    }
-
     /// <summary>ADR 0007: the Heavenly Gate on Celestial Peak is the ending; free play continues after it.</summary>
     public class HeavenlyGateTests
     {
@@ -638,6 +595,9 @@ namespace IdleGrounds.Sim.Tests
             var sim = SimTestUtil.NewSim(out _, init: false);
             var S = sim.State;
             S.dragon.stage = 4; S.quest.idx = sim.Config.quests.Count;
+            // the Shrine's fixed order first: the next Tribute on the way to Celestial Peak
+            Assert.AreEqual("mine", sim.Milestone().island);
+            foreach (var k in sim.Config.ShrineOrder) if (k != Cel) S.world.SetUnlocked(k, true);
             var m = sim.Milestone();
             Assert.AreEqual(MilestoneKind.OpenIsland, m.kind);
             Assert.AreEqual(Cel, m.island);

@@ -105,7 +105,8 @@ namespace IdleGrounds.Sim.Tests
 
             // Islands, installments and the other buildings are untouched
             Assert.IsTrue(s.world.IsUnlocked("mine"));
-            Assert.IsTrue(s.world.unlockPaid.Any(e => e.region == "farm"));
+            // schema 3 (ADR 0007 Phase 2): a stele installment not toward the Shrine's next Island (Fishing) is refunded
+            Assert.IsFalse(s.world.unlockPaid.Any(e => e.region == "farm"));
             Assert.AreEqual(before.areas.Sum(a => a.buildings.Count) - 2, s.areas.Sum(a => a.buildings.Count));
 
             // no trace of the removed fields; migrating is one-shot and the result round-trips exactly

@@ -46,9 +46,11 @@ namespace IdleGrounds.Sim
             Ctx.Pavilions = new PavilionSystem(Ctx);
             Ctx.Combat = new CombatSystem(Ctx);
             Ctx.Automation = new AutomationSystem(Ctx);
+            Ctx.Shrine = new ShrineSystem(Ctx);
             Ctx.Hand.FeedBuilding = Ctx.Buildings.FeedBuilding;
             Ctx.Buildings.AltarFeed = Ctx.Upgrades.AltarFeed;
             Ctx.Buildings.DragonFeed = Ctx.Dragon.Feed;
+            Ctx.Buildings.ShrineFeed = Ctx.Shrine.Feed;
         }
 
         // ---- M7 save (§1.4-1.5, §2.1) ----
@@ -118,6 +120,9 @@ namespace IdleGrounds.Sim
         {
             foreach (var r in Config.regions) Ctx.Nodes.InitArea(r.key);
             Ctx.Buildings.SetupStarterNetwork();     // §16 — no-op once starterPlaced
+            // ADR 0007: the Sky-Bridge Shrine (after the starters, so their ids keep the old-game golden; inserted
+            // into older saves, clearing loose nodes and nudging buildings off its footprint)
+            Ctx.Shrine.EnsurePlaced(Ctx.Shrine.Area);
         }
 
         /// <summary>`gameTick()` engine.js:2325. Returns the repaint hint.</summary>
@@ -363,8 +368,11 @@ namespace IdleGrounds.Sim
         /// <summary>Non-allocating <see cref="BuildTargets()"/>: clears and refills <paramref name="into"/> (same order).</summary>
         public void BuildTargets(System.Collections.Generic.List<string> into) => Ctx.Progression.BuildTargets(into);
 
-        // regions
-        /// <summary>`unlockArea(k)` — pays installments from the hand.</summary>
+        // regions: Tributes at the Sky-Bridge Shrine (ADR 0007 §1)
+        public ShrineSystem Shrine => Ctx.Shrine;
+        /// <summary>The Island whose Tribute the Shrine takes now (fixed order; null = every Island open).</summary>
+        public string NextIsland() => Ctx.Shrine.NextIsland();
+        /// <summary>Pay the next Island's Tribute from the hand in one go (refused for any other Island).</summary>
         public UnlockResult UnlockArea(string areaKey) => Ctx.Progression.UnlockArea(areaKey);
         public ItemCounts AreaUnlockCost(string areaKey) => Ctx.Progression.UnlockCost(areaKey);
         public ItemCounts UnlockPaid(string areaKey) => Ctx.Progression.UnlockPaid(areaKey);

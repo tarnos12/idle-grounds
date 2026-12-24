@@ -443,6 +443,19 @@ namespace IdleGrounds.Editor
             Set(f, "murmur", murmur);
         }
 
+        /// <summary>Sky-Bridge Shrine (ADR 0007): jade border, the next Island's Tribute row.</summary>
+        static void AddShrine(GameObject go)
+        {
+            var view = go.GetComponent<BuildingView>();
+            SetColor(view, "builtFill", ViewKit.Rgba(20, 58, 54, 0.95f));
+            SetColor(view, "builtBorder", UiPalette.Hex("#5eead4"));
+            var f = Child<ShrineFaceView>(go.transform, "Shrine");
+            Set(f, "icon", Sr(f.transform, "Icon", 3));
+            Set(f, "title", Text(f.transform, "Title", 16f, UiPalette.Hex("#5eead4"), true, 4, TextAlignmentOptions.Center, 5f));
+            Set(f, "sub", Text(f.transform, "Sub", 12f, UiPalette.Gold, true, 4, TextAlignmentOptions.Center, 5f));
+            Set(f, "tributeRow", IconRowNode(f.transform, "TributeRow", 3));
+        }
+
         /// <summary>Spirit Bridge (ADR 0003): state art (unpaired / sending / receiving frames), status + buffer lines.</summary>
         static void AddBridge(GameObject go)
         {
@@ -472,13 +485,14 @@ namespace IdleGrounds.Editor
             var altar = Variant(bas, "Altar", AddAltar);
             var dragon = Variant(bas, "Dragon", AddDragon);
             var bridge = Variant(bas, "SpiritBridge", AddBridge);
+            var shrine = Variant(bas, "SkyShrine", AddShrine);
 
             var set = AssetDatabase.LoadAssetAtPath<BuildingPrefabSet>(PrefabSetPath);
             if (set == null) { set = ScriptableObject.CreateInstance<BuildingPrefabSet>(); AssetDatabase.CreateAsset(set, PrefabSetPath); }
             set.fallback = bas; set.converter = conv; set.burner = burner; set.storehouse = store; set.wardingSeal = seal;
             set.gatheringStone = stone; set.furnaceSpirit = spirit; set.wispLantern = lantern; set.generator = gen;
             set.pavilion = pav; set.heavenlyGate = gate; set.altar = altar; set.dragon = dragon;
-            set.spiritBridge = bridge;
+            set.spiritBridge = bridge; set.skyShrine = shrine;
             set.entries.Clear();
             var db = AssetDatabase.LoadAssetAtPath<GameDatabase>(DatabasePath);
             if (db != null)

@@ -30,10 +30,19 @@ MonoBehaviour:
     ry: 0
     islandCol: 0
     islandRow: 6
-    unlockSide: left
-    unlockCost:
-    - item: wood
-      qty: 50
+    tributeOrder: 3
+    tribute:
+    - item: algae
+      qty: 20
+    - item: iron_bar
+      qty: 10
+    - item: tools
+      qty: 5
+    - item: jade
+      qty: 10
+    - item: charcoal
+      qty: 15
+    pathFrom: center
     tiers:
     - name: Rice
       hits: 0

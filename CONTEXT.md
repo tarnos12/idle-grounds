@@ -34,6 +34,10 @@ A Converter that must also burn fuel from its fuel rack to run (Forge, Kiln, Pil
 A building that produces an item from nothing on a timer (Algae Farm, Herb Garden).
 _Avoid_: Producer
 
+**Sky-Bridge Shrine**:
+The fixed, indestructible 5×5 building on the Center's north edge where Islands are unlocked: it takes the Tribute of the next Island in a fixed order (Mine, Fishing, Farm, Spirit Grove, Volcano, Celestial Peak), right-click-fed in installments (ADR 0007 §1).
+_Avoid_: unlock stele (retired), altar, gate
+
 **Heavenly Gate**:
 The ending building: buildable only on Celestial Peak once that Island is open and the Sleeping Dragon is awake; when built, "Ascend to Immortality" plays the ending and the world continues as free play (nothing resets).
 _Avoid_: Ascension Gate (retired), portal
@@ -44,13 +48,17 @@ _Avoid_: Ascension Gate (retired), portal
 A building paired one-to-one with a Spirit Bridge on a different Island; each pair is one-way, with wisps carrying items across the sky from the sending bridge to the receiving bridge.
 _Avoid_: Spirit Vault, portal
 
+**Sky Path**:
+The glowing jade bridge that rises from an earlier Island (Celestial Peak: from the Shrine) to an Island whose Tribute is paid. Visual only; Spirit Bridges still carry items.
+_Avoid_: Spirit Bridge (that one carries goods)
+
 ### Paying into sinks
 
 **Tribute**:
-Items fed to the Sleeping Dragon to advance its stage.
+Items fed to the Sleeping Dragon to advance its stage, or (an Island's Tribute: 5 different items) fed to the Sky-Bridge Shrine to unlock that Island.
 
 **Cost**:
-The items required to construct a ghost building, unlock an Island, or buy an Altar upgrade level; may be paid in installments.
+The items required to construct a ghost building or buy an Altar upgrade level; may be paid in installments. (Islands take a Tribute, not a Cost.)
 _Avoid_: Price, needs
 
 **Needs**:

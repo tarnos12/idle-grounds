@@ -346,19 +346,22 @@ namespace IdleGrounds.Sim.Tests
             //    (Should the chain already be finished, wake the dragon to stage 3 first: Forge, Algae Farm, Herb Garden.)
             if (S.dragon.stage < 3) yield return T("dragon stages 1-3", FeedDragon(3));
             yield return T("hand upgrades", Upgrades());
+            // the Grove Tribute (Farm goods: rice, flour, cloth, rope, glass) right after the hand upgrades, before
+            // Invest 1: Farm -> Grove gap rule 8-30 min (ADR 0007 Phase 2; was after Invest 1 with the old wood + algae cost)
+            if (!Sim.World.IsAreaUnlocked("grove")) yield return T("unlock grove", Unlock("grove"));
             yield return T("invest 1", Invest(1));
             yield return T("spirit bridge", BridgeSetup());
-            // the Grove Tribute (wood + algae) is paid as soon as Invest 1 is done, not only when Dragon 4 needs herbs: Farm -> Grove gap rule 8-30 min
-            if (!Sim.World.IsAreaUnlocked("grove")) yield return T("unlock grove", Unlock("grove"));
-            yield return T("invest 2", Invest(2));
-            // the Volcano Tribute (iron bar 60) needs no Dragon 4: pay it after Invest 2, Grove -> Volcano gap rule 8-30 min
+            // the Volcano Tribute (herbs, paper, robes, Qi Elixir, Spirit Buns) needs no Dragon 4: pay it before Invest 2,
+            // Grove -> Volcano gap rule 8-30 min (with the old iron-bar cost it went after Invest 2)
             if (!Sim.World.IsAreaUnlocked("volcano")) yield return T("unlock volcano", Unlock("volcano"));
-            // 3. awaken the dragon
+            yield return T("invest 2", Invest(2));
+            // 3. the remaining Tributes in the Shrine order (Celestial Peak holds the Heavenly Gate; its 7-Island Tribute is
+            //    Volcano goods, no Dragon 4): Volcano -> Celestial gap rule 8-30 min
+            foreach (var k in Cfg.ShrineOrder)
+                if (!Sim.World.IsAreaUnlocked(k)) yield return T("unlock " + k, Unlock(k));
+            // 4. awaken the dragon
             yield return T("dragon stage 4", FeedDragon(Cfg.dragonStages.Count));
             yield return T("invest 3", Invest(3));
-            // 4. remaining islands (volcano firestone; Celestial Peak holds the Heavenly Gate)
-            foreach (var r in Cfg.regions)
-                if (!Sim.World.IsAreaUnlocked(r.key)) yield return T("unlock " + r.key, Unlock(r.key));
             // 5. a dragon pill blessing (Pill Furnace) — exercises the firestone-as-ingredient path
             yield return T("pill", PillBlessing());
             yield return T("invest 4", Invest(4));
@@ -508,8 +511,12 @@ namespace IdleGrounds.Sim.Tests
         {
             (1, "spd_c", 1), (1, "auto_c", 1), (1, "spd_m", 1), (1, "spd_fi", 1), (1, "auto_m", 1),
             (1, "build:herb_garden", 2),
-            (2, "auto_m", 2), (2, "auto_c", 2), (2, "spd_f", 1), (2, "act_f", 1), (2, "auto_f", 1), (2, "build:algae_farm", 1), (2, "disciples", 3),
-            (3, "spd_m", 2), (3, "auto_f", 2), (3, "build:herb_garden", 3), (3, "act_c", 1), (3, "quarry", 1),
+            // ADR 0007 Phase 2: the Farm opens third (0:40) and its goods feed the Grove + Volcano Tributes: automate it in round 1
+            (1, "spd_f", 1), (1, "act_f", 1), (1, "auto_f", 1),
+            (2, "auto_m", 2), (2, "auto_c", 2), (2, "build:algae_farm", 1), (2, "disciples", 3),
+            // ADR 0007 Phase 2: Dragon 4 (450 herbs) now comes after both late Tributes: the third and fourth Herb Gardens go up first
+            (2, "build:herb_garden", 4),
+            (3, "spd_m", 2), (3, "auto_f", 2), (3, "act_c", 1), (3, "quarry", 1),
             (4, "spd_m", 3), (4, "auto_m", 3),
         };
 
@@ -978,6 +985,10 @@ namespace IdleGrounds.Sim.Tests
         }
 
         /// <summary>A converter of this type to use for recipe ri: one already on it, else a free (non-network) one, else build.</summary>
+        /// <summary>Converters an outer Craft is using: an inner craft of one of its inputs (flour for Spirit Buns, both at
+        /// the Mill) must not switch their recipe, so it takes or builds another one.</summary>
+        readonly HashSet<Building> _busyConverters = new HashSet<Building>();
+
         IEnumerator GetConverter(string type, int ri, Box<(string area, Building b)> res)
         {
             (string, Building) pick = (null, null);
@@ -985,14 +996,14 @@ namespace IdleGrounds.Sim.Tests
             {
                 if (!Sim.World.IsAreaUnlocked(r.key)) continue;
                 foreach (var b in S.Area(r.key).buildings)
-                    if (b.built && b.type == type && b.recipe == ri && (pick.Item2 == null || r.key == C)) pick = (r.key, b);
+                    if (b.built && b.type == type && b.recipe == ri && !_busyConverters.Contains(b) && (pick.Item2 == null || r.key == C)) pick = (r.key, b);
             }
             if (pick.Item2 == null)
                 foreach (var r in Cfg.regions)
                 {
                     if (!Sim.World.IsAreaUnlocked(r.key)) continue;
                     foreach (var b in S.Area(r.key).buildings)
-                        if (b.built && b.type == type && !b.starter && !Sim.Buildings.IsLinkTarget(r.key, b)) { pick = (r.key, b); break; }
+                        if (b.built && b.type == type && !b.starter && !_busyConverters.Contains(b) && !Sim.Buildings.IsLinkTarget(r.key, b)) { pick = (r.key, b); break; }
                     if (pick.Item2 != null) break;
                 }
             if (pick.Item2 == null)
@@ -1017,6 +1028,7 @@ namespace IdleGrounds.Sim.Tests
             var conS = Sim.Converters;
             long st = Elapsed;
             _names.Add("craft " + item + " @" + def.key);
+            bool reserved = _busyConverters.Add(b);
             long lt = -1; int spin = 0;
             while (Hand.Count(item) < need)
             {
@@ -1061,6 +1073,7 @@ namespace IdleGrounds.Sim.Tests
                 }
                 Idle("waiting for converter batches (" + item + ")"); yield return null;
             }
+            if (reserved) _busyConverters.Remove(b);
             _names.RemoveAt(_names.Count - 1);
         }
 
@@ -1177,24 +1190,21 @@ namespace IdleGrounds.Sim.Tests
             return true;
         }
 
+        /// <summary>
+        /// Open Island k at the Sky-Bridge Shrine (ADR 0007): Tributes go in the fixed order, so every earlier locked
+        /// Island is paid first; each Tribute is right-click-fed to the Shrine on the Center like the dragon's.
+        /// </summary>
         IEnumerator Unlock(string k)
         {
-            long st = Elapsed;
-            long lt = -1; int spin = 0;
+            var shrine = Sim.Shrine.Building();
+            if (shrine == null) { StuckAt("no Sky-Bridge Shrine"); yield break; }
             while (!Sim.World.IsAreaUnlocked(k))
             {
-                if (Ticks == lt) { if (++spin == 3) Spin(); yield return null; } else spin = 0;
-                lt = Ticks;
-                if (Elapsed - st > 120 * 60000) { StuckAt("unlock " + k + " never completed"); yield break; }
-                var rem = Sim.UnlockRemaining(k);
-                if (rem == null) { StuckAt(k + " has no unlock cost"); yield break; }
-                bool carry = false;
-                foreach (var e in rem) if (Hand.Count(e.item) > 0) carry = true;
-                if (carry) { yield return Travel(k); Sim.UnlockArea(k); yield return null; continue; }
-                var first = rem.entries[0];
-                foreach (var e in rem) _keep.Add(e.item);
-                yield return Acquire(first.item, Math.Min(first.qty, Hand.Cap()));
-                foreach (var e in rem) _keep.Remove(e.item);
+                string next = Sim.NextIsland();
+                if (next == null) { StuckAt(k + " is not in the Shrine order"); yield break; }
+                if (next != k) Log("tribute " + next + " (before " + k + ")");
+                yield return Deliver(Sim.Shrine.Area, shrine, () => Sim.UnlockRemaining(next), () => Sim.World.IsAreaUnlocked(next), "tribute " + next);
+                if (!Sim.World.IsAreaUnlocked(next)) yield break;    // stuck inside Deliver
             }
         }
 
