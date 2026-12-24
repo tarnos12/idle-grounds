@@ -356,10 +356,15 @@ namespace IdleGrounds.Sim.Tests
             // Grove -> Volcano gap rule 8-30 min (with the old iron-bar cost it went after Invest 2)
             if (!Sim.World.IsAreaUnlocked("volcano")) yield return T("unlock volcano", Unlock("volcano"));
             yield return T("invest 2", Invest(2));
-            // 3. the remaining Tributes in the Shrine order (Celestial Peak holds the Heavenly Gate; its 7-Island Tribute is
-            //    Volcano goods, no Dragon 4): Volcano -> Celestial gap rule 8-30 min
+            // 3. the remaining Tributes in the Shrine order (ADR 0007 Phase 4: Lotus Marsh, Thunder Crag, Azure Beast Ravine,
+            //    Tribulation Peak, then Celestial Peak, which holds the Heavenly Gate); each new Island gets its own
+            //    investments right after it opens (its requester's automation, its generator buildings)
             foreach (var k in Cfg.ShrineOrder)
-                if (!Sim.World.IsAreaUnlocked(k)) yield return T("unlock " + k, Unlock(k));
+                if (!Sim.World.IsAreaUnlocked(k))
+                {
+                    yield return T("unlock " + k, Unlock(k));
+                    yield return T("settle " + k, InvestIsland(k));
+                }
             // 4. awaken the dragon
             yield return T("dragon stage 4", FeedDragon(Cfg.dragonStages.Count));
             yield return T("invest 3", Invest(3));
@@ -517,8 +522,8 @@ namespace IdleGrounds.Sim.Tests
             (2, "auto_m", 2), (2, "auto_c", 2), (2, "build:algae_farm", 1), (2, "disciples", 3),
             // ADR 0007 Phase 2: Dragon 4 (450 herbs) now comes after both late Tributes: the third and fourth Herb Gardens go up first
             (2, "build:herb_garden", 4),
-            (3, "spd_m", 2), (3, "auto_f", 2), (3, "act_c", 1), (3, "quarry", 1),
-            (4, "spd_m", 3), (4, "auto_m", 3),
+            // ADR 0007 Phase 4: with 11 Islands the late Altar upgrades (after Dragon 4, ~40 min before the end) no
+            // longer pay back; rounds 3 and 4 only fulfil requests
         };
 
         /// <summary>
@@ -536,6 +541,40 @@ namespace IdleGrounds.Sim.Tests
 
         /// <summary>Fulfil the requests of <see cref="RequestPlan"/> (true by default).</summary>
         public bool Requests = true;
+
+        /// <summary>
+        /// ADR 0007 Phase 4 Islands: what the bot invests in right after an Island opens — requests (only with
+        /// <see cref="Requests"/>) and generator buildings on that Island ("build:type", count; only with <see cref="Invests"/>).
+        /// </summary>
+        static readonly (string island, string what, int level)[] IslandPlan =
+        {
+            ("thunder", "request:lei_auto", 1),
+            ("thunder", "build:lightning_rod", 2),
+        };
+
+        IEnumerator InvestIsland(string island)
+        {
+            foreach (var (isl, what, level) in IslandPlan)
+            {
+                if (isl != island) continue;
+                if (what.StartsWith("request:"))
+                {
+                    if (Requests && Invests) yield return T(what, Fulfil(what.Substring(8)));
+                    continue;
+                }
+                if (!Invests || !what.StartsWith("build:")) continue;
+                string type = what.Substring(6);
+                if (!Sim.IsBuildingUnlocked(type)) continue;
+                while (CountBuilt(type) < level)
+                {
+                    int before = CountBuilt(type);
+                    var bx = new Box<Building>();
+                    yield return BuildBuilding(type, island, bx);
+                    if (CountBuilt(type) <= before) break;
+                    Investments.Add(Fmt(Elapsed) + " " + type + " #" + CountBuilt(type));
+                }
+            }
+        }
 
         IEnumerator FulfilRequests(int round)
         {
@@ -689,6 +728,52 @@ namespace IdleGrounds.Sim.Tests
                 yield return null;
             }
             yield return Pickup(C, "spirit_essence", Hand.Count("spirit_essence") + 4);
+        }
+
+        /// <summary>An unlocked Island (not the Center: foxes are <see cref="Cultivate"/>'s) whose regular enemies drop
+        /// <paramref name="item"/> and which has no node for it (Azure Wolves: beast core).</summary>
+        bool EnemyDropArea(string item, out string area)
+        {
+            area = null;
+            if (RawSources(item) != null) return false;
+            foreach (var r in Cfg.regions)
+            {
+                if (r.key == C || !r.enemies.enabled || !Sim.World.IsAreaUnlocked(r.key)) continue;
+                foreach (var dsp in r.enemies.drops) if (dsp.item == item) { area = r.key; return true; }
+            }
+            return false;
+        }
+
+        /// <summary>Kill one regular enemy on <paramref name="area"/> (hold-attack cadence), then pick up its <paramref name="item"/>.</summary>
+        IEnumerator HuntEnemy(string area, string item)
+        {
+            yield return Travel(area);
+            int kills = S.stats.foxKills;
+            long st = Elapsed;
+            while (S.stats.foxKills == kills)
+            {
+                if (Elapsed - st > 5 * 60000) { StuckAt("no " + area + " enemy died"); yield break; }
+                Enemy en = null;
+                double bd = double.MaxValue;
+                foreach (var e in Sim.Enemies(area))
+                {
+                    if (e.kind == "boss") continue;
+                    double dd = Math.Abs(e.x - _cx) + Math.Abs(e.y - _cy);
+                    if (dd < bd) { bd = dd; en = e; }
+                }
+                if (en == null) Idle("waiting for an enemy");
+                else if (Now - _lastAttack < Sim.AttackIntervalMs(area)) Idle("attack cooldown");
+                if (en != null && Now - _lastAttack >= Sim.AttackIntervalMs(area))
+                {
+                    if (Math.Abs(en.x - _cx) + Math.Abs(en.y - _cy) > 64) { yield return MoveCursor(en.x, en.y); continue; }
+                    _cx = en.x; _cy = en.y;
+                    var hit = Sim.EnemyAt(area, en.x, en.y);
+                    if (hit != null) Sim.Attack(area, hit.id);
+                    _lastAttack = Now;
+                }
+                yield return null;
+            }
+            yield return Pickup(area, item, Hand.Count(item) + 4);
         }
 
         IEnumerator HuntBoar()
@@ -886,7 +971,8 @@ namespace IdleGrounds.Sim.Tests
                 yield return Wait(500, "waiting for dragon scales");
                 yield break;
             }
-            if (item == "beast_bone") { yield return HuntBoar(); yield break; }
+            if (item == "beast_bone" && !Sim.World.IsAreaUnlocked("ravine")) { yield return HuntBoar(); yield break; }
+            if (EnemyDropArea(item, out string huntArea)) { yield return HuntEnemy(huntArea, item); yield break; }
             if (item == "spirit_essence") { yield return Cultivate(); yield break; }
             if (IsCrafted(item)) { yield return Craft(item, target); yield break; }
             yield return Gather(item);

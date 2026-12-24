@@ -24,23 +24,24 @@ MonoBehaviour:
     speedLabel: Reform Speed
     timerLabel: Reform
     surfaceWindow: 0
+    waterZone: 
     tierSprite: 
     rx: 1
     ry: -1
     islandCol: 125
     islandRow: -128
-    tributeOrder: 6
+    tributeOrder: 10
     tribute:
-    - item: obsidian
-      qty: 15
-    - item: firestone
-      qty: 5
-    - item: glass
-      qty: 15
-    - item: jade
-      qty: 10
+    - item: immortal_peach
+      qty: 8
+    - item: tribulation_essence
+      qty: 6
+    - item: talisman
+      qty: 4
+    - item: soul_lamp
+      qty: 3
     - item: spirit_stone
-      qty: 15
+      qty: 10
     pathFrom: shrine
     tiers:
     - name: Star Fragment

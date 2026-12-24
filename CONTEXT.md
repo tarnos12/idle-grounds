@@ -7,12 +7,15 @@ A cultivation-themed sandbox idle game: the player gathers physical items by han
 ### World
 
 **Island**:
-One of the seven unlockable 93×93-cell floating landmasses of the world (Center, Farm, Mine, Fishing, Volcano, Spirit Grove, Celestial Peak), separated by open sky.
+One of the eleven 93×93-cell floating landmasses of the world (Center, Farm, Mine, Fishing, Volcano, Spirit Grove, Lotus Marsh, Thunder Crag, Azure Beast Ravine, Tribulation Peak, Celestial Peak), separated by open sky.
 _Avoid_: Region, area, map, level
 
 **Zone**:
 A named rectangle of cells inside an Island (e.g. centre, a corner, a generator field) that scopes where things spawn or may be built.
 _Avoid_: Field (except in a zone's own name), area
+
+**Water zone**:
+The Zone of an Island where water-only buildings (Algae Farm, Lotus Pond) may stand: the Fishing pond or the Lotus Marsh marsh (ADR 0007 Phase 4).
 
 **Center**:
 The starting Island — never the Altar building.
@@ -35,7 +38,7 @@ A building that produces an item from nothing on a timer (Algae Farm, Herb Garde
 _Avoid_: Producer
 
 **Sky-Bridge Shrine**:
-The fixed, indestructible 5×5 building on the Center's north edge where Islands are unlocked: it takes the Tribute of the next Island in a fixed order (Mine, Fishing, Farm, Spirit Grove, Volcano, Celestial Peak), right-click-fed in installments (ADR 0007 §1).
+The fixed, indestructible 5×5 building on the Center's north edge where Islands are unlocked: it takes the Tribute of the next Island in a fixed order (Mine, Fishing, Farm, Spirit Grove, Volcano, Lotus Marsh, Thunder Crag, Azure Beast Ravine, Tribulation Peak, Celestial Peak), right-click-fed in installments (ADR 0007 §1).
 _Avoid_: unlock stele (retired), altar, gate
 
 **Heavenly Gate**:
@@ -79,7 +82,7 @@ The one fixed, indestructible NPC on each Island (Steward Lin on the Center, For
 _Avoid_: quest giver, vendor
 
 **Request**:
-An optional item order of a requester (paid in installments, kept per request) whose reward is a new building or a utility bonus. A request "waits" while one of its items comes from an Island not yet open.
+An optional item order of a requester (paid in installments, kept per request) whose reward is a new building or a utility bonus. A request "waits" while one of its items comes from an Island not yet open, or (ADR 0007 Phase 4) from a building its own requester's other request reveals.
 _Avoid_: quest (quests are the tutorial chain), task
 
 ### Retired (ADR 0007)

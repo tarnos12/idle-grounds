@@ -19,18 +19,19 @@ namespace IdleGrounds.Sim.Tests
         public void Counts_MatchDataJs()
         {
             var cfg = SimTestUtil.LoadConfig();
-            Assert.AreEqual(46, cfg.items.Count, "items");
-            Assert.AreEqual(7, cfg.regions.Count, "regions");
-            Assert.AreEqual(45, cfg.buildings.Count, "buildings (26 of data.js + Spirit Bridge, ADR 0003 + Sky-Bridge Shrine, ADR 0007 + 7 requester NPCs and 10 request rewards, ADR 0007 §4)");
-            Assert.AreEqual(31, cfg.buildings.Sum(b => b.recipes.Count), "recipes (+ Blast Forge, Elixir Still, Essence Well)");
-            Assert.AreEqual(7, cfg.Requesters.Count, "requesters on the 7 built Islands");
-            Assert.AreEqual(21, cfg.RequestCount, "requests");
+            Assert.AreEqual(58, cfg.items.Count, "items (+ 12 of the ADR 0007 Phase 4 Islands)");
+            Assert.AreEqual(11, cfg.regions.Count, "regions");
+            Assert.AreEqual(58, cfg.buildings.Count, "buildings (26 of data.js + Spirit Bridge, ADR 0003 + Sky-Bridge Shrine, ADR 0007 + 11 requester NPCs and 13 request rewards, ADR 0007 §4 + 6 revealed by the Phase 4 Islands)");
+            Assert.AreEqual(40, cfg.buildings.Sum(b => b.recipes.Count), "recipes (+ Blast Forge, Elixir Still, Essence Well; Phase 4: Reed Press 2, Thunder Forge 2, Soul Refinery, Tribulation Array, Lotus Distillery 2, Immortal Furnace)");
+            Assert.AreEqual(11, cfg.Requesters.Count, "requesters on the 11 Islands");
+            Assert.AreEqual(33, cfg.RequestCount, "requests");
             Assert.AreEqual(17, cfg.quests.Count, "quests");
             Assert.AreEqual(19, cfg.upgradeTree.Count, "upgrade nodes");
             Assert.AreEqual(4, cfg.dragonStages.Count, "dragon stages");
             Assert.AreEqual(4, cfg.dragonBuffs.Count, "dragon buffs");
-            Assert.AreEqual(32, cfg.reveal.Count, "reveal rules (+ spirit_bridge, + 10 request rewards)");
-            CollectionAssert.AreEqual(new[] { "center", "farm", "mine", "fishing", "volcano", "grove", "celestial" },
+            Assert.AreEqual(41, cfg.reveal.Count, "reveal rules (+ spirit_bridge, + 13 request rewards, + 6 Phase 4 Island buildings)");
+            // the 4 Phase 4 Islands are appended: the older region order (and every RNG stream that follows it) is unchanged
+            CollectionAssert.AreEqual(new[] { "center", "farm", "mine", "fishing", "volcano", "grove", "celestial", "lotus", "thunder", "ravine", "tribulation" },
                 cfg.regions.Select(r => r.key).ToArray());
         }
 
@@ -41,13 +42,13 @@ namespace IdleGrounds.Sim.Tests
             Assert.AreEqual(20, cfg.balance.handCap);
             Assert.AreEqual(6, cfg.balance.fuelSlots);
             Assert.AreEqual(3, cfg.balance.questChain);
-            Assert.AreEqual(54, cfg.balance.versionNum);
+            Assert.AreEqual(55, cfg.balance.versionNum);
             CollectionAssert.AreEqual(new[] { 2, 6, 20 }, cfg.balance.automationClicks);
             Assert.IsFalse(SimTestUtil.LoadDataConfig().test.enabled, "ADR 0004: the data ships with TEST off");
             Assert.IsTrue(cfg.test.enabled, "unit tests pin TEST scaling");
             Assert.AreEqual(0.2, cfg.test.timeScale, 1e-12);
             Assert.AreEqual(0.5, cfg.test.costScale, 1e-12);
-            CollectionAssert.AreEqual(new[] { "wood", "bamboo", "charcoal", "firestone" }, cfg.FuelKeys.ToArray());
+            CollectionAssert.AreEqual(new[] { "wood", "bamboo", "charcoal", "firestone", "thunderwood" }, cfg.FuelKeys.ToArray());
             Assert.AreEqual(60000, cfg.FuelMs("firestone"));
             Assert.AreEqual(32, cfg.grid.cell);
             Assert.AreEqual(93, cfg.grid.cells);
@@ -78,7 +79,14 @@ namespace IdleGrounds.Sim.Tests
             var grove = cfg.Region("grove");
             CollectionAssert.AreEqual(new[] { "wheat", "flour", "cloth", "rope", "glass" }, grove.tribute.Select(q => q.item).ToArray());
             Assert.AreEqual(("fishing", 4), (grove.pathFrom, grove.tributeOrder));
-            CollectionAssert.AreEqual(new[] { "mine", "fishing", "farm", "grove", "volcano", "celestial" }, cfg.ShrineOrder.ToArray());
+            CollectionAssert.AreEqual(new[] { "mine", "fishing", "farm", "grove", "volcano", "lotus", "thunder", "ravine", "tribulation", "celestial" }, cfg.ShrineOrder.ToArray());
+            // Phase 4: Celestial Peak's real Tribute (the interim 7-Island one is gone), water zones, the Azure Wolf
+            CollectionAssert.AreEqual(new[] { "immortal_peach", "tribulation_essence", "talisman", "soul_lamp", "spirit_stone" }, cfg.Region("celestial").tribute.Select(q => q.item).ToArray());
+            Assert.AreEqual(("pond", "marsh"), (cfg.Region("fishing").waterZone, cfg.Region("lotus").waterZone));
+            var ravine = cfg.Region("ravine");
+            Assert.AreEqual(("Azure Wolf", 12, 2), (ravine.enemies.name, ravine.enemies.hp, ravine.enemies.cap));
+            CollectionAssert.AreEqual(new[] { "beast_bone", "beast_core" }, ravine.enemies.drops.Select(x => x.item).ToArray());
+            Assert.AreEqual(("thunder", 9), (cfg.Region("tribulation").pathFrom, cfg.Region("tribulation").tributeOrder));
             Assert.AreEqual(("sky_shrine", "center", 44, 1), (cfg.balance.shrine.building, cfg.balance.shrine.area, cfg.balance.shrine.col, cfg.balance.shrine.row));
             Assert.AreEqual(ShrineDef.PathFromShrine, cfg.Region("celestial").pathFrom);
             CollectionAssert.AreEqual(new[] { "centre" }, cfg.Region("mine").noBuild);

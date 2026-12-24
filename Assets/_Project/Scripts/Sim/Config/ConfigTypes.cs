@@ -195,6 +195,9 @@ namespace IdleGrounds.Sim
         public string speedLabel;
         public string timerLabel;
         public double surfaceWindow;        // 0 = default 3 s
+        /// <summary>Zone of this Island's open water (JSON "water"): water-only buildings place there (Fishing "pond", Lotus
+        /// Marsh "marsh", ADR 0007 Phase 4); empty = no water.</summary>
+        public string waterZone;
         public string tierSprite;
         // WORLD
         public int rx, ry;
@@ -251,6 +254,12 @@ namespace IdleGrounds.Sim
         public List<ItemQty> foodValues = new List<ItemQty>();
         public string produce;
         public int produceMs;
+        /// <summary>A produced unit is <c>rareItem</c> instead with probability <c>rareChance</c> (Beast Pen: a beast core now and then).</summary>
+        public string rareItem;
+        public double rareChance;
+        /// <summary>Utility bonus that raises the roster cap by 2 per level (Beast Pen: "fury", Beast-Tamer Yao C). Empty = the
+        /// Pavilion rule (Altar disciple cap + "hall").</summary>
+        public string capBonus;
     }
 
     [Serializable]
@@ -424,9 +433,14 @@ namespace IdleGrounds.Sim
     }
 
     /// <summary>One item a request waits on before it can be finished (the † requests): <c>until</c> = an Island key
-    /// (open it first) or "stage:N" (the Dragon's stage N).</summary>
+    /// (open it first), "stage:N" (the Dragon's stage N) or "request:&lt;id&gt;" (that request first, ADR 0007 ‡).</summary>
     [Serializable]
-    public class RequestWait { public string item; public string until; }
+    public class RequestWait
+    {
+        /// <summary><c>until</c> prefix of a "‡" wait: another request (the same NPC's building reward) must be finished first.</summary>
+        public const string RequestPrefix = "request:";
+        public string item; public string until;
+    }
 
     /// <summary>One of a requester's 3 requests (ADR 0007 §4).</summary>
     [Serializable]

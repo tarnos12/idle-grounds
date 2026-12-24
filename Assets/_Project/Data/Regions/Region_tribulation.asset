@@ -1,0 +1,125 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0b0f8d98f3f5d274da2659e71724e7a5, type: 3}
+  m_Name: Region_tribulation
+  m_EditorClassIdentifier: IdleGrounds.Game::IdleGrounds.Game.Data.RegionAsset
+  def:
+    key: tribulation
+    name: Tribulation Peak
+    icon: "\U0001F329\uFE0F"
+    verb: Break
+    actionIcon: "\u26CF\uFE0F"
+    baseItem: jade_shard
+    noBuild:
+    - centre
+    speedLabel: Reform Speed
+    timerLabel: Reform
+    surfaceWindow: 0
+    waterZone: 
+    tierSprite: 
+    rx: 1
+    ry: 2
+    islandCol: 127
+    islandRow: 252
+    tributeOrder: 9
+    tribute:
+    - item: soulvine
+      qty: 10
+    - item: beast_core
+      qty: 6
+    - item: soul_lamp
+      qty: 3
+    - item: thunder_steel
+      qty: 4
+    - item: spirit_jade
+      qty: 6
+    pathFrom: thunder
+    tiers:
+    - name: Scarred Jade
+      hits: 3
+      perHit: []
+      drops:
+      - item: jade_shard
+        min: 2
+        max: 3
+      timer: 16
+    spawners:
+    - kind: scarjade
+      zone: centre
+      sizes: 02000000
+      target: 8
+      scaleWithArea: 1
+      spacing: 0
+      interaction: 3
+      useTiers: 0
+      swingMs: 500
+      sprite: "\U0001F7E2"
+      hits: 3
+      regrow: 16
+      perHit: []
+      drops:
+      - item: jade_shard
+        min: 2
+        max: 3
+      rareDrop:
+        item: spirit_jade
+        chance: 0.15
+    fixtures:
+    - kind: peachtree
+      zone: peakHeart
+      size: 3
+      interaction: 5
+      swingMs: 350
+      sprite: "\U0001F351"
+      clicksPerDrop: 3
+      drop: immortal_peach
+      dropMin: 1
+      dropMax: 2
+      autoTap: 1
+      rareDrop:
+        item: 
+        chance: 0
+    generators: []
+    enemies:
+      enabled: 0
+      zone: 
+      name: 
+      sprite: 
+      cap: 0
+      hp: 0
+      speed: 0
+      respawnMs: 0
+      attackMs: 0
+      drops: []
+      baitSpawn:
+        enabled: 0
+        name: 
+        sprite: 
+        hp: 0
+        speed: 0
+        drops: []
+  icon: {fileID: 21300000, guid: a9448ad117b856d42b251d4d07303a87, type: 3}
+  actionIcon: {fileID: 21300000, guid: e3ed193483845514283eee9f5f61c5dd, type: 3}
+  groundColor: {r: 0.66, g: 0.72, b: 0.66, a: 1}
+  sprites:
+  - key: node_scarjade
+    sprite: {fileID: 1112170478216098357, guid: cf0a19f20a74c7a439552b82e2af6357, type: 3}
+    frames:
+    - {fileID: 1112170478216098357, guid: cf0a19f20a74c7a439552b82e2af6357, type: 3}
+    - {fileID: -1898699333159224068, guid: cf0a19f20a74c7a439552b82e2af6357, type: 3}
+    realArt: 1
+    overlay: []
+  - key: fix_peachtree
+    sprite: {fileID: 21300000, guid: bab1b1300829b8e4ca44abe5bfe26981, type: 3}
+    frames: []
+    realArt: 1
+    overlay: []

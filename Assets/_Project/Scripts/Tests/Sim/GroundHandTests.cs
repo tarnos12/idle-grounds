@@ -267,7 +267,7 @@ namespace IdleGrounds.Sim.Tests
             Assert.AreEqual("center", w.RegionAt(0, 98));
             Assert.AreEqual("farm", w.RegionAt(92, 92));
             Assert.IsNull(w.RegionAt(95, 50), "gap");
-            Assert.IsNull(w.RegionAt(200, 10), "void slot");
+            Assert.IsNull(w.RegionAt(200, 300), "void slot");
             Assert.AreEqual("dragon", w.BuildingAt("center", 12, 12).type);
             // a ghost burner's rack reserves placement
             var c = sim.State.Area("center");

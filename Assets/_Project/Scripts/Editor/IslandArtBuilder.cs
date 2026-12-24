@@ -34,6 +34,11 @@ namespace IdleGrounds.Editor
             ("volcano", "#45211b", "#2a1d22"),
             ("grove", "#234634", "#3a3a2c"),
             ("celestial", "#2c2550", "#b9b3d6"),
+            // ADR 0007 Phase 4 (fills come from the AT1 auto-tile ground sheets, see EnsureFillVariety)
+            ("lotus", "#4f7a3a", "#465c46"),
+            ("thunder", "#4a5468", "#42485c"),
+            ("ravine", "#557a3a", "#6a5a44"),
+            ("tribulation", "#a9b8a8", "#547462"),
         };
 
         // ------------------------------------------------------------------ public entry points
@@ -320,6 +325,10 @@ namespace IdleGrounds.Editor
         {
             var delivered = Frames($"Assets/_Project/Art/Incoming/islands/island_{key}_ground_fill_32x32_3f.png");
             var g = delivered.Length >= 3 ? delivered : Frames(GroundPath(key));
+            // ART-SPEC §3.10.3: an Island with an auto-tile ground sheet takes its fills F0-F2 as the fill variants
+            var auto = System.Linq.Enumerable.Contains(AutoTileBuilder.Terrains(key), "ground") ? AutoTileBuilder.EnsureTiles(key, "ground") : null;
+            if (auto != null && auto.Length >= 19 && auto[16] != null && auto[16].sprite != null)
+                g = new[] { auto[16].sprite, auto[17].sprite, auto[18].sprite };
             if (g.Length < 3) return;
             var fill = new[] { g[0], g[1], g[2] };
             foreach (var path in new[] { GroundTilePath(key), CoastTilePath(key) })

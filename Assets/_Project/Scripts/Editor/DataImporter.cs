@@ -55,7 +55,8 @@ namespace IdleGrounds.Editor
             {
                 var a = Get<BuildingAsset>(Root + "Buildings/Building_" + d.key + ".asset");
                 // TODO(ADR 0003): spirit_bridge has no atlas emoji yet — the Wisp Lantern icon stands in
-                a.def = d; a.icon = Atlas(ArtKeys.Building(d.key)) ?? (d.key == "spirit_bridge" ? Atlas("bld_wisp_lantern") : null);
+                a.def = d; a.icon = Atlas(ArtKeys.Building(d.key)) ?? (d.key == "spirit_bridge" ? Atlas("bld_wisp_lantern")
+                    : d.key == "immortal_furnace" ? Atlas("bld_pill_furnace") : null);     // ADR 0007 Phase 4: no art delivered yet, the Pill Furnace stands in
                 a.hasRealArt = false;   // ArtIntake re-flags delivered art
                 Dirty(a); db.buildings.Add(a);
             }
@@ -134,6 +135,10 @@ namespace IdleGrounds.Editor
                 case "volcano": return new Color(0.35f, 0.20f, 0.18f);
                 case "grove": return new Color(0.20f, 0.42f, 0.30f);
                 case "celestial": return new Color(0.30f, 0.28f, 0.50f);
+                case "lotus": return new Color(0.31f, 0.48f, 0.23f);
+                case "thunder": return new Color(0.29f, 0.33f, 0.41f);
+                case "ravine": return new Color(0.33f, 0.48f, 0.23f);
+                case "tribulation": return new Color(0.66f, 0.72f, 0.66f);
                 default: return new Color(0.3f, 0.4f, 0.3f);
             }
         }

@@ -164,7 +164,7 @@ namespace IdleGrounds.Sim.Tests
             Assert.AreEqual(0, m.ground.Count);
             sim.Harvest("mine", ore.id);
             Assert.AreEqual(3, SimTestUtil.CountGround(m, "stone"));
-            Assert.AreEqual(1, SimTestUtil.CountGround(m, "clay"));
+            Assert.That(SimTestUtil.CountGround(m, "clay"), Is.InRange(0, 1), "clay 0-1 (a roll)");
             Assert.IsNull(m.NodeById(ore.id));
             Assert.AreEqual(10 * 0.2 * 1000 + 1_000_000, m.spawnQueue[0].at, 1e-6);   // tier timer 10 s
         }
@@ -179,7 +179,8 @@ namespace IdleGrounds.Sim.Tests
             sim.Harvest("mine", ore.id);
             sim.Harvest("mine", ore.id);
             Assert.AreEqual(6, SimTestUtil.CountGround(m, "stone"));
-            Assert.AreEqual(2, SimTestUtil.CountGround(m, "clay"));
+            int clay = SimTestUtil.CountGround(m, "clay");
+            Assert.IsTrue(clay == 0 || clay == 2, "the clay roll (0-1) doubled: " + clay);
         }
 
         [Test]

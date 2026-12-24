@@ -63,7 +63,7 @@ namespace IdleGrounds.Sim.Tests
             Assert.AreEqual(1, s.legacyPerks.Get("frugal"));
             Assert.AreEqual(3, s.legacyPerks.Get("apgain"));
             Assert.IsFalse(s.legacyPerks.Has("legacy"), "level 0 = not owned");
-            Assert.AreEqual(2, s.Bonus("haste"));
+            Assert.AreEqual(3, s.Bonus("haste"), "Eternal Haste gifts Storm Sage Lei's Quickened Heavens (haste 3, ADR 0007 Phase 4): raised, never lowered");
             Assert.AreEqual(1, s.Bonus("slumber"));
             Assert.AreEqual(2, s.Bonus("hands"));
             Assert.AreEqual(0, s.Bonus("frugal"));

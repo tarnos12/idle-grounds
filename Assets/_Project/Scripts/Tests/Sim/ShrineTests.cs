@@ -8,7 +8,7 @@ namespace IdleGrounds.Sim.Tests
     /// <summary>ADR 0007 Phase 2: the Sky-Bridge Shrine, Tributes in a fixed order, Sky Path sources, save schema 3.</summary>
     public class ShrineTests
     {
-        static readonly string[] Order = { "mine", "fishing", "farm", "grove", "volcano", "celestial" };
+        static readonly string[] Order = { "mine", "fishing", "farm", "grove", "volcano", "lotus", "thunder", "ravine", "tribulation", "celestial" };
 
         static Building Shrine(Simulation sim) => sim.Shrine.Building();
 

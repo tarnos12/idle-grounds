@@ -1,0 +1,12 @@
+{
+  "mode": "play",
+  "width": 1920,
+  "height": 1080,
+  "warmupFrames": 60,
+  "ui": false,
+  "save": "",
+  "shots": [
+    { "name": "world11_locked", "island": "", "x": 262, "y": -190, "size": 420, "act": ["welcomeClose"], "frames": 10, "veils": "on" },
+    { "name": "world11_open", "island": "", "x": 262, "y": -190, "size": 420, "act": ["tribute:celestial"], "frames": 60 }
+  ]
+}

@@ -191,7 +191,7 @@ namespace IdleGrounds.Sim
 
         /// <summary>Scale shedding interval (ms) right now.</summary>
         public double ScaleIntervalNowMs() =>
-            ScaleIntervalMs * _ctx.Timing.TimeScale * (ShrineBuilt() ? 0.5 : 1) * _ctx.Timing.WorldFactor(S);
+            ScaleIntervalMs * _ctx.Timing.TimeScale * (ShrineBuilt() ? 0.5 : 1) * _ctx.Timing.WorldFactor(S) / (1 + 0.5 * S.Bonus("bless"));
 
         /// <summary>gameTick step 9 (engine.js:2655) — center only, after awakening. Not catch-up.</summary>
         public bool TickScales(string areaKey, double now)

@@ -8,7 +8,7 @@ namespace IdleGrounds.Sim.Tests
     /// rewards (buildings + utility bonuses), save round-trip and the schema-4 perk gift.</summary>
     public class RequesterTests
     {
-        static readonly string[] Npcs = { "lin", "kang", "jiang", "tian", "qingyun", "ouyang", "xuan" };
+        static readonly string[] Npcs = { "lin", "kang", "jiang", "tian", "qingyun", "ouyang", "he", "lei", "yao", "mo", "xuan" };
 
         static (double x, double y) Centre(Simulation sim, Building b)
         {
@@ -36,11 +36,11 @@ namespace IdleGrounds.Sim.Tests
         static void Give(Simulation sim, ItemCounts items) { foreach (var e in items) sim.Hand.Add(e.item, e.qty); }
 
         [Test]
-        public void Data_SevenNpcs_ThreeRequestsEach_EveryRewardKnown()
+        public void Data_ElevenNpcs_ThreeRequestsEach_EveryRewardKnown()
         {
             var cfg = SimTestUtil.LoadDataConfig();
             CollectionAssert.AreEqual(Npcs, cfg.Requesters.Select(r => r.id).ToArray());
-            Assert.AreEqual(21, cfg.RequestCount);
+            Assert.AreEqual(33, cfg.RequestCount);
             foreach (var r in cfg.Requesters)
             {
                 Assert.AreEqual(3, r.requests.Count, r.id);
@@ -53,9 +53,9 @@ namespace IdleGrounds.Sim.Tests
                         Assert.IsTrue(cfg.reveal.Any(rr => rr.building == b && rr.any.Any(c => c.kind == RevealKind.Request && c.key == q.id)), b + " revealed by " + q.id);
                 }
             }
-            // 10 buildings + 11 utilities (ADR 0007 §4, the 7 built Islands)
-            Assert.AreEqual(10, cfg.Requesters.SelectMany(r => r.requests).Count(q => q.reward.reveal.Count > 0));
-            Assert.AreEqual(11, cfg.Requesters.SelectMany(r => r.requests).Count(q => q.reward.bonus.Count > 0));
+            // 13 buildings + 20 utilities (ADR 0007 §4, all 11 Islands)
+            Assert.AreEqual(13, cfg.Requesters.SelectMany(r => r.requests).Count(q => q.reward.reveal.Count > 0));
+            Assert.AreEqual(20, cfg.Requesters.SelectMany(r => r.requests).Count(q => q.reward.bonus.Count > 0));
             Assert.That(cfg.Validate(), Is.Empty);
         }
 

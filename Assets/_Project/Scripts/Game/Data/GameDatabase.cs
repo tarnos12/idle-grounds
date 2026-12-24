@@ -56,6 +56,7 @@ namespace IdleGrounds.Game.Data
             string n = (name ?? "").ToLowerInvariant();
             if (n.Contains("fox")) return "fox";
             if (n.Contains("boar")) return "boar";
+            if (n.Contains("wolf")) return "wolf";     // Azure Wolf (ADR 0007 Phase 4): enemy_wolf_* art
             return n.Replace(' ', '_');
         }
 

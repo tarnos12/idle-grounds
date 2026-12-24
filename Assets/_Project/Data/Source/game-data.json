@@ -45,7 +45,19 @@
     "dragon_scale": "Dragon Scale",
     "obsidian": "Obsidian",
     "star_fragment": "Star Fragment",
-    "moonpetal": "Moonpetal"
+    "moonpetal": "Moonpetal",
+    "spirit_lotus": "Spirit Lotus",
+    "reed": "Reed",
+    "foundation_pill": "Foundation Pill",
+    "thunderwood": "Thunderwood",
+    "storm_crystal": "Storm Crystal",
+    "thunder_steel": "Thunder Steel",
+    "soulvine": "Soulvine",
+    "beast_core": "Beast Core",
+    "soul_lamp": "Soul Lamp",
+    "immortal_peach": "Immortal Peach",
+    "tribulation_essence": "Tribulation Essence",
+    "immortal_pill": "Immortal Pill"
   },
   "ITEM_ICONS": {
     "wood": "🪵",
@@ -93,7 +105,19 @@
     "dragon_scale": "🔶",
     "obsidian": "🔲",
     "star_fragment": "☄️",
-    "moonpetal": "💮"
+    "moonpetal": "💮",
+    "spirit_lotus": "🪷",
+    "reed": "🌾",
+    "foundation_pill": "💊",
+    "thunderwood": "🪵",
+    "storm_crystal": "💠",
+    "thunder_steel": "⚙️",
+    "soulvine": "🌿",
+    "beast_core": "🔶",
+    "soul_lamp": "🏮",
+    "immortal_peach": "🍑",
+    "tribulation_essence": "🌩️",
+    "immortal_pill": "💮"
   },
   "TIER_SPRITES": {
     "center": [
@@ -116,6 +140,18 @@
     ],
     "celestial": [
       "☄️"
+    ],
+    "lotus": [
+      "🪷"
+    ],
+    "thunder": [
+      "💠"
+    ],
+    "ravine": [
+      "🌿"
+    ],
+    "tribulation": [
+      "🟢"
     ]
   },
   "AREAS": {
@@ -515,7 +551,8 @@
           ],
           "timer": 12
         }
-      ]
+      ],
+      "water": "pond"
     },
     "volcano": {
       "name": "Volcano",
@@ -735,6 +772,315 @@
           "timer": 16
         }
       ]
+    },
+    "lotus": {
+      "name": "Lotus Marsh",
+      "icon": "🪷",
+      "verb": "Gather",
+      "actionIcon": "🪷",
+      "base": "spirit_lotus",
+      "noBuild": "centre",
+      "water": "marsh",
+      "surfaceWindow": 3,
+      "speedLabel": "Bloom Speed",
+      "timerLabel": "Bloom",
+      "spawners": [
+        {
+          "kind": "lotuspad",
+          "zone": "marsh",
+          "sizes": [
+            1
+          ],
+          "target": 10,
+          "scaleWithArea": false,
+          "interaction": "surface",
+          "swingMs": 350,
+          "sprite": "🪷",
+          "regrow": 10,
+          "drops": [
+            {
+              "item": "spirit_lotus",
+              "min": 1,
+              "max": 2
+            }
+          ]
+        },
+        {
+          "kind": "reedbed",
+          "zone": "marshShore",
+          "sizes": [
+            1,
+            2
+          ],
+          "target": 10,
+          "interaction": "chop",
+          "swingMs": 350,
+          "sprite": "🌾",
+          "hits": 2,
+          "regrow": 14,
+          "perHit": [
+            {
+              "item": "reed",
+              "min": 1,
+              "max": 1
+            }
+          ],
+          "drops": [
+            {
+              "item": "reed",
+              "min": 1,
+              "max": 2
+            }
+          ]
+        }
+      ],
+      "tiers": [
+        {
+          "name": "Spirit Lotus",
+          "drops": [
+            {
+              "item": "spirit_lotus",
+              "min": 1,
+              "max": 2
+            }
+          ],
+          "timer": 10
+        }
+      ]
+    },
+    "thunder": {
+      "name": "Thunder Crag",
+      "icon": "⚡",
+      "verb": "Strike",
+      "actionIcon": "⚡",
+      "base": "storm_crystal",
+      "noBuild": "centre",
+      "speedLabel": "Storm Speed",
+      "timerLabel": "Recharge",
+      "spawners": [
+        {
+          "kind": "thundertree",
+          "zone": "centre",
+          "sizes": [
+            2
+          ],
+          "target": 6,
+          "interaction": "chop",
+          "swingMs": 400,
+          "sprite": "🌩️",
+          "hits": 3,
+          "regrow": 18,
+          "perHit": [
+            {
+              "item": "thunderwood",
+              "min": 1,
+              "max": 1
+            }
+          ],
+          "drops": [
+            {
+              "item": "thunderwood",
+              "min": 1,
+              "max": 2
+            }
+          ]
+        },
+        {
+          "kind": "stormspire",
+          "zone": "centre",
+          "sizes": [
+            1,
+            2
+          ],
+          "target": 8,
+          "interaction": "break",
+          "swingMs": 500,
+          "sprite": "💠",
+          "hits": 3,
+          "regrow": 16,
+          "drops": [
+            {
+              "item": "storm_crystal",
+              "min": 1,
+              "max": 2
+            }
+          ]
+        }
+      ],
+      "tiers": [
+        {
+          "name": "Storm Crystal",
+          "hits": 3,
+          "drops": [
+            {
+              "item": "storm_crystal",
+              "min": 1,
+              "max": 2
+            }
+          ],
+          "timer": 16
+        }
+      ]
+    },
+    "ravine": {
+      "name": "Azure Beast Ravine",
+      "icon": "🐺",
+      "verb": "Gather",
+      "actionIcon": "🦴",
+      "base": "soulvine",
+      "noBuild": "centre",
+      "speedLabel": "Regrow Speed",
+      "timerLabel": "Regrow",
+      "spawners": [
+        {
+          "kind": "boneheap",
+          "zone": "centre",
+          "sizes": [
+            2
+          ],
+          "target": 6,
+          "interaction": "break",
+          "swingMs": 500,
+          "sprite": "🦴",
+          "hits": 3,
+          "regrow": 18,
+          "drops": [
+            {
+              "item": "beast_bone",
+              "min": 1,
+              "max": 2
+            }
+          ]
+        },
+        {
+          "kind": "soulvine",
+          "zone": "centre",
+          "sizes": [
+            1
+          ],
+          "target": 10,
+          "interaction": "chop",
+          "swingMs": 350,
+          "sprite": "🌿",
+          "hits": 2,
+          "regrow": 16,
+          "perHit": [
+            {
+              "item": "soulvine",
+              "min": 1,
+              "max": 1
+            }
+          ],
+          "drops": [
+            {
+              "item": "soulvine",
+              "min": 1,
+              "max": 2
+            }
+          ]
+        }
+      ],
+      "tiers": [
+        {
+          "name": "Soulvine",
+          "hits": 2,
+          "drops": [
+            {
+              "item": "soulvine",
+              "min": 1,
+              "max": 2
+            }
+          ],
+          "timer": 16
+        }
+      ],
+      "enemies": {
+        "zone": "centre",
+        "name": "Azure Wolf",
+        "sprite": "🐺",
+        "cap": 2,
+        "hp": 12,
+        "speed": 34,
+        "respawnMs": 9000,
+        "attackMs": 400,
+        "drops": [
+          {
+            "item": "beast_bone",
+            "min": 1,
+            "max": 1
+          },
+          {
+            "item": "beast_core",
+            "min": 1,
+            "max": 1
+          }
+        ]
+      }
+    },
+    "tribulation": {
+      "name": "Tribulation Peak",
+      "icon": "🌩️",
+      "verb": "Break",
+      "actionIcon": "⛏️",
+      "base": "jade_shard",
+      "noBuild": "centre",
+      "speedLabel": "Reform Speed",
+      "timerLabel": "Reform",
+      "spawners": [
+        {
+          "kind": "scarjade",
+          "zone": "centre",
+          "sizes": [
+            2
+          ],
+          "target": 8,
+          "interaction": "break",
+          "swingMs": 500,
+          "sprite": "🟢",
+          "hits": 3,
+          "regrow": 16,
+          "drops": [
+            {
+              "item": "jade_shard",
+              "min": 2,
+              "max": 3
+            }
+          ],
+          "rareDrop": {
+            "item": "spirit_jade",
+            "chance": 0.15
+          }
+        }
+      ],
+      "fixtures": [
+        {
+          "kind": "peachtree",
+          "zone": "peakHeart",
+          "size": 3,
+          "interaction": "quarry",
+          "swingMs": 350,
+          "sprite": "🍑",
+          "clicksPerDrop": 3,
+          "drop": "immortal_peach",
+          "dropMin": 1,
+          "dropMax": 2,
+          "autoTap": true
+        }
+      ],
+      "tiers": [
+        {
+          "name": "Scarred Jade",
+          "hits": 3,
+          "drops": [
+            {
+              "item": "jade_shard",
+              "min": 2,
+              "max": 3
+            }
+          ],
+          "timer": 16
+        }
+      ]
     }
   },
   "GRID": {
@@ -869,6 +1215,48 @@
         "r1": 50,
         "c1": 22
       }
+    ],
+    "marsh": [
+      {
+        "r0": 34,
+        "c0": 30,
+        "r1": 58,
+        "c1": 62
+      }
+    ],
+    "marshShore": [
+      {
+        "r0": 25,
+        "c0": 25,
+        "r1": 33,
+        "c1": 67
+      },
+      {
+        "r0": 59,
+        "c0": 25,
+        "r1": 67,
+        "c1": 67
+      },
+      {
+        "r0": 34,
+        "c0": 25,
+        "r1": 58,
+        "c1": 29
+      },
+      {
+        "r0": 34,
+        "c0": 63,
+        "r1": 58,
+        "c1": 67
+      }
+    ],
+    "peakHeart": [
+      {
+        "r0": 44,
+        "c0": 44,
+        "r1": 48,
+        "c1": 48
+      }
     ]
   },
   "BUILDINGS": {
@@ -979,6 +1367,54 @@
     },
     "npc_xuan": {
       "name": "Star-Gazer Elder Xuan",
+      "icon": "🧑",
+      "cost": {},
+      "size": {
+        "w": 2,
+        "h": 2
+      },
+      "unlocked": false,
+      "indestructible": true,
+      "requester": true
+    },
+    "npc_he": {
+      "name": "Lotus Maiden He",
+      "icon": "🧑",
+      "cost": {},
+      "size": {
+        "w": 2,
+        "h": 2
+      },
+      "unlocked": false,
+      "indestructible": true,
+      "requester": true
+    },
+    "npc_lei": {
+      "name": "Storm Sage Lei",
+      "icon": "🧑",
+      "cost": {},
+      "size": {
+        "w": 2,
+        "h": 2
+      },
+      "unlocked": false,
+      "indestructible": true,
+      "requester": true
+    },
+    "npc_yao": {
+      "name": "Beast-Tamer Yao",
+      "icon": "🧑",
+      "cost": {},
+      "size": {
+        "w": 2,
+        "h": 2
+      },
+      "unlocked": false,
+      "indestructible": true,
+      "requester": true
+    },
+    "npc_mo": {
+      "name": "Tribulation Elder Mo",
       "icon": "🧑",
       "cost": {},
       "size": {
@@ -1420,7 +1856,8 @@
       "cost": {
         "talisman": 14,
         "star_steel": 20,
-        "dragon_scale": 6
+        "dragon_scale": 6,
+        "tribulation_essence": 8
       }
     },
     "charcoal_pit": {
@@ -1801,6 +2238,247 @@
         "intervalMs": 10000,
         "cap": 12
       }
+    },
+    "lotus_pond": {
+      "name": "Lotus Pond",
+      "icon": "🪷",
+      "cost": {
+        "plank": 20,
+        "stone": 20,
+        "spirit_lotus": 10
+      },
+      "unlocked": false,
+      "waterOnly": true,
+      "gen": {
+        "item": "spirit_lotus",
+        "intervalMs": 5000,
+        "cap": 24
+      }
+    },
+    "reed_press": {
+      "name": "Reed Press",
+      "icon": "📜",
+      "cost": {
+        "plank": 20,
+        "brick": 10
+      },
+      "unlocked": false,
+      "recipes": [
+        {
+          "name": "Reed Paper",
+          "inputs": {
+            "reed": 3
+          },
+          "output": "paper",
+          "outputQty": 2,
+          "timeMs": 5000
+        },
+        {
+          "name": "Reed Rope",
+          "inputs": {
+            "reed": 2
+          },
+          "output": "rope",
+          "outputQty": 1,
+          "timeMs": 5000
+        }
+      ]
+    },
+    "lightning_rod": {
+      "name": "Lightning Rod",
+      "icon": "⚡",
+      "cost": {
+        "iron_bar": 5,
+        "storm_crystal": 2
+      },
+      "size": {
+        "w": 1,
+        "h": 1
+      },
+      "unlocked": false,
+      "gen": {
+        "item": "storm_crystal",
+        "intervalMs": 8000,
+        "cap": 12
+      }
+    },
+    "thunder_forge": {
+      "name": "Thunder Forge",
+      "icon": "⚒️",
+      "cost": {
+        "stone": 40,
+        "brick": 20,
+        "iron_bar": 10,
+        "storm_crystal": 5
+      },
+      "unlocked": false,
+      "fuel": true,
+      "size": {
+        "w": 3,
+        "h": 5
+      },
+      "recipes": [
+        {
+          "name": "Storm Iron",
+          "inputs": {
+            "iron_ore": 3,
+            "storm_crystal": 1
+          },
+          "output": "iron_bar",
+          "outputQty": 4,
+          "timeMs": 6000
+        },
+        {
+          "name": "Thunder Steel",
+          "inputs": {
+            "iron_bar": 2,
+            "storm_crystal": 2
+          },
+          "output": "thunder_steel",
+          "outputQty": 1,
+          "timeMs": 8000
+        }
+      ]
+    },
+    "soul_refinery": {
+      "name": "Soul Refinery",
+      "icon": "🏮",
+      "cost": {
+        "plank": 30,
+        "glass": 10,
+        "beast_bone": 10
+      },
+      "unlocked": false,
+      "recipes": [
+        {
+          "name": "Soul Lamp",
+          "inputs": {
+            "beast_core": 1,
+            "soulvine": 2,
+            "spirit_jade": 1
+          },
+          "output": "soul_lamp",
+          "outputQty": 1,
+          "timeMs": 8000
+        }
+      ]
+    },
+    "tribulation_array": {
+      "name": "Tribulation Array",
+      "icon": "🌩️",
+      "cost": {
+        "stone": 60,
+        "spirit_jade": 6,
+        "thunder_steel": 4,
+        "storm_crystal": 10
+      },
+      "unlocked": false,
+      "size": {
+        "w": 5,
+        "h": 5
+      },
+      "recipes": [
+        {
+          "name": "Tribulation Essence",
+          "inputs": {
+            "storm_crystal": 1
+          },
+          "output": "tribulation_essence",
+          "outputQty": 1,
+          "timeMs": 12000
+        }
+      ]
+    },
+    "lotus_distillery": {
+      "name": "Lotus Distillery",
+      "icon": "⚗️",
+      "cost": {
+        "plank": 30,
+        "glass": 10
+      },
+      "unlocked": false,
+      "recipes": [
+        {
+          "name": "Lotus Elixir",
+          "inputs": {
+            "spirit_lotus": 2,
+            "water": 1
+          },
+          "output": "qi_elixir",
+          "outputQty": 3,
+          "timeMs": 6000
+        },
+        {
+          "name": "Foundation Pill",
+          "inputs": {
+            "spirit_lotus": 3,
+            "qi_elixir": 1,
+            "spirit_stone": 1
+          },
+          "output": "foundation_pill",
+          "outputQty": 1,
+          "timeMs": 9000
+        }
+      ]
+    },
+    "beast_pen": {
+      "name": "Beast Pen",
+      "icon": "🐾",
+      "cost": {
+        "plank": 40,
+        "rope": 10,
+        "beast_bone": 10
+      },
+      "unlocked": false,
+      "size": {
+        "w": 5,
+        "h": 5
+      },
+      "roster": {
+        "cap": 3,
+        "recruit": "beast_bait",
+        "food": "fish",
+        "foodCap": 60,
+        "foodValues": {
+          "fish": 2,
+          "spirit_buns": 4
+        },
+        "produce": "beast_bone",
+        "produceMs": 8000,
+        "rare": {
+          "item": "beast_core",
+          "chance": 0.1
+        },
+        "capBonus": "fury"
+      }
+    },
+    "immortal_furnace": {
+      "name": "Immortal Furnace",
+      "icon": "🔥",
+      "cost": {
+        "brick": 40,
+        "thunder_steel": 6,
+        "jade": 10
+      },
+      "unlocked": false,
+      "fuel": true,
+      "size": {
+        "w": 3,
+        "h": 5
+      },
+      "recipes": [
+        {
+          "name": "Immortal Pill",
+          "inputs": {
+            "tribulation_essence": 2,
+            "immortal_peach": 1,
+            "soul_lamp": 1
+          },
+          "output": "immortal_pill",
+          "outputQty": 1,
+          "timeMs": 12000
+        }
+      ]
     }
   },
   "DRAGON_STAGES": [
@@ -1827,9 +2505,9 @@
     },
     {
       "needs": {
-        "spirit_herb": 450,
-        "spirit_essence": 180,
-        "iron_bar": 70
+        "spirit_herb": 300,
+        "spirit_essence": 120,
+        "iron_bar": 50
       },
       "text": "The dragon breathes in the herbs, the essence, the iron — and OPENS ITS EYES. \"I dreamed a thousand years, and you woke me with patience, not swords. Cultivate on, little one. I will watch over these grounds.\" 🐲 THE DRAGON IS AWAKE."
     }
@@ -1888,10 +2566,26 @@
       "celestial": {
         "rx": 1,
         "ry": -1
+      },
+      "lotus": {
+        "rx": 0,
+        "ry": 2
+      },
+      "tribulation": {
+        "rx": 1,
+        "ry": 2
+      },
+      "thunder": {
+        "rx": 2,
+        "ry": 2
+      },
+      "ravine": {
+        "rx": 3,
+        "ry": 1
       }
     },
-    "cols": 3,
-    "rows": 3,
+    "cols": 4,
+    "rows": 4,
     "islands": {
       "farm": {
         "col": 0,
@@ -1920,6 +2614,22 @@
       "celestial": {
         "col": 125,
         "row": -128
+      },
+      "lotus": {
+        "col": 4,
+        "row": 258
+      },
+      "tribulation": {
+        "col": 127,
+        "row": 252
+      },
+      "thunder": {
+        "col": 250,
+        "row": 256
+      },
+      "ravine": {
+        "col": 378,
+        "row": 126
       }
     }
   },
@@ -1936,6 +2646,10 @@
       "farm",
       "grove",
       "volcano",
+      "lotus",
+      "thunder",
+      "ravine",
+      "tribulation",
       "celestial"
     ],
     "tributes": {
@@ -1989,13 +2703,53 @@
         },
         "pathFrom": "mine"
       },
+      "lotus": {
+        "needs": {
+          "obsidian": 8,
+          "firestone": 4,
+          "glass": 8,
+          "ember_pill": 2,
+          "spirit_stone": 6
+        },
+        "pathFrom": "grove"
+      },
+      "thunder": {
+        "needs": {
+          "spirit_lotus": 12,
+          "reed": 12,
+          "iron_bar": 10,
+          "glass": 8,
+          "talisman": 3
+        },
+        "pathFrom": "volcano"
+      },
+      "ravine": {
+        "needs": {
+          "thunderwood": 12,
+          "storm_crystal": 10,
+          "thunder_steel": 3,
+          "beast_bait": 10,
+          "robe": 5
+        },
+        "pathFrom": "volcano"
+      },
+      "tribulation": {
+        "needs": {
+          "soulvine": 10,
+          "beast_core": 6,
+          "soul_lamp": 3,
+          "thunder_steel": 4,
+          "spirit_jade": 6
+        },
+        "pathFrom": "thunder"
+      },
       "celestial": {
         "needs": {
-          "obsidian": 15,
-          "firestone": 5,
-          "glass": 15,
-          "jade": 10,
-          "spirit_stone": 15
+          "immortal_peach": 8,
+          "tribulation_essence": 6,
+          "talisman": 4,
+          "soul_lamp": 3,
+          "spirit_stone": 10
         },
         "pathFrom": "shrine"
       }
@@ -2350,6 +3104,241 @@
         }
       ]
     },
+    "he": {
+      "name": "Lotus Maiden He",
+      "role": "Marsh spirit",
+      "area": "lotus",
+      "building": "npc_he",
+      "anchor": {
+        "x": 45,
+        "y": 20
+      },
+      "line": "The lotus opens only for patient hands.",
+      "requests": [
+        {
+          "id": "he_auto",
+          "needs": {
+            "spirit_lotus": 30,
+            "reed": 30
+          },
+          "reward": {
+            "bonus": {
+              "auto_lotus": 2
+            }
+          },
+          "name": "Marsh Automation",
+          "desc": "Automates the lotus pads and reed beds of this Island"
+        },
+        {
+          "id": "he_distillery",
+          "needs": {
+            "spirit_lotus": 30,
+            "qi_elixir": 10,
+            "spirit_stone": 10
+          },
+          "reward": {
+            "reveal": [
+              "lotus_distillery"
+            ]
+          },
+          "name": "Lotus Distillery",
+          "desc": "Converter: spirit lotus 2 + water 1 -> qi elixir 3; spirit lotus 3 + qi elixir 1 + spirit stone 1 -> foundation pill"
+        },
+        {
+          "id": "he_pills",
+          "needs": {
+            "foundation_pill": 6,
+            "storm_crystal": 10
+          },
+          "reward": {
+            "bonus": {
+              "pills": 1
+            }
+          },
+          "name": "Twin Pills",
+          "desc": "The Pill Furnace makes 2 pills per batch",
+          "waits": {
+            "foundation_pill": "request:he_distillery",
+            "storm_crystal": "thunder"
+          }
+        }
+      ]
+    },
+    "lei": {
+      "name": "Storm Sage Lei",
+      "role": "Storm sage",
+      "area": "thunder",
+      "building": "npc_lei",
+      "anchor": {
+        "x": 45,
+        "y": 20
+      },
+      "line": "Lightning is only patience, released all at once.",
+      "requests": [
+        {
+          "id": "lei_auto",
+          "needs": {
+            "thunderwood": 30,
+            "storm_crystal": 20
+          },
+          "reward": {
+            "bonus": {
+              "auto_thunder": 2
+            }
+          },
+          "name": "Crag Automation",
+          "desc": "Automates the split trees and crystal spires of this Island"
+        },
+        {
+          "id": "lei_wisps",
+          "needs": {
+            "thunder_steel": 6,
+            "glass": 20
+          },
+          "reward": {
+            "bonus": {
+              "slumber": 1
+            }
+          },
+          "name": "Storm Wisps",
+          "desc": "Wisps fly and lanterns send 15 % faster"
+        },
+        {
+          "id": "lei_haste",
+          "needs": {
+            "thunder_steel": 10,
+            "beast_core": 4
+          },
+          "reward": {
+            "bonus": {
+              "haste": 3
+            }
+          },
+          "name": "Quickened Heavens",
+          "desc": "Every timer runs 6 % faster",
+          "waits": {
+            "beast_core": "ravine"
+          }
+        }
+      ]
+    },
+    "yao": {
+      "name": "Beast-Tamer Yao",
+      "role": "Beast tamer",
+      "area": "ravine",
+      "building": "npc_yao",
+      "anchor": {
+        "x": 45,
+        "y": 72
+      },
+      "line": "A wolf fed is a wolf befriended. Mostly.",
+      "requests": [
+        {
+          "id": "yao_pen",
+          "needs": {
+            "beast_bait": 20,
+            "beast_bone": 20
+          },
+          "reward": {
+            "reveal": [
+              "beast_pen"
+            ]
+          },
+          "name": "Beast Pen",
+          "desc": "Tamed beasts fed koi or spirit buns -> beast bone, sometimes a beast core"
+        },
+        {
+          "id": "yao_auto",
+          "needs": {
+            "beast_core": 6,
+            "soulvine": 20
+          },
+          "reward": {
+            "bonus": {
+              "auto_ravine": 2
+            }
+          },
+          "name": "Ravine Automation",
+          "desc": "Automates the bone heaps and soulvines of this Island"
+        },
+        {
+          "id": "yao_fury",
+          "needs": {
+            "soul_lamp": 4,
+            "tribulation_essence": 6
+          },
+          "reward": {
+            "bonus": {
+              "fury": 1
+            }
+          },
+          "name": "Battle Fury",
+          "desc": "+1 damage per strike, the Beast Pen holds 5",
+          "waits": {
+            "tribulation_essence": "tribulation"
+          }
+        }
+      ]
+    },
+    "mo": {
+      "name": "Tribulation Elder Mo",
+      "role": "Tribulation elder",
+      "area": "tribulation",
+      "building": "npc_mo",
+      "anchor": {
+        "x": 45,
+        "y": 72
+      },
+      "line": "Every heaven tests you once. Be ready twice.",
+      "requests": [
+        {
+          "id": "mo_auto",
+          "needs": {
+            "immortal_peach": 20,
+            "jade_shard": 40
+          },
+          "reward": {
+            "bonus": {
+              "auto_tribulation": 2
+            }
+          },
+          "name": "Peak Automation",
+          "desc": "Automates the peach tree and scarred jade of this Island"
+        },
+        {
+          "id": "mo_furnace",
+          "needs": {
+            "tribulation_essence": 10,
+            "soul_lamp": 4
+          },
+          "reward": {
+            "reveal": [
+              "immortal_furnace"
+            ]
+          },
+          "name": "Immortal Furnace",
+          "desc": "Burner: tribulation essence 2 + immortal peach 1 + soul lamp 1 -> immortal pill"
+        },
+        {
+          "id": "mo_bless",
+          "needs": {
+            "immortal_pill": 3,
+            "star_fragment": 30
+          },
+          "reward": {
+            "bonus": {
+              "bless": 1
+            }
+          },
+          "name": "Heaven's Favor",
+          "desc": "Dragon blessings last 20 % longer, scales shed 1.5x as often",
+          "waits": {
+            "immortal_pill": "request:mo_furnace",
+            "star_fragment": "celestial"
+          }
+        }
+      ]
+    },
     "xuan": {
       "name": "Star-Gazer Elder Xuan",
       "role": "Star-gazer",
@@ -2393,7 +3382,7 @@
           "id": "xuan_gate",
           "needs": {
             "star_steel": 10,
-            "spirit_jade": 10
+            "tribulation_essence": 6
           },
           "reward": {
             "bonus": {
@@ -2401,7 +3390,10 @@
             }
           },
           "name": "Open Heavens",
-          "desc": "The Heavenly Gate costs 25 % less"
+          "desc": "The Heavenly Gate costs 25 % less",
+          "waits": {
+            "tribulation_essence": "tribulation"
+          }
         }
       ]
     }
@@ -2415,7 +3407,8 @@
     "wood": 5000,
     "bamboo": 3000,
     "charcoal": 20000,
-    "firestone": 60000
+    "firestone": 60000,
+    "thunderwood": 30000
   },
   "FUEL_CAP": 60000,
   "FUEL_SLOTS": 6,
@@ -3419,6 +4412,51 @@
       {
         "request": "xuan_well"
       }
+    ],
+    "lotus_pond": [
+      {
+        "region": "lotus"
+      }
+    ],
+    "reed_press": [
+      {
+        "region": "lotus"
+      }
+    ],
+    "lightning_rod": [
+      {
+        "region": "thunder"
+      }
+    ],
+    "thunder_forge": [
+      {
+        "region": "thunder"
+      }
+    ],
+    "soul_refinery": [
+      {
+        "region": "ravine"
+      }
+    ],
+    "tribulation_array": [
+      {
+        "region": "tribulation"
+      }
+    ],
+    "lotus_distillery": [
+      {
+        "request": "he_distillery"
+      }
+    ],
+    "beast_pen": [
+      {
+        "request": "yao_pen"
+      }
+    ],
+    "immortal_furnace": [
+      {
+        "request": "mo_furnace"
+      }
     ]
   },
   "SOURCES": {
@@ -3437,14 +4475,14 @@
     "spirit_essence": "slay Fox Spirits 🦊 (top-right) · disciples",
     "spirit_herb": "Spirit Grove bushes · Herb Garden",
     "bamboo": "Spirit Tree rare drop · Spirit Grove stalks",
-    "jade_shard": "Mine jade veins 🟢 · quarry rock rare drop",
+    "jade_shard": "Mine jade veins 🟢 · quarry rock rare drop · Tribulation scarred jade",
     "plank": "Workbench ← Wood",
     "brick": "Kiln ← Clay",
     "paper": "Paper Mill ← Bamboo + Wood",
     "spirit_stone": "Infusion Array ← Stone + Spirit Essence",
     "tools": "Workbench ← Planks + Iron Bar",
     "glass": "Kiln ← Sand (Farm) or Obsidian",
-    "spirit_jade": "Infusion Array ← Jade + Spirit Essence",
+    "spirit_jade": "Infusion Array ← Jade + Spirit Essence · rare from Tribulation scarred jade",
     "cloth": "Loom ← Cotton",
     "rope": "Loom ← Cotton + Algae",
     "robe": "Loom ← Cloth + Spirit Herb",
@@ -3457,7 +4495,7 @@
     "charcoal": "Charcoal Pit ← Wood",
     "jade": "Jade Carver ← Jade Shards",
     "firestone": "Volcano fire veins · rare in the Mine",
-    "beast_bone": "Spirit Boar 🐗 (lure one with Beast Bait)",
+    "beast_bone": "Spirit Boar 🐗 (lure one with Beast Bait) · Ravine bone heaps · Azure Wolves",
     "star_steel": "Star Anvil ← Iron Bars + Firestone + Beast Bone",
     "ember_pill": "Pill Furnace ← Qi Elixir + Firestone",
     "verdant_pill": "Pill Furnace ← Qi Elixir + Spirit Herb",
@@ -3467,7 +4505,19 @@
     "dragon_scale": "shed by the awakened dragon 🐉",
     "obsidian": "Volcano obsidian rocks",
     "star_fragment": "Celestial Peak star rocks ☄️",
-    "moonpetal": "Celestial Peak moon shrubs 💮"
+    "moonpetal": "Celestial Peak moon shrubs 💮",
+    "spirit_lotus": "Lotus Marsh: click surfacing lotus pads 🪷 · Lotus Pond",
+    "reed": "Lotus Marsh reed beds (shore)",
+    "foundation_pill": "Lotus Distillery ← Spirit Lotus + Qi Elixir + Spirit Stone",
+    "thunderwood": "Thunder Crag split trees ⚡ (also a fuel)",
+    "storm_crystal": "Thunder Crag crystal spires · Lightning Rod",
+    "thunder_steel": "Thunder Forge ← Iron Bars + Storm Crystals",
+    "soulvine": "Azure Beast Ravine soulvines",
+    "beast_core": "Azure Wolves 🐺 (Ravine) · Beast Pen (rare)",
+    "soul_lamp": "Soul Refinery ← Beast Core + Soulvine + Spirit Jade",
+    "immortal_peach": "Tribulation Peak peach tree 🍑",
+    "tribulation_essence": "Tribulation Array ← Storm Crystal",
+    "immortal_pill": "Immortal Furnace ← Tribulation Essence + Immortal Peach + Soul Lamp"
   },
   "HAND_CAP": 20,
   "TEST": {
@@ -3476,7 +4526,7 @@
     "costScale": 0.5
   },
   "VERSION": {
-    "num": 54,
-    "desc": "ADR 0007 phase 2: the Sky-Bridge Shrine unlocks Islands in a fixed order (Tributes), Celestial Peak moves north, Sky Paths"
+    "num": 55,
+    "desc": "ADR 0007 phase 4: four new Islands (Lotus Marsh, Thunder Crag, Azure Beast Ravine, Tribulation Peak), 12 items, 9 buildings, 4 requesters"
   }
 }

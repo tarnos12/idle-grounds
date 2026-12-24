@@ -85,7 +85,52 @@ namespace IdleGrounds.Editor
                 ("centre", "noBuild/spawner") } },
             new IslandSpec { key = "celestial", label = "Celestial Peak", col = 127, row = 252, ground = "#231d40", tint = "#c9c4e6", zones = new[] {
                 ("centre", "noBuild/spawner") } },
+            // ADR 0007 Phase 4 (positions from WORLD.islands; ground = the AT1 auto-tile sheets, IslandDressingBuilder)
+            new IslandSpec { key = "lotus", label = "Lotus Marsh", col = 4, row = 258, ground = "#4f7a3a", tint = "#465c46", zones = new[] {
+                ("centre", "noBuild/spawner") } },
+            new IslandSpec { key = "thunder", label = "Thunder Crag", col = 250, row = 256, ground = "#4a5468", tint = "#42485c", zones = new[] {
+                ("centre", "noBuild/spawner") } },
+            new IslandSpec { key = "ravine", label = "Azure Beast Ravine", col = 378, row = 126, ground = "#557a3a", tint = "#6a5a44", zones = new[] {
+                ("centre", "noBuild/spawner/enemy:Azure Wolf") } },
+            new IslandSpec { key = "tribulation", label = "Tribulation Peak", col = 127, row = 252, ground = "#a9b8a8", tint = "#547462", zones = new[] {
+                ("centre", "noBuild/spawner") } },
         };
+
+        /// <summary>The keys of the Islands this builder knows (World specs).</summary>
+        public static IEnumerable<string> SpecKeys() { foreach (var s in Specs) yield return s.key; }
+
+        /// <summary>
+        /// ADR 0007 Phase 4: builds only the Islands that are not in the scene yet (at their WORLD.islands position), under the
+        /// existing World/Grid; the built Islands (their painted coasts, dressing, prefabs) are not touched. Returns the new keys.
+        /// </summary>
+        public static List<string> BuildMissing()
+        {
+            var made = new List<string>();
+            using var edit = IslandPrefabs.Edit();
+            EnsureTiles();
+            IslandArtBuilder.EnsureArt();
+            var have = new HashSet<string>();
+            Island any = null;
+            foreach (var isl in Object.FindObjectsByType<Island>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+                if (!string.IsNullOrEmpty(isl.islandKey) && isl.name == "Island_" + isl.islandKey) { have.Add(isl.islandKey); any = isl; }
+            if (any == null) { Debug.LogError("[IdleGrounds] BuildMissing: no Islands in the scene - run Build Islands."); return made; }
+            var parent = any.transform.parent;
+            var db = AssetDatabase.LoadAssetAtPath<GameDatabase>(DatabasePath);
+            var cfg = db != null ? db.BuildConfig() : null;
+            foreach (var s in Specs)
+            {
+                if (have.Contains(s.key)) continue;
+                var def = cfg?.Region(s.key);
+                var pos = def != null ? new Vector3(def.islandCol, -def.islandRow, 0f) : new Vector3(s.col, -s.row, 0f);
+                BuildIsland(s, parent, pos, null);
+                made.Add(s.key);
+            }
+            CoreLoopBuilder.ApplyWorldSortingLayers();
+            EditorUtility.SetDirty(parent.gameObject);
+            UnityEditor.SceneManagement.EditorSceneManager.MarkSceneDirty(SceneManager.GetActiveScene());
+            Debug.Log("[IdleGrounds] Missing Islands built: " + string.Join(", ", made));
+            return made;
+        }
 
         [MenuItem("Idle Grounds/World/Build Islands")]
         public static void BuildIslands()
@@ -287,7 +332,10 @@ namespace IdleGrounds.Editor
         /// centre of every veil. The rects sit under a "Tints" child that <see cref="PlacementGuide"/> shows only while
         /// placing / demolishing (ADR 0005: at rest the painted dressing shows the zones). Idempotent (old overlay / lock replaced).
         /// </summary>
-        public static void BuildZoneOverlays(GameDatabase db)
+        public static void BuildZoneOverlays(GameDatabase db) => BuildZoneOverlays(db, null);
+
+        /// <summary><see cref="BuildZoneOverlays(GameDatabase)"/> for the Islands in <paramref name="only"/> (null = all).</summary>
+        public static void BuildZoneOverlays(GameDatabase db, ICollection<string> only)
         {
             if (db == null) { Debug.LogError("[IdleGrounds] BuildZoneOverlays: no GameDatabase."); return; }
             using var edit = IslandPrefabs.Edit();
@@ -297,6 +345,7 @@ namespace IdleGrounds.Editor
             int n = 0;
             foreach (var region in Object.FindObjectsByType<Island>(FindObjectsInactive.Include, FindObjectsSortMode.None))
             {
+                if (only != null && !only.Contains(region.islandKey)) continue;
                 var old = region.transform.Find(OverlayName);
                 if (old != null) Object.DestroyImmediate(old.gameObject);
                 var def = cfg.Region(region.islandKey);

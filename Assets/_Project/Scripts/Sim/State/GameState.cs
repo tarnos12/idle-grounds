@@ -406,8 +406,9 @@ namespace IdleGrounds.Sim
     public class GameState
     {
         /// <summary>2 = ADR 0007 phase 1: ascension removed (SaveCodec.MigrateFromV1); 3 = phase 2: Shrine Tributes
-        /// (MigrateToV3); 4 = phase 3: requesters, owned perks gift their successor requests (MigrateToV4).</summary>
-        public const int SchemaVersion = 4;
+        /// (MigrateToV3); 4 = phase 3: requesters, owned perks gift their successor requests (MigrateToV4); 5 = phase 4: four new Islands, installments
+        /// re-capped to the new Tributes / request needs (MigrateToV5).</summary>
+        public const int SchemaVersion = 5;
         public int schemaVersion = SchemaVersion;
 
         public List<HandStack> hand = new List<HandStack>();

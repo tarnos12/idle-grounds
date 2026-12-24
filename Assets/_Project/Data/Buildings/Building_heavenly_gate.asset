@@ -25,6 +25,8 @@ MonoBehaviour:
       qty: 20
     - item: dragon_scale
       qty: 6
+    - item: tribulation_essence
+      qty: 8
     unlocked: 1
     stageUnlock: -1
     indestructible: 0
@@ -60,6 +62,9 @@ MonoBehaviour:
       foodValues: []
       produce: 
       produceMs: 0
+      rareItem: 
+      rareChance: 0
+      capBonus: 
     gen:
       enabled: 0
       item: 
