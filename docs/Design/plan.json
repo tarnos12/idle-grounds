@@ -1,6 +1,6 @@
 {
   "title": "Idle Grounds: plan",
-  "updated": "2026-12-08 00:25",
+  "updated": "2026-12-24 10:44",
   "source": "Source of truth: docs/Design/plan.json, edited with tools/plan/set-task.cjs.",
   "statusMeaning": {
     "task": {
@@ -118,10 +118,10 @@
         {
           "title": "Phase 2: Sky-Bridge Shrine, fixed unlock order, Celestial moves north, Sky Paths",
           "detail": "Replaces the unlock steles; quests retargeted to the new order.",
-          "status": "waiting",
+          "status": "in-progress",
           "size": "L",
           "owner": "Claude",
-          "blockedBy": "Ready to start (next)"
+          "now": "feature builder implements ADR 0007 Phase 2 (task copy phase2)"
         },
         {
           "title": "Phase 3: requester NPCs on the 7 existing islands (21 requests)",
