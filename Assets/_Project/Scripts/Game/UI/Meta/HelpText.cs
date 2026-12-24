@@ -52,6 +52,15 @@ namespace IdleGrounds.Game
                 "A molten Island yielding Obsidian and Firestone. Unlock its border by paying Iron Bars — the deep heat rewards those who have already mastered smelting."));
             if (U("grove")) S.Add(("🎋 Spirit Grove",
                 "A serene Island growing Spirit Herb and Bamboo — cultivation reagents and a fast-burning fuel/building material."));
+            // ADR 0007 Phase 4 Islands
+            if (U("lotus")) S.Add(("🪷 Lotus Marsh",
+                "A marsh Island: Spirit Lotus floats on the open water (surfaces like fish) and Reeds grow on the shore. Lotus Ponds stand ONLY on the marsh water. The Reed Press turns reeds into Paper and Rope; Lotus Maiden He's request opens the Lotus Distillery (Qi Elixirs from lotus, and Foundation Pills)."));
+            if (U("thunder")) S.Add(("⚡ Thunder Crag",
+                "A storm-struck Island: chop Thunderwood (a long-burning fuel) and break Storm Spires for Storm Crystals. A Lightning Rod collects storm crystals by itself; the Thunder Forge smelts Storm Iron and forges Thunder Steel."));
+            if (U("ravine")) S.Add(("🐺 Azure Beast Ravine",
+                "Azure Wolves roam the ravine in pairs: strike them for Beast Bone and Beast Cores. Bone heaps and soul vines grow here too. The Soul Refinery makes Soul Lamps; Beast-Tamer Yao's request opens the Beast Pen, where tamed beasts (Beast Bait, fed fish or buns) bring you bone and now and then a core."));
+            if (U("tribulation")) S.Add(("🌩️ Tribulation Peak",
+                "The scarred summit: break scar jade (Jade Shards, rarely Spirit Jade) and tap the Immortal Peach Tree at its heart. The Tribulation Array condenses Storm Crystals into Tribulation Essence — Celestial Peak's Tribute and the Heavenly Gate both need it. Tribulation Elder Mo's request opens the Immortal Furnace."));
             if (dr >= 2) S.Add(("🪸 Algae Farm",
                 "Places ONLY in the fishing waters; passively grows algae around itself."));
             if (dr >= 3) S.Add(("🪴 Herb Garden",

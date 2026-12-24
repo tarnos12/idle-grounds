@@ -26,6 +26,10 @@ namespace IdleGrounds.Editor
 
         static int depth;
 
+        /// <summary>When set, Edit scopes unpack and save only these Islands (the others stay connected prefab instances,
+        /// untouched): used by builders that add Islands without re-saving the built ones (NewIslandsBuilder).</summary>
+        public static ICollection<string> Only;
+
         public sealed class Scope : System.IDisposable
         {
             bool done;
@@ -50,7 +54,8 @@ namespace IdleGrounds.Editor
         {
             var list = new List<Island>();
             foreach (var i in Object.FindObjectsByType<Island>(FindObjectsInactive.Include, FindObjectsSortMode.None))
-                if (!string.IsNullOrEmpty(i.islandKey) && i.name == "Island_" + i.islandKey && i.gameObject.scene.IsValid()) list.Add(i);
+                if (!string.IsNullOrEmpty(i.islandKey) && i.name == "Island_" + i.islandKey && i.gameObject.scene.IsValid()
+                    && (Only == null || Only.Contains(i.islandKey))) list.Add(i);
             list.Sort((a, b) => string.CompareOrdinal(a.islandKey, b.islandKey));
             return list;
         }

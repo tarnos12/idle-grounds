@@ -65,6 +65,18 @@ namespace IdleGrounds.Sim
 
         public bool IsBurner(Building b) => Cfg.Building(b?.type)?.fuel == true;
 
+        /// <summary>Building type whose batches the "pills" utility doubles (Lotus Maiden He C, ADR 0007 §4).</summary>
+        public const string PillFurnace = "pill_furnace";
+
+        /// <summary>Items one finished batch of <paramref name="rec"/> yields on <paramref name="b"/>: the recipe's quantity,
+        /// ×(1 + "pills") on the Pill Furnace.</summary>
+        public int OutputQty(Building b, RecipeDef rec)
+        {
+            int q = rec != null && rec.outputQty > 0 ? rec.outputQty : 1;
+            if (b != null && b.type == PillFurnace) q *= 1 + S.Bonus("pills");
+            return q;
+        }
+
         public int StockCap(RecipeDef rec) => rec.stockCap > 0 ? rec.stockCap : Cfg.balance.defaultStockCap;
 
         public ItemCounts Stock(Building b) => b.stock ??= new ItemCounts();
@@ -243,7 +255,7 @@ namespace IdleGrounds.Sim
                         doneAt = b.smeltDoneAt;
                         var (w, h) = Cfg.BuildingSize(b.type);
                         double bx = (b.col + w / 2.0) * _ctx.Cell, by = (b.row + h) * _ctx.Cell + 12;
-                        int qty = rec.outputQty > 0 ? rec.outputQty : 1;
+                        int qty = OutputQty(b, rec);
                         _ctx.Ground.DropGround(areaKey, rec.output, qty, bx, by, GroundTag.Crafted);
                         S.stats.totalCrafted += qty;
                         _ctx.Flow.Produce(rec.output, qty);
@@ -264,7 +276,7 @@ namespace IdleGrounds.Sim
                     b.smeltDoneAt = t0 + cost;
                     b.fuelBurnAt = t0;
                     changed = true;
-                    _ctx.Events.RaiseBatchStarted(areaKey, b, rec.output, rec.outputQty > 0 ? rec.outputQty : 1);
+                    _ctx.Events.RaiseBatchStarted(areaKey, b, rec.output, OutputQty(b, rec));
                     if (b.smeltDoneAt > now) break;
                 }
                 if (isBurner)

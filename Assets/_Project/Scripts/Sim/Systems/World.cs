@@ -89,6 +89,20 @@ namespace IdleGrounds.Sim
             return false;
         }
 
+        /// <summary>The Island's open-water zone key (Fishing "pond", Lotus Marsh "marsh"), or null when it has none.</summary>
+        public string WaterZone(string areaKey)
+        {
+            var wz = Cfg.Region(areaKey)?.waterZone;
+            return string.IsNullOrEmpty(wz) ? null : wz;
+        }
+
+        /// <summary>The cell is open water on this Island (water-only buildings: Algae Farm, Koi Pond, Lotus Pond).</summary>
+        public bool InWater(string areaKey, int r, int c)
+        {
+            var wz = WaterZone(areaKey);
+            return wz != null && CellInZone(wz, r, c);
+        }
+
         /// <summary>`inNoBuild(area,r,c)` engine.js:369.</summary>
         public bool InNoBuild(string areaKey, int r, int c)
         {
@@ -157,7 +171,7 @@ namespace IdleGrounds.Sim
             int N = _ctx.N;
             bool waterOnly = def != null && def.waterOnly, anyZone = def != null && def.anyZone;
             if (row < 0 || col < 0 || row + bh > N || col + bw > N) return "Off the edge";
-            if (waterOnly && areaKey != "fishing") return "Water only";
+            if (waterOnly && WaterZone(areaKey) == null) return "Water only";
             if (def != null && !string.IsNullOrEmpty(def.onlyArea) && areaKey != def.onlyArea) return "Only on " + (Cfg.Region(def.onlyArea)?.name ?? def.onlyArea);
             if (def != null && def.ending && GateExists()) return "Only one " + def.name;
             var area = S.Area(areaKey);
@@ -166,7 +180,7 @@ namespace IdleGrounds.Sim
             for (int r = row; r < row + bh; r++)
                 for (int c = col; c < col + bw; c++)
                 {
-                    if (waterOnly ? !CellInZone(PondShape.ZoneKey, r, c) : (!anyZone && InNoBuild(areaKey, r, c)))
+                    if (waterOnly ? !InWater(areaKey, r, c) : (!anyZone && InNoBuild(areaKey, r, c)))
                     {
                         if (waterOnly) water = true; else wild = true;
                     }

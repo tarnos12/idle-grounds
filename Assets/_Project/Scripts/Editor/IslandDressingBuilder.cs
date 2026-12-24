@@ -35,7 +35,7 @@ namespace IdleGrounds.Editor
         const int Cells = Island.Cells;
         public const string RootName = "Dressing";
 
-        static readonly string[] Biomes = { "center", "farm", "mine", "fishing", "volcano", "grove", "celestial" };
+        static readonly string[] Biomes = { "center", "farm", "mine", "fishing", "volcano", "grove", "celestial", "lotus", "thunder", "ravine", "tribulation" };
 
         [MenuItem("Idle Grounds/World/Rebuild Island Dressing")]
         public static void RebuildMenu()
@@ -1370,6 +1370,51 @@ namespace IdleGrounds.Editor
             foreach (var v in tufts) busy.Add(v);
         }
 
+        /// <summary>
+        /// ART-SPEC §3.10.3 auto tiles (ADR 0007 Phase 4 Islands): the biome's water sheet on its Region's water zone (Lotus Marsh)
+        /// and its overlay sheet (grass / grit / earth) in low-frequency noise clusters of 2 x 2 cells on interior land, as dual-grid
+        /// display maps under the Dressing root. Covered cells go into <paramref name="busy"/> (no scatter on water).
+        /// Returns true when an overlay sheet was laid (the macro decals are then skipped).
+        /// </summary>
+        static bool BuildAutoTiles(Transform root, string biome, IdleGrounds.Sim.RegionDef def, IdleGrounds.Sim.GameConfig cfg,
+            HashSet<Vector2Int> land, System.Func<int, int, bool> interior, HashSet<Vector2Int> busy, int seed)
+        {
+            var terrains = new List<string>(AutoTileBuilder.Terrains(biome));
+            if (terrains.Count == 0) return false;
+            var water = new HashSet<Vector2Int>();
+            if (terrains.Contains("water") && def != null && cfg != null && !string.IsNullOrEmpty(def.waterZone))
+            {
+                foreach (var r in cfg.ZoneRects(def.waterZone))
+                    for (int row = r.r0; row <= r.r1; row++)
+                        for (int col = r.c0; col <= r.c1; col++) water.Add(new Vector2Int(col, -row - 1));
+                AutoTileBuilder.BuildDisplay(root, biome, "water", water);
+                foreach (var v in water) busy.Add(v);
+            }
+            string overlay = null;
+            foreach (var t in terrains) if (AutoTileBuilder.IsOverlay(t)) { overlay = t; break; }
+            if (overlay == null) return false;
+            // 2 x 2 blocks (no single cells, steps of 2 cells) where a slow noise is high, one cell clear of the water
+            var cells = new HashSet<Vector2Int>();
+            int x0 = int.MaxValue, x1 = int.MinValue, y0 = int.MaxValue, y1 = int.MinValue;
+            foreach (var v in land) { x0 = Mathf.Min(x0, v.x); x1 = Mathf.Max(x1, v.x); y0 = Mathf.Min(y0, v.y); y1 = Mathf.Max(y1, v.y); }
+            for (int y = y0 - (y0 & 1); y <= y1; y += 2)
+                for (int x = x0 - (x0 & 1); x <= x1; x += 2)
+                {
+                    if (Fbm(x / 12f, y / 12f, seed + 311) < 0.66f) continue;      // sparse clusters: the fill stays the main read
+                    bool ok = true;
+                    for (int dy = -1; dy <= 2 && ok; dy++)
+                        for (int dx = -1; dx <= 2 && ok; dx++)
+                            if (water.Contains(new Vector2Int(x + dx, y + dy))) ok = false;
+                    for (int dy = 0; dy <= 1 && ok; dy++)
+                        for (int dx = 0; dx <= 1 && ok; dx++)
+                            if (!interior(x + dx, y + dy)) ok = false;
+                    if (!ok) continue;
+                    for (int dy = 0; dy <= 1; dy++) for (int dx = 0; dx <= 1; dx++) cells.Add(new Vector2Int(x + dx, y + dy));
+                }
+            AutoTileBuilder.BuildDisplay(root, biome, overlay, cells);
+            return true;
+        }
+
         public static void BuildIsland(Island isl)
         {
             var old = isl.transform.Find(RootName);
@@ -1419,6 +1464,7 @@ namespace IdleGrounds.Editor
             foreach (var v in land) { xMin = Mathf.Min(xMin, v.x); xMax = Mathf.Max(xMax, v.x); yMin = Mathf.Min(yMin, v.y); yMax = Mathf.Max(yMax, v.y); }
 
             var busy = new HashSet<Vector2Int>();          // cells covered by paths / plaza / patches / water (no scatter)
+            bool autoOverlay = BuildAutoTiles(root, key, def, cfg, land, Interior, busy, seed);
             var cornerRects = new List<IdleGrounds.Sim.ZoneRect>();
             if (def != null && cfg != null && key == "center")
                 foreach (var z in def.noBuild) if (z == "corners") cornerRects.AddRange(cfg.ZoneRects(z));
@@ -1436,7 +1482,7 @@ namespace IdleGrounds.Editor
             tintL.a = kit.light.a; tintD.a = kit.dark.a;
             // distance (cells) from the play square's centre, normalised: 0 = build zone, ~1 = square edge, > 1 = coast margin
             float Outer(int x, int y) => Mathf.Max(Mathf.Abs(x + 0.5f - Cells * 0.5f), Mathf.Abs(y + 0.5f + Cells * 0.5f)) / (Cells * 0.5f);
-            if (kit.macroArt != null)
+            if (kit.macroArt != null && !autoOverlay)      // §3.10.3: no macro decals on an Island with an overlay sheet
             {
                 // delivered 96x96 macro patches (3 cells, 1x), VP-14: scattered (not on a lattice), flipped X and / or Y at
                 // random (no rotation: pixel rule), always >= 1 cell of plain ground between two patches, clustered by a

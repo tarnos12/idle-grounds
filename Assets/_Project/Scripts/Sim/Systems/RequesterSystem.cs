@@ -74,6 +74,10 @@ namespace IdleGrounds.Sim
                 {
                     if (S.dragon.stage < (int.TryParse(w.until.Substring(6), out int v) ? v : 0)) return true;
                 }
+                else if (w.until != null && w.until.StartsWith(RequestWait.RequestPrefix))
+                {
+                    if (!IsDone(w.until.Substring(RequestWait.RequestPrefix.Length))) return true;
+                }
                 else if (!S.world.IsUnlocked(w.until)) return true;
             }
             return false;
@@ -142,6 +146,11 @@ namespace IdleGrounds.Sim
                 {
                     int st = int.TryParse(w.until.Substring(6), out int v) ? v : 0;
                     if (S.dragon.stage < st) return item + " comes after the Dragon's stage " + st;
+                }
+                else if (w.until != null && w.until.StartsWith(RequestWait.RequestPrefix))
+                {
+                    var need = Cfg.Request(w.until.Substring(RequestWait.RequestPrefix.Length));
+                    if (need != null && !IsDone(need.id)) return item + " needs the " + (need.name ?? need.id) + " first";
                 }
                 else if (!S.world.IsUnlocked(w.until))
                     return item + " comes from " + (Cfg.Region(w.until)?.name ?? w.until);
@@ -216,7 +225,7 @@ namespace IdleGrounds.Sim
             for (int r = row; r < row + h; r++)
                 for (int c = col; c < col + w; c++)
                 {
-                    if (W.InNoBuild(areaKey, r, c) || W.CellInZone(PondShape.ZoneKey, r, c) && areaKey == "fishing") return false;
+                    if (W.InNoBuild(areaKey, r, c) || W.InWater(areaKey, r, c)) return false;
                     if (W.BuildingAt(areaKey, r, c) != null) return false;
                 }
             // keep one cell clear around it (no building or fixture hugging the NPC)

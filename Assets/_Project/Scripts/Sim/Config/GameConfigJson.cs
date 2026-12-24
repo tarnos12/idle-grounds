@@ -140,6 +140,7 @@ namespace IdleGrounds.Sim
                         speedLabel = Str(a, "speedLabel"),
                         timerLabel = Str(a, "timerLabel"),
                         surfaceWindow = Num(a, "surfaceWindow", 0),
+                        waterZone = Str(a, "water"),
                         tierSprite = tierSprites != null ? Str(tierSprites, e.Key) : null,
                     };
                     var nb = a.Get("noBuild");
@@ -274,7 +275,10 @@ namespace IdleGrounds.Sim
                             enabled = true, cap = Int(ro, "cap", 0), recruit = Str(ro, "recruit"), food = Str(ro, "food"),
                             foodCap = Int(ro, "foodCap", 0), foodValues = Map(Obj(ro, "foodValues")),
                             produce = Str(ro, "produce"), produceMs = Int(ro, "produceMs", 0),
+                            capBonus = Str(ro, "capBonus"),
                         };
+                    var rr = ro != null ? Obj(ro, "rare") : null;
+                    if (rr != null) { d.roster.rareItem = Str(rr, "item"); d.roster.rareChance = Num(rr, "chance", 0); }
                     cfg.buildings.Add(d);
                 }
 

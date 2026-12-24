@@ -1,0 +1,143 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0b0f8d98f3f5d274da2659e71724e7a5, type: 3}
+  m_Name: Region_thunder
+  m_EditorClassIdentifier: IdleGrounds.Game::IdleGrounds.Game.Data.RegionAsset
+  def:
+    key: thunder
+    name: Thunder Crag
+    icon: "\u26A1"
+    verb: Strike
+    actionIcon: "\u26A1"
+    baseItem: storm_crystal
+    noBuild:
+    - centre
+    speedLabel: Storm Speed
+    timerLabel: Recharge
+    surfaceWindow: 0
+    waterZone: 
+    tierSprite: 
+    rx: 2
+    ry: 2
+    islandCol: 250
+    islandRow: 256
+    tributeOrder: 7
+    tribute:
+    - item: spirit_lotus
+      qty: 12
+    - item: reed
+      qty: 12
+    - item: iron_bar
+      qty: 10
+    - item: glass
+      qty: 8
+    - item: talisman
+      qty: 3
+    pathFrom: volcano
+    tiers:
+    - name: Storm Crystal
+      hits: 3
+      perHit: []
+      drops:
+      - item: storm_crystal
+        min: 1
+        max: 2
+      timer: 16
+    spawners:
+    - kind: thundertree
+      zone: centre
+      sizes: 02000000
+      target: 6
+      scaleWithArea: 1
+      spacing: 0
+      interaction: 1
+      useTiers: 0
+      swingMs: 400
+      sprite: "\U0001F329\uFE0F"
+      hits: 3
+      regrow: 18
+      perHit:
+      - item: thunderwood
+        min: 1
+        max: 1
+      drops:
+      - item: thunderwood
+        min: 1
+        max: 2
+      rareDrop:
+        item: 
+        chance: 0
+    - kind: stormspire
+      zone: centre
+      sizes: 0100000002000000
+      target: 8
+      scaleWithArea: 1
+      spacing: 0
+      interaction: 3
+      useTiers: 0
+      swingMs: 500
+      sprite: "\U0001F4A0"
+      hits: 3
+      regrow: 16
+      perHit: []
+      drops:
+      - item: storm_crystal
+        min: 1
+        max: 2
+      rareDrop:
+        item: 
+        chance: 0
+    fixtures: []
+    generators: []
+    enemies:
+      enabled: 0
+      zone: 
+      name: 
+      sprite: 
+      cap: 0
+      hp: 0
+      speed: 0
+      respawnMs: 0
+      attackMs: 0
+      drops: []
+      baitSpawn:
+        enabled: 0
+        name: 
+        sprite: 
+        hp: 0
+        speed: 0
+        drops: []
+  icon: {fileID: 21300000, guid: 770851f95b3b2a14e8d63850899ae8d2, type: 3}
+  actionIcon: {fileID: 21300000, guid: 52aa4701727e63b40bb742dfcc1018fd, type: 3}
+  groundColor: {r: 0.29, g: 0.33, b: 0.41, a: 1}
+  sprites:
+  - key: node_thundertree
+    sprite: {fileID: 2924328483198514983, guid: a6e1fd5ad6002cf4a93f3b14dee22798, type: 3}
+    frames:
+    - {fileID: 2924328483198514983, guid: a6e1fd5ad6002cf4a93f3b14dee22798, type: 3}
+    - {fileID: -8124332909649695822, guid: a6e1fd5ad6002cf4a93f3b14dee22798, type: 3}
+    realArt: 1
+    overlay: []
+  - key: node_stormspire
+    sprite: {fileID: -4668599585033705607, guid: 93c9762396b485c4ea0cc4e9fa1a1bef, type: 3}
+    frames:
+    - {fileID: -4668599585033705607, guid: 93c9762396b485c4ea0cc4e9fa1a1bef, type: 3}
+    - {fileID: 9214566831197216030, guid: 93c9762396b485c4ea0cc4e9fa1a1bef, type: 3}
+    realArt: 1
+    overlay: []
+  - key: node_stormspire_2x2
+    sprite: {fileID: -5632367840617797856, guid: 832e94ac61454074a870d8dbdfc3cc70, type: 3}
+    frames:
+    - {fileID: -5632367840617797856, guid: 832e94ac61454074a870d8dbdfc3cc70, type: 3}
+    - {fileID: -3788198309470116244, guid: 832e94ac61454074a870d8dbdfc3cc70, type: 3}
+    realArt: 1
+    overlay: []

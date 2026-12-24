@@ -178,6 +178,7 @@ namespace IdleGrounds.Sim
             {
                 string rc = "region " + reg.key;
                 foreach (var nb in reg.noBuild) ZoneRef(rc + ".noBuild", nb);
+                if (!string.IsNullOrEmpty(reg.waterZone)) ZoneRef(rc + ".water", reg.waterZone);
                 Items(rc + ".tribute", reg.tribute);
                 // ADR 0007 §1: every Island but the Shrine's own has a Tribute; a Sky Path starts at an earlier Island or the Shrine
                 if (reg.key != balance.shrine.area && reg.tributeOrder <= 0) errs.Add(rc + ": not in SHRINE.order");
@@ -230,6 +231,7 @@ namespace IdleGrounds.Sim
                 {
                     CheckItem(c + ".roster.recruit", b.roster.recruit);
                     CheckItem(c + ".roster.produce", b.roster.produce);
+                    if (!string.IsNullOrEmpty(b.roster.rareItem)) CheckItem(c + ".roster.rare", b.roster.rareItem);
                     foreach (var fv in b.roster.foodValues) CheckItem(c + ".roster.food", fv.item);
                 }
                 if (b.gen.enabled) CheckItem(c + ".gen", b.gen.item);
@@ -260,7 +262,9 @@ namespace IdleGrounds.Sim
                     {
                         CheckItem(qc + ".waits", w.item);
                         bool stage = w.until != null && w.until.StartsWith("stage:");
-                        if (!stage && Region(w.until) == null) errs.Add(qc + ": waits on unknown " + w.until);
+                        bool req = w.until != null && w.until.StartsWith(RequestWait.RequestPrefix);
+                        if (req && Request(w.until.Substring(RequestWait.RequestPrefix.Length)) == null) errs.Add(qc + ": waits on unknown request " + w.until);
+                        if (!stage && !req && Region(w.until) == null) errs.Add(qc + ": waits on unknown " + w.until);
                     }
                 }
             }

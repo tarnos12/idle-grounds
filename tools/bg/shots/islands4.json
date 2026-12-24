@@ -1,0 +1,19 @@
+{
+  "mode": "play",
+  "width": 1920,
+  "height": 1080,
+  "warmupFrames": 60,
+  "ui": false,
+  "save": "",
+  "shots": [
+    { "name": "p4_lotus_whole", "island": "lotus", "fit": true, "act": ["welcomeClose", "tribute:celestial"], "frames": 30 },
+    { "name": "p4_thunder_whole", "island": "thunder", "fit": true, "frames": 10 },
+    { "name": "p4_ravine_whole", "island": "ravine", "fit": true, "frames": 10 },
+    { "name": "p4_tribulation_whole", "island": "tribulation", "fit": true, "frames": 10 },
+    { "name": "p4_lotus_close", "island": "lotus", "x": 0, "y": 8, "size": 14, "frames": 10 },
+    { "name": "p4_ravine_close", "island": "ravine", "x": 0, "y": 0, "size": 12, "frames": 10 },
+    { "name": "p4_tribulation_peach", "island": "tribulation", "x": 0, "y": 0, "size": 9, "frames": 10 },
+    { "name": "p4_npc_he", "island": "lotus", "x": -0.5, "y": 25.5, "size": 8, "frames": 10 },
+    { "name": "p4_npc_mo", "island": "tribulation", "x": -0.5, "y": -24.5, "size": 8, "frames": 10 }
+  ]
+}

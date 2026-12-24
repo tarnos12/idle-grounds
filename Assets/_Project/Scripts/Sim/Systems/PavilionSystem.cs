@@ -21,6 +21,8 @@ namespace IdleGrounds.Sim
         {
             var r = Cfg.Building(b?.type)?.roster;
             if (r == null || !r.enabled) return 0;
+            // a roster with its own cap bonus (Beast Pen: "fury", ADR 0007 Phase 4) ignores the Pavilion's Altar / hall bonuses
+            if (!string.IsNullOrEmpty(r.capBonus)) return r.cap + 2 * S.Bonus(r.capBonus);
             return r.cap + 2 * (S.Area("center")?.upgrades.discipleCap ?? 0) + S.Bonus("hall");
         }
 
@@ -69,9 +71,21 @@ namespace IdleGrounds.Sim
                 b.buns -= worked;
                 var (cx, _) = _ctx.World.BuildingCenterPx(b);
                 int h = Cfg.BuildingSize(b.type).h;
-                _ctx.Ground.DropGround(areaKey, def.roster.produce, worked,
-                    cx + _ctx.Rng.Rand(-40, 40), (b.row + h) * _ctx.Cell + 12, GroundTag.Crafted);
-                _ctx.Flow.Produce(def.roster.produce, worked);
+                // a rare product (Beast Pen: beast core) replaces single units; no roll at all without one (Pavilion RNG unchanged)
+                int rare = 0;
+                if (!string.IsNullOrEmpty(def.roster.rareItem) && def.roster.rareChance > 0)
+                    for (int i = 0; i < worked; i++) if (_ctx.Rng.Next01() < def.roster.rareChance) rare++;
+                double px = cx + _ctx.Rng.Rand(-40, 40), py = (b.row + h) * _ctx.Cell + 12;
+                if (worked - rare > 0)
+                {
+                    _ctx.Ground.DropGround(areaKey, def.roster.produce, worked - rare, px, py, GroundTag.Crafted);
+                    _ctx.Flow.Produce(def.roster.produce, worked - rare);
+                }
+                if (rare > 0)
+                {
+                    _ctx.Ground.DropGround(areaKey, def.roster.rareItem, rare, px, py, GroundTag.Crafted);
+                    _ctx.Flow.Produce(def.roster.rareItem, rare);
+                }
                 changed = true;
             }
             return changed;

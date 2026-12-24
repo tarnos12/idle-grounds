@@ -50,6 +50,12 @@ utilities). The Altar upgrade tree is unchanged. The game ends at the **Heavenly
 Quantities are first guesses inside the owner's 5–20 band; the bot tunes them (§6). **Phase 2 (2026-12-24, 7 Islands):**
 Fishing, Farm and Volcano trimmed by the bot (above); until Phase 4 adds the items Celestial's list needs, its Tribute
 is obsidian 15, firestone 5, glass 15, jade 10, spirit_stone 15 (game-data `SHRINE`, islands.json `tributeNow`).
+**Phase 4 (2026-12-24, all 11 Islands):** the bot trimmed the new Tributes to Lotus obsidian 8, firestone 4, glass 8,
+ember_pill 2, spirit_stone 6; Thunder spirit_lotus 12, reed 12, iron_bar 10, glass 8, talisman 3; Ravine thunderwood 12,
+storm_crystal 10, thunder_steel 3, beast_bait 10, robe 5; Tribulation soulvine 10, beast_core 6, soul_lamp 3,
+thunder_steel 4, spirit_jade 6; Celestial (real list, interim gone) immortal_peach 8, tribulation_essence 6, talisman 4,
+soul_lamp 3, spirit_stone 10. Dragon 4 is spirit_herb 300, spirit_essence 120, iron_bar 50; the Heavenly Gate takes
+tribulation_essence 8. Sky Paths: Lotus from the Grove, Thunder and Ravine from the Volcano, Tribulation from Thunder.
 Sky Paths: Mine, Fishing, Farm from the Center; Grove from Fishing; Volcano from the Mine; Celestial from the Shrine. Hand-only raw items are kept
 ≤ 20 and appear only after the Island that produces them (its requester sells the automation utility).
 
@@ -110,6 +116,13 @@ Kang / Xuan layers). Right-click feeds the picked card, else the first open card
 Utility keys: hands, storage, autoboost, auto_<island>, bridge, bounty, regrow, hall, ember (2 levels = 0.85² ≈ −28 % fuel),
 gate. **Interim:** Xuan C takes star_steel 10 + spirit_jade 10 until Phase 4 adds tribulation_essence (islands.json
 `needsNow`). The bot fulfils 5 requests per run (Jiang A, Lin C, Qingyun A, Ouyang A, Xuan C).
+**Phase 4 (2026-12-24, 4 more NPCs, 33 requests):** He, Lei, Yao, Mo on the new Islands. Xuan C now takes star_steel 10 +
+tribulation_essence 6 (interim gone). New wait kind `request:<id>` (‡ in the table: the NPC's own building request
+first). New utility keys: pills (Pill Furnace ×2), fury (+1 damage, Beast Pen holds 5), bless (scales shed 1.5× as
+often), plus auto_lotus / auto_thunder / auto_ravine / auto_tribulation; Lei A/B/C = slumber / haste 3. Water-only
+buildings use the Region's water zone (`AREAS.<key>.water`: Fishing = pond, Lotus Marsh = marsh). Save schema 5:
+installments re-capped to the new Tributes / request needs (the rest drops at the Shrine / the NPC). The bot also takes
+Lei A and two Lightning Rods; it drops its late Altar rounds (they no longer pay back with 11 Islands).
 
 13 building rewards, 20 utilities. Dropped perks with no successor: Frugal Frontier, Ascendant Insight, Remembered
 Paths, Legacy Automation (they only made sense with resets).

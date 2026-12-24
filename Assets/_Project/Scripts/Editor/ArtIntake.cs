@@ -20,6 +20,8 @@ namespace IdleGrounds.Editor
     {
         public const string IncomingDir = "Assets/_Project/Art/Incoming/";
         const string DataRoot = "Assets/_Project/Data/";
+        /// <summary>Every Island biome (the 7 built Islands + the 4 of ADR 0007 Phase 4).</summary>
+        static readonly string[] AllBiomes = { "center", "farm", "mine", "fishing", "volcano", "grove", "celestial", "lotus", "thunder", "ravine", "tribulation" };
         static readonly string[] PlaceholderDirs =
             { "Assets/_Project/Art/Islands/", "Assets/_Project/Art/Sky/", "Assets/_Project/Art/Bridges/" };
 
@@ -394,11 +396,15 @@ namespace IdleGrounds.Editor
                 used.Add(kv.Key);
             }
             // consumed directly by IslandArtBuilder's Rule Tiles
-            foreach (var biome in new[] { "center", "farm", "mine", "fishing", "volcano", "grove", "celestial" })
+            foreach (var biome in AllBiomes)
                 used.Add("island_" + biome + "_ground_fill");
             // consumed directly from Art/Incoming by IslandDressingBuilder (ADR 0005 island dressing)
-            foreach (var biome in new[] { "center", "farm", "mine", "fishing", "volcano", "grove", "celestial" })
+            foreach (var biome in AllBiomes)
                 used.Add("island_" + biome + "_scatter");
+            // ADR 0007 Phase 4 biomes: the blob is copied to Art/Islands (NewIslandsBuilder), water / glow strips are dressing
+            foreach (var k in new[] { "island_lotus_water", "island_ravine_glowvine", "island_thunder_spark", "island_tribulation_runes" })
+                used.Add(k);
+            foreach (var biome in AllBiomes) used.Add("island_" + biome + "_ground_blob");
             foreach (var k in new[] { "island_center_path", "island_center_plaza", "island_fishing_water", "island_volcano_lavacrack",
                 "island_celestial_twinkle", "zone_wood_patch", "zone_stone_patch", "zone_clay_patch", "zone_sand_patch", "zone_water_patch" })
                 used.Add(k);
@@ -412,7 +418,7 @@ namespace IdleGrounds.Editor
             // ADR 0005 / ART-SPEC §3.6 set: cliff walls + edge lip (IslandArtBuilder / IslandCoastBuilder), macro patches +
             // flowers (IslandDressingBuilder), cloud sea + 3/4 puffs + background islands (IslandsBuilder.BuildSky; the
             // _3q undersides were rejected as undersides and are used there as mid-distance background islands)
-            foreach (var biome in new[] { "center", "farm", "mine", "fishing", "volcano", "grove", "celestial" })
+            foreach (var biome in AllBiomes)
             {
                 used.Add("island_" + biome + "_cliffwall");
                 used.Add("island_" + biome + "_macro");

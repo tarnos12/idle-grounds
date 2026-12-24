@@ -117,15 +117,30 @@ namespace IdleGrounds.Sim.Tests
         }
 
         [Test, Timeout(600000)]
-        public void Playthrough_RealBalance_HumanPaced_EndingIn2To3Hours()
+        public void Playthrough_RealBalance_HumanPaced_EndingIn2h30To3h30()
         {
             var bot = Play(777, testMode: false, human: true);
             AssertCompleted(bot);
-            // ADR 0004 band on the current 7 Islands; ADR 0007 step 5 retunes to ~3:00 with 11 Islands
-            Assert.GreaterOrEqual(bot.EndedAt, 2 * Hour, "a typical game reaches the ending in 2–3 h");
-            Assert.LessOrEqual(bot.EndedAt, 3 * Hour, "a typical game reaches the ending in 2–3 h");
+            // ADR 0007 Phase 4: 11 Islands, the band moves to 2:30–3:30 (seed 777: 3:12)
+            Assert.GreaterOrEqual(bot.EndedAt, 2.5 * Hour, "a typical game reaches the ending in 2:30–3:30");
+            Assert.LessOrEqual(bot.EndedAt, 3.5 * Hour, "a typical game reaches the ending in 2:30–3:30");
             AssertIdleHybridShape(bot);
             AssertFulfilledRequests(bot);
+            AssertIslandGaps(bot);
+        }
+
+        /// <summary>ADR 0007: every Island opens 8–30 min after the one before it (the first one: after the start).</summary>
+        static void AssertIslandGaps(PlaythroughBot bot)
+        {
+            long prev = 0;
+            var opened = bot.Timeline.Where(t => t.what.StartsWith("island unlocked: ")).ToList();
+            Assert.AreEqual(SimTestUtil.LoadDataConfig().ShrineOrder.Count, opened.Count, "every Island opened");
+            foreach (var (ms, what) in opened)
+            {
+                long gap = ms - prev;
+                Assert.That(gap, Is.InRange(8 * Min, 30 * Min), what + " gap " + PlaythroughBot.Fmt(gap));
+                prev = ms;
+            }
         }
 
         /// <summary>ADR 0007 Phase 3: the bot fulfils its planned requests (Island automation, carry + storage, the gate cut).</summary>
@@ -137,12 +152,12 @@ namespace IdleGrounds.Sim.Tests
         }
 
         [TestCase(1UL), TestCase(2UL), Category("Slow"), Timeout(600000)]   // 1-3 min each in the Editor
-        public void Playthrough_RealBalance_HumanPaced_OtherSeeds_EndingIn2To3Hours(ulong seed)
+        public void Playthrough_RealBalance_HumanPaced_OtherSeeds_EndingIn2h30To3h30(ulong seed)
         {
             var bot = Play(seed, testMode: false, human: true);
             AssertCompleted(bot);
-            Assert.GreaterOrEqual(bot.EndedAt, 2 * Hour);
-            Assert.LessOrEqual(bot.EndedAt, 3 * Hour);
+            Assert.GreaterOrEqual(bot.EndedAt, 2.5 * Hour);
+            Assert.LessOrEqual(bot.EndedAt, 3.5 * Hour);
             AssertIdleHybridShape(bot);
             AssertFulfilledRequests(bot);
         }
@@ -154,16 +169,16 @@ namespace IdleGrounds.Sim.Tests
             var bot = Play(777, testMode: false, human: true, requests: false);
             AssertCompleted(bot);
             Assert.IsFalse(bot.Timeline.Any(t => t.what.StartsWith("request fulfilled")));
-            Assert.LessOrEqual(bot.EndedAt, 3.5 * Hour);
+            Assert.LessOrEqual(bot.EndedAt, 4.25 * Hour, "ADR 0007 Phase 4: under 4:15 without requests");
         }
 
-        [Test, Category("Slow")]   // ~1–2 min in the Editor; filter out with the Slow category for quick runs
+        [Test, Category("Slow"), Timeout(600000)]   // ~3–4 min in the Editor with 11 Islands; filter out with the Slow category
         public void Playthrough_RealBalance_Expert_EndingAtLeast90Minutes()
         {
             var bot = Play(12345, testMode: false, human: false);
             AssertCompleted(bot);
             Assert.GreaterOrEqual(bot.EndedAt, 90 * Min, "even optimal play needs ≥ 1.5 h");
-            Assert.LessOrEqual(bot.EndedAt, 3 * Hour);
+            Assert.LessOrEqual(bot.EndedAt, 3.5 * Hour);
         }
 
         [Test, Category("Slow")]   // ~1–2 min in the Editor; filter out with the Slow category for quick runs

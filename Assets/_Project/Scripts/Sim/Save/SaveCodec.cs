@@ -136,6 +136,7 @@ namespace IdleGrounds.Sim
                 if (savedSchema < 2) MigrateFromV1(fresh, o, cfg);
                 if (savedSchema < 3) MigrateToV3(fresh, cfg);
                 if (savedSchema < 4) MigrateToV4(fresh, cfg);
+                if (savedSchema < 5) MigrateToV5(fresh, cfg);
                 // lastSeen / offlineAwayFrom: absent or null ⇒ null (NaN). Legacy, unused (ADR 0002).
                 fresh.lastSeen = o.Get("lastSeen") is double ls ? ls : double.NaN;
                 fresh.offlineAwayFrom = o.Get("offlineAwayFrom") is double af ? af : double.NaN;
@@ -472,6 +473,55 @@ namespace IdleGrounds.Sim
         {
             cfg.Build();
             RequesterSystem.GiftLegacyPerks(s, cfg);
+        }
+
+        /// <summary>
+        /// ADR 0007 Phase 4 (schema 5): four new Islands slot into the Shrine order before Celestial Peak (Lotus Marsh, Thunder
+        /// Crag, Azure Beast Ravine, Tribulation Peak; their AreaStates are added locked by the sanitiser, their NPCs at boot).
+        /// <list type="bullet">
+        /// <item>Unlocked Islands stay unlocked (an opened Celestial Peak stays open; the Shrine then offers Lotus Marsh).</item>
+        /// <item>Shrine installments: kept only toward the Shrine's new next Island, capped at its Tribute; the rest (e.g. the
+        /// interim 7-Island Celestial Tribute) drops in front of the Shrine (the schema 3 rule, re-run on the new order).</item>
+        /// <item>Request installments: capped at each request's current needs; the excess (e.g. Spirit Jade paid toward Elder
+        /// Xuan's interim gate request, now Tribulation Essence) drops in front of its NPC.</item>
+        /// <item>Pre-ADR-0007 perks whose successor request arrives now (Tireless Wisps, Wisp Gale, Eternal Haste, Battle Fury,
+        /// Heaven's Favor) gift that request.</item>
+        /// </list>
+        /// </summary>
+        public static void MigrateToV5(GameState s, GameConfig cfg)
+        {
+            cfg.Build();
+            MigrateToV3(s, cfg);
+            RequesterSystem.GiftLegacyPerks(s, cfg);
+            var rq = s.requests;
+            if (rq?.paid == null) return;
+            foreach (var e in rq.paid)
+            {
+                if (e?.paid == null) continue;
+                var q = cfg.Request(e.id);
+                var owner = cfg.RequestOwner(e.id);
+                if (q == null || owner == null) continue;
+                var refund = new ItemCounts();
+                var keep = new ItemCounts();
+                foreach (var p in e.paid)
+                {
+                    if (!(p.qty > 0)) continue;
+                    int cap = 0;
+                    foreach (var n in q.needs) if (n.item == p.item) cap = Math.Max(1, n.qty);
+                    int k = Math.Min(cap, p.qty);
+                    if (k > 0) keep.Set(p.item, k);
+                    if (p.qty - k > 0) refund.Add(p.item, p.qty - k);
+                }
+                e.paid = keep;
+                if (refund.Count == 0) continue;
+                var area = s.Area(owner.area);
+                if (area == null) continue;
+                var npc = area.buildings?.Find(b => b != null && b.type == owner.building);
+                int row = npc != null ? npc.row : owner.row, col = npc != null ? npc.col : owner.col;
+                var (w, h) = cfg.BuildingSize(owner.building);
+                DropRefund(area, cfg, refund, (col + w / 2.0) * cfg.grid.cell, (row + h + 1.0) * cfg.grid.cell);
+            }
+            rq.paid.RemoveAll(e => e?.paid == null || e.paid.Count == 0);
         }
 
         /// <summary>The gate's offerings per item (≤ 2 each, ≤ 6 total); a count-only save attributes from the last item.</summary>
