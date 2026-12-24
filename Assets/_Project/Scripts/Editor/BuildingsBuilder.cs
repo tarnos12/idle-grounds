@@ -456,6 +456,18 @@ namespace IdleGrounds.Editor
             Set(f, "tributeRow", IconRowNode(f.transform, "TributeRow", 3));
         }
 
+        /// <summary>Requester NPC (ADR 0007 §4): idling NPC art, a request marker over the head, the name under the feet.</summary>
+        static void AddRequester(GameObject go)
+        {
+            var view = go.GetComponent<BuildingView>();
+            SetColor(view, "builtFill", ViewKit.Rgba(30, 36, 48, 0.0f));
+            SetColor(view, "builtBorder", UiPalette.Line);
+            var f = Child<RequesterFaceView>(go.transform, "Requester");
+            Set(f, "icon", Sr(f.transform, "Icon", 3));
+            Set(f, "marker", Sr(f.transform, "Marker", 9));
+            Set(f, "title", Text(f.transform, "Title", 12f, UiPalette.Text, true, 6, TextAlignmentOptions.Center, 6f));
+        }
+
         /// <summary>Spirit Bridge (ADR 0003): state art (unpaired / sending / receiving frames), status + buffer lines.</summary>
         static void AddBridge(GameObject go)
         {
@@ -486,13 +498,14 @@ namespace IdleGrounds.Editor
             var dragon = Variant(bas, "Dragon", AddDragon);
             var bridge = Variant(bas, "SpiritBridge", AddBridge);
             var shrine = Variant(bas, "SkyShrine", AddShrine);
+            var requester = Variant(bas, "Requester", AddRequester);
 
             var set = AssetDatabase.LoadAssetAtPath<BuildingPrefabSet>(PrefabSetPath);
             if (set == null) { set = ScriptableObject.CreateInstance<BuildingPrefabSet>(); AssetDatabase.CreateAsset(set, PrefabSetPath); }
             set.fallback = bas; set.converter = conv; set.burner = burner; set.storehouse = store; set.wardingSeal = seal;
             set.gatheringStone = stone; set.furnaceSpirit = spirit; set.wispLantern = lantern; set.generator = gen;
             set.pavilion = pav; set.heavenlyGate = gate; set.altar = altar; set.dragon = dragon;
-            set.spiritBridge = bridge; set.skyShrine = shrine;
+            set.spiritBridge = bridge; set.skyShrine = shrine; set.requester = requester;
             set.entries.Clear();
             var db = AssetDatabase.LoadAssetAtPath<GameDatabase>(DatabasePath);
             if (db != null)

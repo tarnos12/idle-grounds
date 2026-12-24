@@ -63,6 +63,8 @@ namespace IdleGrounds.Sim
         public HandSystem.BuildingFeedHook DragonFeed;
         /// <summary>dropFromHand on the Sky-Bridge Shrine (ShrineSystem.Feed).</summary>
         public HandSystem.BuildingFeedHook ShrineFeed;
+        /// <summary>dropFromHand on a requester NPC (RequesterSystem.Feed, ADR 0007 §4).</summary>
+        public HandSystem.BuildingFeedHook RequesterFeed;
 
         // ================================================================
         // §8.3 unlock / reveal (pure queries for the UI)
@@ -92,6 +94,7 @@ namespace IdleGrounds.Sim
                 case RevealKind.Quest: return vet || QuestClaimed(c.key);
                 case RevealKind.Region: return vet || S.world.IsUnlocked(c.key);
                 case RevealKind.Islands: return UnlockedIslandCount() >= c.count;   // no veteran bypass: pairing needs two Islands anyway
+                case RevealKind.Request: return S.requests != null && S.requests.done.Contains(c.key);   // optional NPC rewards: no veteran bypass
                 default: return false;
             }
         }
@@ -137,6 +140,11 @@ namespace IdleGrounds.Sim
                         return "Open " + (Cfg.Region(c.key)?.name ?? c.key) + (S.dragon.stage >= c.stage ? "" : " and awaken the Sleeping Dragon");
                     return "The Sleeping Dragon teaches this";
                 case RevealKind.Islands: return "Unlock a second island";
+                case RevealKind.Request:
+                {
+                    var owner = Cfg.RequestOwner(c.key);
+                    return owner != null ? "A reward from " + owner.name + " (" + (Cfg.Region(owner.area)?.name ?? owner.area) + ")" : "A request reward";
+                }
             }
             return "Locked";
         }
@@ -232,7 +240,25 @@ namespace IdleGrounds.Sim
             into.ClearReuse();
             var def = Cfg.Building(b.type);
             if (def == null) return;
-            foreach (var c in def.cost) { int r = c.qty - b.paid.Get(c.item); if (r > 0) into.Set(c.item, r); }
+            foreach (var c in def.cost) { int r = CostQty(def, c) - b.paid.Get(c.item); if (r > 0) into.Set(c.item, r); }
+        }
+
+        /// <summary>Gate bonus (Star-Gazer Elder Xuan, ADR 0007 §4): the Heavenly Gate costs 25 % less per level (rounded up, ≥ 1).</summary>
+        public const double GateCostFactor = 0.75;
+
+        /// <summary>Effective cost quantity of one cost line (the "gate" utility lowers the ending gate's cost).</summary>
+        public int CostQty(BuildingDef def, ItemQty c)
+        {
+            int lvl = def != null && def.ending ? S.Bonus("gate") : 0;
+            return lvl <= 0 || c.qty <= 0 ? c.qty : Math.Max(1, (int)Math.Ceiling(c.qty * Math.Pow(GateCostFactor, lvl) - 1e-9));
+        }
+
+        /// <summary>Effective full cost of a building type into a caller-owned map (cleared with reuse).</summary>
+        public void CostInto(BuildingDef def, ItemCounts into)
+        {
+            into.ClearReuse();
+            if (def == null) return;
+            foreach (var c in def.cost) into.Set(c.item, CostQty(def, c));
         }
 
         /// <summary>Ghost completion (§5.5 step 12).</summary>
@@ -281,7 +307,7 @@ namespace IdleGrounds.Sim
             void Restore(string item, int qty) { if (qty <= 0) return; Drop(item, qty); flow.Unconsume(item, qty); }
             if (b.built)
             {
-                foreach (var c in def.cost) Refund(c.item, c.qty);
+                foreach (var c in def.cost) Refund(c.item, CostQty(def, c));
                 if ((b.type == "storehouse" || def.seal.enabled) && b.item != null && b.qty > 0) Drop(b.item, b.qty);
                 if (b.inv != null) foreach (var st in b.inv) Drop(st.item, st.qty);
                 if (def.IsConverter)
@@ -598,6 +624,12 @@ namespace IdleGrounds.Sim
                     if (ShrineFeed != null) return ShrineFeed(areaKey, b, out result) || true;
                     return true;
                 }
+                // 4c. requester NPC (ADR 0007 §4): the picked request
+                if (def.requester)
+                {
+                    if (RequesterFeed != null) return RequesterFeed(areaKey, b, out result) || true;
+                    return true;
+                }
                 // 5. Furnace Spirit
                 if (def.stoker.enabled)
                 {
@@ -723,10 +755,44 @@ namespace IdleGrounds.Sim
                 if (Conv.OutputPileFull(area, b, g.item, now)) continue;
                 for (int ev = 0; ev < tm.n && near < g.cap; ev++, near++)
                 {
-                    _ctx.Ground.DropGround(areaKey, g.item, 1, bx + _ctx.Rng.Rand(-R / 2, R / 2), by + _ctx.Rng.Rand(-R / 2, R / 2), GroundTag.Crafted);
-                    _ctx.Flow.Produce(g.item, 1);
+                    // a rare item now and then (Spirit Paddy: spirit herb, ADR 0007 §4)
+                    string it = !string.IsNullOrEmpty(g.rareItem) && g.rareChance > 0 && _ctx.Rng.Next01() < g.rareChance ? g.rareItem : g.item;
+                    _ctx.Ground.DropGround(areaKey, it, 1, bx + _ctx.Rng.Rand(-R / 2, R / 2), by + _ctx.Rng.Rand(-R / 2, R / 2), GroundTag.Crafted);
+                    _ctx.Flow.Produce(it, 1);
                     changed = true;
                 }
+            }
+            return changed;
+        }
+
+        /// <summary>
+        /// Spirit Snares (ADR 0007 §4, Steward Lin): every built snare strikes the nearest regular enemy within
+        /// <c>snare.radius</c> cells of its centre once per <c>snare.rateMs</c> (timer in <see cref="Building.nextGen"/>).
+        /// </summary>
+        public bool TickSnares(string areaKey, double now)
+        {
+            var area = S.Area(areaKey);
+            if (area == null || area.enemies.Count == 0) return false;
+            bool changed = false;
+            for (int i = 0; i < area.buildings.Count; i++)
+            {
+                var b = area.buildings[i];
+                if (!b.built) continue;
+                var sn = Cfg.Building(b.type)?.snare;
+                if (sn == null || !sn.enabled || now < b.nextGen) continue;
+                var (bx, by) = _ctx.World.BuildingCenterPx(b);
+                double R = Math.Max(1, sn.radius) * _ctx.Cell, best = R * R;
+                Enemy target = null;
+                foreach (var en in area.enemies)
+                {
+                    if (en.kind == "boss") continue;
+                    double d = (en.x - bx) * (en.x - bx) + (en.y - by) * (en.y - by);
+                    if (d <= best) { best = d; target = en; }
+                }
+                if (target == null) { b.nextGen = now + 250; continue; }
+                b.nextGen = now + Math.Max(100, sn.rateMs) * _ctx.Timing.TimeScale;
+                _ctx.Combat.DamageEnemy(areaKey, target, Math.Max(1, sn.damage));
+                changed = true;
             }
             return changed;
         }

@@ -19,9 +19,10 @@ namespace IdleGrounds.Sim.Tests
             var m = sim.Ground.EvictClassMap;
             foreach (var it in new[] { "wood", "leaves", "stone", "clay", "wheat", "cotton", "sand", "iron_ore", "fish", "algae", "water", "spirit_herb", "bamboo" })
                 Assert.AreEqual(0, m[it], it);
-            foreach (var it in new[] { "spirit_essence", "beast_bone", "obsidian", "star_fragment", "moonpetal" })
+            foreach (var it in new[] { "beast_bone", "obsidian", "star_fragment", "moonpetal" })
                 Assert.AreEqual(1, m[it], it);
-            foreach (var it in new[] { "plank", "glass", "iron_bar", "dragon_scale", "jade_shard", "firestone", "charcoal" })
+            // spirit_essence: crafted since the Essence Well (Abbess Qingyun's reward, ADR 0007 §4)
+            foreach (var it in new[] { "plank", "glass", "iron_bar", "dragon_scale", "jade_shard", "firestone", "charcoal", "spirit_essence" })
                 Assert.AreEqual(2, m[it], it);
             Assert.AreEqual(1, sim.Ground.EvictClassOf(new GroundItem { item = "jade_shard", gen = true }));
             Assert.AreEqual(2, sim.Ground.EvictClassOf(new GroundItem { item = "wood", crafted = true }));
@@ -49,14 +50,14 @@ namespace IdleGrounds.Sim.Tests
             var sim = SimTestUtil.NewSim(out _, init: false);
             var a = sim.State.Area("volcano");
             Fill(a, "plank", 500, crafted: true);
-            Fill(a, "spirit_essence", 50);
+            Fill(a, "beast_bone", 50);
             Fill(a, "stone", 50);
             sim.Ground.DropGround("volcano", "wood", 1, 100, 100);
             Assert.AreEqual(499, SimTestUtil.CountGround(a, "plank"));
             sim.Ground.DropGround("volcano", "wood", 30, 100, 100);
             Assert.AreEqual(480, SimTestUtil.CountGround(a, "plank"), "protected trimmed to the share");
             Assert.AreEqual(39, SimTestUtil.CountGround(a, "stone"), "then class 0");
-            Assert.AreEqual(50, SimTestUtil.CountGround(a, "spirit_essence"), "class 1 untouched");
+            Assert.AreEqual(50, SimTestUtil.CountGround(a, "beast_bone"), "class 1 untouched");
             Assert.AreEqual(600, a.ground.Count);
         }
 

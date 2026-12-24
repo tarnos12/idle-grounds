@@ -19,6 +19,7 @@ namespace IdleGrounds.Editor
     ///   recipe:island,TYPE | link:island | bridge:island | pavilion:island   (first BUILT building of that type)
     ///   pairBridges:island (art reviews: the first two built Spirit Bridges there are paired in memory, 1st sends, 2nd receives)
     ///   give:ITEM,N (hand) | clearHand | tribute:island (pay Shrine Tributes in order up to it) | shrinePanel
+    ///   requestPanel:npc | pickRequest:id | payRequest:id,PCT (installments through the NPC) | completeRequest:id   (ADR 0007 §4)
     ///   flowerSpot:TYPE@island (log free spots whose footprint covers a flower decor tile) | demolishAt:island,row,col | drop:ITEM,N@island,row,col
     /// </summary>
     public static partial class Batch
@@ -247,6 +248,32 @@ namespace IdleGrounds.Editor
                     break;
                 }
                 case "shrinePanel": build.OpenShrinePanel(runner.Sim.Shrine.Area, runner.Sim.Shrine.Building()); break;
+                case "requestPanel":   // ADR 0007 §4: open a requester NPC's Request panel (requestPanel:lin)
+                {
+                    var d = runner.Config.Requester(arg.Trim());
+                    if (d != null) build.OpenRequestPanel(d.area, runner.Sim.Requests.NpcBuilding(d.id));
+                    break;
+                }
+                case "pickRequest": runner.Sim.Requests.Pick(arg.Trim()); break;   // pickRequest:lin_snare
+                case "payRequest":   // pay part of a request through the NPC (payRequest:lin_nursery,50 = half of every need)
+                {
+                    var parts = arg.Split(',');
+                    string id = parts[0].Trim(); int pct = parts.Length > 1 ? int.Parse(parts[1].Trim()) : 100;
+                    var R = runner.Sim.Requests; var owner = runner.Config.RequestOwner(id);
+                    if (owner == null) break;
+                    R.Pick(id);
+                    var need = new IdleGrounds.Sim.ItemCounts(); R.Needs(id, need);
+                    var b = R.NpcBuilding(owner.id);
+                    foreach (var e in need)
+                    {
+                        int n = Mathf.Max(1, e.qty * pct / 100);
+                        for (int k = 0; k < n; k++) { runner.Sim.Hand.Add(e.item, 1); R.Feed(owner.area, b, out _); }
+                    }
+                    runner.State.hand.Clear();
+                    Debug.Log(Tag + "payRequest " + id + " " + pct + "% -> done=" + R.IsDone(id));
+                    break;
+                }
+                case "completeRequest": runner.Sim.Requests.Complete(arg.Trim()); break;   // completeRequest:kang_shaft
                 case "unlockIsland":   // review only: mark an Island unlocked in the running game (unlockIsland:island), so its
                 {                      // nodes animate like in play (a locked Island freezes; surfaced fish only bob / ripple when unlocked)
                     runner.State.world.SetUnlocked(arg.Trim(), true);

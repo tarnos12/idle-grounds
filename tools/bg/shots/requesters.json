@@ -1,0 +1,19 @@
+{
+  "mode": "play",
+  "width": 1920,
+  "height": 1080,
+  "warmupFrames": 60,
+  "ui": false,
+  "save": "",
+  "shots": [
+    { "name": "npc_lin_center", "island": "center", "x": -9.5, "y": 17.5, "size": 8, "act": ["welcomeClose"], "frames": 20 },
+    { "name": "npc_lin_wide", "island": "center", "x": -2, "y": 24, "size": 22, "frames": 10 },
+    { "name": "npc_kang_mine", "island": "mine", "x": -15.5, "y": 33.5, "size": 8, "act": ["tribute:celestial"], "frames": 30 },
+    { "name": "npc_jiang_fishing", "island": "fishing", "x": -5.5, "y": 25.5, "size": 8, "frames": 20 },
+    { "name": "npc_tian_farm", "island": "farm", "x": -0.5, "y": 25.5, "size": 8, "frames": 20 },
+    { "name": "npc_qingyun_grove", "island": "grove", "x": -0.5, "y": 25.5, "size": 8, "frames": 20 },
+    { "name": "npc_ouyang_volcano", "island": "volcano", "x": -0.5, "y": 25.5, "size": 8, "frames": 20 },
+    { "name": "npc_xuan_celestial", "island": "celestial", "x": -0.5, "y": -24.5, "size": 8, "frames": 20 },
+    { "name": "npc_lin_all_done", "island": "center", "x": -9.5, "y": 17.5, "size": 8, "act": ["completeRequest:lin_nursery", "completeRequest:lin_snare", "completeRequest:lin_stores"], "frames": 20 }
+  ]
+}

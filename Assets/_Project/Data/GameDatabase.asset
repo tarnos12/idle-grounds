@@ -71,6 +71,13 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 9e8c7f6de6b2e2844ae22cf53dfd25a8, type: 2}
   - {fileID: 11400000, guid: b3cb1789638480140955296ce300c765, type: 2}
   - {fileID: 11400000, guid: 6bbf53a942fb1e84ab9b5a28f08e5eef, type: 2}
+  - {fileID: 11400000, guid: ec723f225d6bed04ca13e61599b8cc8e, type: 2}
+  - {fileID: 11400000, guid: 7a41f890bbaff2c4baec306fedd1780e, type: 2}
+  - {fileID: 11400000, guid: 6412c7be138afba41b3cb5a5992ae514, type: 2}
+  - {fileID: 11400000, guid: eed9a2ecfb2d15f40bfd4f5600c49bc8, type: 2}
+  - {fileID: 11400000, guid: 6dd1842b22db80346a61b7e43e5acb17, type: 2}
+  - {fileID: 11400000, guid: f3b39f6adeba67e4a90cc5c1e4bc5774, type: 2}
+  - {fileID: 11400000, guid: b4d9f9c3f62f23e4395d449081679307, type: 2}
   - {fileID: 11400000, guid: 530a54985d897224ab4cef3fb9524d54, type: 2}
   - {fileID: 11400000, guid: dd41451ea8d7f3a4094040d9309e3f23, type: 2}
   - {fileID: 11400000, guid: fcac0af29e6597f4eadd16eced46742c, type: 2}
@@ -96,6 +103,16 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 4db29e8af73a05f4fbdccc98e225e806, type: 2}
   - {fileID: 11400000, guid: ed262a5b98e3c7b47ae2010f9f1a4343, type: 2}
   - {fileID: 11400000, guid: 6e5442e70337dc5419d5adfc8afa6620, type: 2}
+  - {fileID: 11400000, guid: f8bc6b5f4ada2fb4f9ea390807726561, type: 2}
+  - {fileID: 11400000, guid: 5e790d4044dc5f8469d6f98a9bef0926, type: 2}
+  - {fileID: 11400000, guid: 100c70a1a0ca3204fa55426b77da1ab1, type: 2}
+  - {fileID: 11400000, guid: cc0258f5e288ade488e8c783a07fe888, type: 2}
+  - {fileID: 11400000, guid: 428d5123d5b3c8e40b223dc740c3096a, type: 2}
+  - {fileID: 11400000, guid: 52b67fd7306931b489a4233e2c28ec27, type: 2}
+  - {fileID: 11400000, guid: 716d034554d8dec4da27eac7d3befc39, type: 2}
+  - {fileID: 11400000, guid: 29e2d24c9d768d648a8d3231e6b929b7, type: 2}
+  - {fileID: 11400000, guid: 6f2959418dcc3824da9bf2dd690d19cb, type: 2}
+  - {fileID: 11400000, guid: 2396629fc51751a4ab121fce14877a9d, type: 2}
   upgrades:
   - {fileID: 11400000, guid: be076977e3f8d814889cce170ede02da, type: 2}
   - {fileID: 11400000, guid: af5c9d3ff6d226d45a06931132149091, type: 2}
@@ -145,6 +162,370 @@ MonoBehaviour:
       area: center
       col: 44
       row: 1
+    requesters:
+    - id: lin
+      name: Steward Lin
+      role: Outer-sect steward
+      line: The sect grows only as fast as its stores. Bring what you can spare.
+      area: center
+      building: npc_lin
+      col: 36
+      row: 28
+      requests:
+      - id: lin_nursery
+        needs:
+        - item: wood
+          qty: 60
+        - item: plank
+          qty: 20
+        reward:
+          reveal:
+          - bamboo_nursery
+          bonus: []
+        name: Bamboo Nursery
+        desc: 'Generator: bamboo every 8 s'
+        waits: []
+      - id: lin_snare
+        needs:
+        - item: spirit_essence
+          qty: 15
+        - item: stone
+          qty: 30
+        reward:
+          reveal:
+          - spirit_snare
+          bonus: []
+        name: Spirit Snare
+        desc: Strikes a fox in reach once a second
+        waits: []
+      - id: lin_stores
+        needs:
+        - item: spirit_stone
+          qty: 10
+        - item: cloth
+          qty: 10
+        - item: paper
+          qty: 20
+        reward:
+          reveal: []
+          bonus:
+          - item: hands
+            qty: 1
+          - item: storage
+            qty: 1
+        name: Deep Pockets
+        desc: +5 carry, Storehouses hold 50 % more
+        waits:
+        - item: cloth
+          until: farm
+    - id: kang
+      name: Foreman Kang
+      role: Mine foreman
+      line: The deep veins sing, if you can hear them.
+      area: mine
+      building: npc_kang
+      col: 30
+      row: 12
+      requests:
+      - id: kang_shaft
+        needs:
+        - item: iron_ore
+          qty: 40
+        - item: tools
+          qty: 4
+        reward:
+          reveal:
+          - deep_shaft
+          bonus: []
+        name: Deep Shaft
+        desc: 'Generator: iron ore every 8 s'
+        waits: []
+      - id: kang_auto
+        needs:
+        - item: stone
+          qty: 100
+        - item: clay
+          qty: 50
+        reward:
+          reveal: []
+          bonus:
+          - item: autoboost
+            qty: 1
+        name: Keen Automation
+        desc: Every automation takes +1 node per tick
+        waits: []
+      - id: kang_forge
+        needs:
+        - item: iron_bar
+          qty: 30
+        - item: charcoal
+          qty: 30
+        reward:
+          reveal:
+          - blast_forge
+          bonus: []
+        name: Blast Forge
+        desc: 'Burner: iron ore 3 + charcoal 1 -> iron bar 3'
+        waits: []
+    - id: jiang
+      name: Fisher-Hermit Jiang
+      role: Hermit angler
+      line: Patience catches more than any net.
+      area: fishing
+      building: npc_jiang
+      col: 40
+      row: 20
+      requests:
+      - id: jiang_auto
+        needs:
+        - item: fish
+          qty: 30
+        - item: algae
+          qty: 30
+        reward:
+          reveal: []
+          bonus:
+          - item: auto_fishing
+            qty: 2
+        name: Fishing Automation
+        desc: Automates the koi and algae of this Island
+        waits: []
+      - id: jiang_koi
+        needs:
+        - item: plank
+          qty: 30
+        - item: rope
+          qty: 10
+        reward:
+          reveal:
+          - koi_pond
+          bonus: []
+        name: Koi Pond
+        desc: 'Water-only generator: fish every 6 s'
+        waits:
+        - item: rope
+          until: farm
+      - id: jiang_bridges
+        needs:
+        - item: glass
+          qty: 15
+        - item: spirit_stone
+          qty: 10
+        reward:
+          reveal: []
+          bonus:
+          - item: bridge
+            qty: 1
+        name: Bridge Blessing
+        desc: Spirit Bridges carry +2 per wisp and send 15 % faster
+        waits:
+        - item: glass
+          until: farm
+    - id: tian
+      name: Rice Immortal Tian
+      role: Rice spirit
+      line: Every grain remembers the hand that sowed it.
+      area: farm
+      building: npc_tian
+      col: 45
+      row: 20
+      requests:
+      - id: tian_paddy
+        needs:
+        - item: wheat
+          qty: 60
+        - item: water
+          qty: 30
+        reward:
+          reveal:
+          - spirit_paddy
+          bonus: []
+        name: Spirit Paddy
+        desc: 'Generator: rice every 6 s, sometimes a spirit herb'
+        waits: []
+      - id: tian_fields
+        needs:
+        - item: flour
+          qty: 30
+        - item: spirit_buns
+          qty: 10
+        reward:
+          reveal: []
+          bonus:
+          - item: bounty
+            qty: 1
+          - item: regrow
+            qty: 1
+        name: Bountiful Earth
+        desc: Fields and nodes regrow 10 % faster
+        waits: []
+      - id: tian_still
+        needs:
+        - item: spirit_wine
+          qty: 10
+        - item: spirit_herb
+          qty: 40
+        reward:
+          reveal:
+          - elixir_still
+          bonus: []
+        name: Elixir Still
+        desc: 'Converter: spirit herb 2 + spirit wine 1 -> qi elixir 2'
+        waits:
+        - item: spirit_herb
+          until: grove
+    - id: qingyun
+      name: Abbess Qingyun
+      role: Grove abbess
+      line: Herbs and stillness. Bring me either.
+      area: grove
+      building: npc_qingyun
+      col: 45
+      row: 20
+      requests:
+      - id: qingyun_auto
+        needs:
+        - item: spirit_herb
+          qty: 60
+        - item: bamboo
+          qty: 30
+        reward:
+          reveal: []
+          bonus:
+          - item: auto_grove
+            qty: 2
+        name: Grove Automation
+        desc: Automates the herb bushes and bamboo of this Island
+        waits: []
+      - id: qingyun_hall
+        needs:
+        - item: robe
+          qty: 6
+        - item: spirit_buns
+          qty: 20
+        reward:
+          reveal: []
+          bonus:
+          - item: hall
+            qty: 1
+        name: Master's Hall
+        desc: +1 disciple per Pavilion
+        waits: []
+      - id: qingyun_well
+        needs:
+        - item: qi_elixir
+          qty: 10
+        - item: spirit_jade
+          qty: 4
+        reward:
+          reveal:
+          - essence_well
+          bonus: []
+        name: Essence Well
+        desc: 'Converter: spirit herb 3 + water 1 -> spirit essence 2'
+        waits: []
+    - id: ouyang
+      name: Flame Smith Ouyang
+      role: Volcano smith
+      line: Fire obeys those who feed it well.
+      area: volcano
+      building: npc_ouyang
+      col: 45
+      row: 20
+      requests:
+      - id: ouyang_auto
+        needs:
+        - item: obsidian
+          qty: 30
+        - item: firestone
+          qty: 10
+        reward:
+          reveal: []
+          bonus:
+          - item: auto_volcano
+            qty: 2
+        name: Volcano Automation
+        desc: Automates the obsidian and fire veins of this Island
+        waits: []
+      - id: ouyang_vent
+        needs:
+        - item: iron_bar
+          qty: 30
+        - item: brick
+          qty: 40
+        reward:
+          reveal:
+          - fire_vent
+          bonus: []
+        name: Fire Vent
+        desc: 'Generator: firestone every 10 s'
+        waits: []
+      - id: ouyang_fuel
+        needs:
+        - item: ember_pill
+          qty: 4
+        - item: star_steel
+          qty: 4
+        reward:
+          reveal: []
+          bonus:
+          - item: ember
+            qty: 2
+        name: Ember Heart
+        desc: Burners use 28 % less fuel
+        waits:
+        - item: star_steel
+          until: stage:3
+    - id: xuan
+      name: Star-Gazer Elder Xuan
+      role: Star-gazer
+      line: The stars keep their own accounts. Help me read them.
+      area: celestial
+      building: npc_xuan
+      col: 45
+      row: 70
+      requests:
+      - id: xuan_well
+        needs:
+        - item: star_fragment
+          qty: 40
+        - item: glass
+          qty: 20
+        reward:
+          reveal:
+          - star_well
+          bonus: []
+        name: Star Well
+        desc: 'Generator: star fragment every 10 s'
+        waits: []
+      - id: xuan_auto
+        needs:
+        - item: moonpetal
+          qty: 30
+        - item: talisman
+          qty: 4
+        reward:
+          reveal: []
+          bonus:
+          - item: auto_celestial
+            qty: 2
+        name: Celestial Automation
+        desc: Automates the star rocks and moon shrubs of this Island
+        waits: []
+      - id: xuan_gate
+        needs:
+        - item: star_steel
+          qty: 10
+        - item: spirit_jade
+          qty: 10
+        reward:
+          reveal: []
+          bonus:
+          - item: gate
+            qty: 1
+        name: Open Heavens
+        desc: The Heavenly Gate costs 25 % less
+        waits: []
     handCap: 20
     fuelSlots: 6
     fuelCap: 60000
@@ -448,6 +829,66 @@ MonoBehaviour:
       key: 
       stage: 0
       count: 2
+  - building: bamboo_nursery
+    any:
+    - kind: 4
+      key: lin_nursery
+      stage: 0
+      count: 0
+  - building: spirit_snare
+    any:
+    - kind: 4
+      key: lin_snare
+      stage: 0
+      count: 0
+  - building: deep_shaft
+    any:
+    - kind: 4
+      key: kang_shaft
+      stage: 0
+      count: 0
+  - building: blast_forge
+    any:
+    - kind: 4
+      key: kang_forge
+      stage: 0
+      count: 0
+  - building: koi_pond
+    any:
+    - kind: 4
+      key: jiang_koi
+      stage: 0
+      count: 0
+  - building: spirit_paddy
+    any:
+    - kind: 4
+      key: tian_paddy
+      stage: 0
+      count: 0
+  - building: elixir_still
+    any:
+    - kind: 4
+      key: tian_still
+      stage: 0
+      count: 0
+  - building: essence_well
+    any:
+    - kind: 4
+      key: qingyun_well
+      stage: 0
+      count: 0
+  - building: fire_vent
+    any:
+    - kind: 4
+      key: ouyang_vent
+      stage: 0
+      count: 0
+  - building: star_well
+    any:
+    - kind: 4
+      key: xuan_well
+      stage: 0
+      count: 0
   missingSprite: {fileID: 21300000, guid: 4158e4aa060ef0e4bb261a195d33b267, type: 3}
   fx:
   - key: fx_wisp
@@ -1348,6 +1789,61 @@ MonoBehaviour:
     overlay: []
   - key: ui_utility
     sprite: {fileID: 21300000, guid: ad1b9195b1aa05042b0d6adff60f415b, type: 3}
+    frames: []
+    realArt: 1
+    overlay: []
+  - key: npc_he_portrait
+    sprite: {fileID: 21300000, guid: 0c4058973d1223b41a28be5d164f5f4e, type: 3}
+    frames: []
+    realArt: 1
+    overlay: []
+  - key: npc_jiang_portrait
+    sprite: {fileID: 21300000, guid: 6b739829e0bb39d4aad299ad883dc38a, type: 3}
+    frames: []
+    realArt: 1
+    overlay: []
+  - key: npc_kang_portrait
+    sprite: {fileID: 21300000, guid: c686610c3b8917a49811fc541d8ae5dc, type: 3}
+    frames: []
+    realArt: 1
+    overlay: []
+  - key: npc_lei_portrait
+    sprite: {fileID: 21300000, guid: adcb5375f2dd8e04cb0cd33de7eacfd1, type: 3}
+    frames: []
+    realArt: 1
+    overlay: []
+  - key: npc_lin_portrait
+    sprite: {fileID: 21300000, guid: 439e395837f46f34eb60da96cdae9c43, type: 3}
+    frames: []
+    realArt: 1
+    overlay: []
+  - key: npc_mo_portrait
+    sprite: {fileID: 21300000, guid: 5919a488c7bba4d4db8fbdf6825ef6fe, type: 3}
+    frames: []
+    realArt: 1
+    overlay: []
+  - key: npc_ouyang_portrait
+    sprite: {fileID: 21300000, guid: 79dbf16d543487f478bbb2eb24a89812, type: 3}
+    frames: []
+    realArt: 1
+    overlay: []
+  - key: npc_qingyun_portrait
+    sprite: {fileID: 21300000, guid: f3c7f4c8a9657814b8f63e61e2fe7486, type: 3}
+    frames: []
+    realArt: 1
+    overlay: []
+  - key: npc_tian_portrait
+    sprite: {fileID: 21300000, guid: 5c6ad37098248c249b287548dc318a9b, type: 3}
+    frames: []
+    realArt: 1
+    overlay: []
+  - key: npc_xuan_portrait
+    sprite: {fileID: 21300000, guid: 1bf3695eaf5996e4d9abae940e937e40, type: 3}
+    frames: []
+    realArt: 1
+    overlay: []
+  - key: npc_yao_portrait
+    sprite: {fileID: 21300000, guid: 1fec9313b43a3ca4a8e50df1dd08cf46, type: 3}
     frames: []
     realArt: 1
     overlay: []

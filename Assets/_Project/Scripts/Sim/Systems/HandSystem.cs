@@ -121,7 +121,16 @@ namespace IdleGrounds.Sim
         }
 
         // ---- §5.2 / §5.3 storehouse & withdraw ----
-        public int StorehouseCap() { var d = Cfg.Building("storehouse"); return d != null && d.cap > 0 ? d.cap : int.MaxValue; }
+        public int StorehouseCap()
+        {
+            var d = Cfg.Building("storehouse");
+            if (d == null || d.cap <= 0) return int.MaxValue;
+            // "storage" utility (Steward Lin, ADR 0007 §4): +50 % per level
+            return d.cap + d.cap * StoragePerBonusPct * _ctx.State.Bonus("storage") / 100;
+        }
+
+        /// <summary>Storehouse capacity per "storage" bonus level, in percent of the base cap.</summary>
+        public const int StoragePerBonusPct = 50;
 
         /// <summary>`depositToStorehouse(sh)` engine.js:91.</summary>
         public DropResult DepositToStorehouse(Building sh)

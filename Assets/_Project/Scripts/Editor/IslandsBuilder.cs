@@ -36,6 +36,7 @@ namespace IdleGrounds.Editor
             BuildQiTrailPrefab();
             BuildBridgePanelPrefab();
             BuildShrinePanelPrefab();
+            BuildRequestPanelPrefab();
             AssetDatabase.SaveAssets();
             Debug.Log("[IdleGrounds] Island + bridge prefabs built.");
         }
@@ -47,6 +48,7 @@ namespace IdleGrounds.Editor
             Directory.CreateDirectory(UiPrefabDir);
             BuildBridgePanelPrefab();
             BuildShrinePanelPrefab();
+            BuildRequestPanelPrefab();
             AssetDatabase.SaveAssets();
         }
 
@@ -192,6 +194,62 @@ namespace IdleGrounds.Editor
             rowImg.gameObject.SetActive(false);
             panel.gameObject.SetActive(false);
             Save(root.gameObject, UiPrefabDir + "/ShrinePanel.prefab");
+        }
+
+        /// <summary>Request panel (ADR 0007 §4): header (portrait, name + role, close), the NPC's line, hint, three request cards
+        /// ([reward icon] name / have-need / reward / wait, Pick button).</summary>
+        static void BuildRequestPanelPrefab()
+        {
+            var root = Stretch(NewUi("RequestPanel", null));
+            var view = root.gameObject.AddComponent<RequestPanelView>();
+            var panel = Chip(root, "Panel", new Color(UiPalette.Bg2.r, UiPalette.Bg2.g, UiPalette.Bg2.b, 0.97f), UiPalette.Line, raycast: true);
+            UiSkin.Attach(panel.gameObject, "ui_panel_jade");
+            panel.gameObject.AddComponent<UiDock>();
+            var prt = panel.rectTransform;
+            prt.anchorMin = new Vector2(0f, 0f); prt.anchorMax = new Vector2(1f, 0f);
+            prt.pivot = new Vector2(0.5f, 0f);
+            prt.sizeDelta = new Vector2(-24f, 100f);
+            prt.anchoredPosition = new Vector2(0f, 68f);
+            ColW(panel.gameObject, 14, 8);
+            Fit(panel.gameObject, false, true);
+
+            var head = NewUi("Header", prt);
+            Row(head.gameObject, 0, 0, 10);
+            var portrait = Icon(head, "Portrait", Emoji("ui_request"), 64);
+            var title = Label(head, "Title", "Steward Lin", 21f, UiPalette.Text, true);
+            Le(NewUi("Spacer", head), flexW: 1);
+            var close = SmallButton(head, "Close", "x", UiPalette.Text, 42, 36);
+            var line = Wrap(Label(prt, "Line", "", 18f, UiPalette.MutedSoft, false));
+            line.fontStyle = FontStyles.Italic;
+            var hint = Wrap(Label(prt, "Hint", "", 16f, UiPalette.Muted, false));
+
+            var rows = NewUi("Requests", prt);
+            ColW(rows.gameObject, 0, 6);
+            Fit(rows.gameObject, false, true);
+            // card template: [reward icon] "name / [item] 12/60 ... / reward / waits"  [Pick]
+            var rowImg = Chip(rows, "RowTemplate", UiPalette.Panel, UiPalette.Line, raycast: false);
+            Row(rowImg.gameObject, 10, 6, 10);
+            rowImg.GetComponent<HorizontalLayoutGroup>().childAlignment = TextAnchor.MiddleLeft;
+            var rr = rowImg.gameObject.AddComponent<RequestRow>();
+            rr.background = rowImg;
+            rr.icon = Icon(rowImg.rectTransform, "Icon", Emoji("ui_request"), 44);
+            rr.label = Wrap(Label(rowImg.rectTransform, "Label", "Bamboo Nursery", 18f, UiPalette.Text, false));
+            Le(rr.label, flexW: 1);
+            rr.pickButton = SmallButton(rowImg.rectTransform, "Pick", "Pick", UiPalette.Text, 96, 36);
+            rr.pickLabel = rr.pickButton.GetComponentInChildren<TextMeshProUGUI>(true);
+            EditorUtility.SetDirty(rr);
+
+            Set(view, "panel", panel.gameObject);
+            Set(view, "portrait", portrait);
+            Set(view, "titleText", title);
+            Set(view, "lineText", line);
+            Set(view, "hintText", hint);
+            Set(view, "rowsRoot", rows);
+            Set(view, "rowTemplate", rr);
+            Set(view, "closeButton", close);
+            rowImg.gameObject.SetActive(false);
+            panel.gameObject.SetActive(false);
+            Save(root.gameObject, UiPrefabDir + "/RequestPanel.prefab");
         }
 
         // ------------------------------------------------------------------ scene
@@ -445,6 +503,13 @@ namespace IdleGrounds.Editor
                 Set(sgo.GetComponent<ShrinePanelView>(), "runner", runner);
                 if (bc != null) Set(bc, "shrinePanel", sgo.GetComponent<ShrinePanelView>());
                 sgo.transform.SetSiblingIndex(go.transform.GetSiblingIndex() + 1);
+                // the Request panel (ADR 0007 §4) beside the Shrine panel
+                var oldReq = canvas.transform.Find("RequestPanel");
+                if (oldReq != null) Object.DestroyImmediate(oldReq.gameObject);
+                var rgo = (GameObject)PrefabUtility.InstantiatePrefab(AssetDatabase.LoadAssetAtPath<GameObject>(UiPrefabDir + "/RequestPanel.prefab"), canvas.transform);
+                Set(rgo.GetComponent<RequestPanelView>(), "runner", runner);
+                if (bc != null) Set(bc, "requestPanel", rgo.GetComponent<RequestPanelView>());
+                rgo.transform.SetSiblingIndex(sgo.transform.GetSiblingIndex() + 1);
                 // keep the bottom bar + hand cursor on top
                 var pav = canvas.transform.Find("PavilionPanel");
                 if (pav != null) go.transform.SetSiblingIndex(pav.GetSiblingIndex() + 1);

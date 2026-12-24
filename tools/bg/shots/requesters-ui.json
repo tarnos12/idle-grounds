@@ -1,0 +1,14 @@
+{
+  "mode": "play",
+  "width": 1920,
+  "height": 1080,
+  "warmupFrames": 60,
+  "ui": true,
+  "save": "",
+  "shots": [
+    { "name": "request_panel_lin_fresh", "island": "center", "x": -9.5, "y": 14, "size": 14, "act": ["welcomeClose", "requestPanel:lin"], "frames": 20 },
+    { "name": "request_panel_lin_installments", "island": "center", "x": -9.5, "y": 14, "size": 14, "act": ["welcomeClose", "payRequest:lin_nursery,40", "payRequest:lin_snare,20", "pickRequest:lin_snare", "requestPanel:lin"], "frames": 20 },
+    { "name": "request_panel_lin_one_done", "island": "center", "x": -9.5, "y": 14, "size": 14, "act": ["welcomeClose", "completeRequest:lin_nursery", "requestPanel:lin"], "frames": 20 },
+    { "name": "request_panel_jiang_waits", "island": "fishing", "x": -5.5, "y": 22, "size": 14, "act": ["welcomeClose", "tribute:fishing", "requestPanel:jiang"], "frames": 30 }
+  ]
+}

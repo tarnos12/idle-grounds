@@ -299,7 +299,7 @@ namespace IdleGrounds.Sim
         /// <summary>Bot click budget per automation tick: AUTOMATION_CLICKS[lvl] + perk autoboost (0 at lvl 0).</summary>
         public int AutomationBudget(string areaKey)
         {
-            int lvl = S.Area(areaKey)?.upgrades.automation ?? 0;
+            int lvl = _ctx.Automation.Level(areaKey);
             return lvl <= 0 ? 0 : Cfg.balance.AutomationClicks(lvl) + S.Bonus("autoboost");
         }
 

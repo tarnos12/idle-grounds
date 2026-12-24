@@ -47,6 +47,7 @@ namespace IdleGrounds.Sim
         public CombatSystem Combat;
         public AutomationSystem Automation;
         public ShrineSystem Shrine;
+        public RequesterSystem Requests;
 
         public SimContext(GameConfig cfg, GameState state, IClock clock, IRng rng)
         {

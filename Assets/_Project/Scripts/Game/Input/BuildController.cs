@@ -31,6 +31,8 @@ namespace IdleGrounds.Game
         [SerializeField] BridgePanelView bridgePanel;
         [Header("ADR 0007 Sky-Bridge Shrine")]
         [SerializeField] ShrinePanelView shrinePanel;
+        [Header("ADR 0007 requester NPCs")]
+        [SerializeField] RequestPanelView requestPanel;
 
         IdleGroundsControls controls;
 
@@ -47,10 +49,12 @@ namespace IdleGrounds.Game
         public BridgePanelView BridgePanel => bridgePanel;
         public bool ShrinePanelOpen => shrinePanel != null && shrinePanel.IsOpen;
         public ShrinePanelView ShrinePanel => shrinePanel;
+        public bool RequestPanelOpen => requestPanel != null && requestPanel.IsOpen;
+        public RequestPanelView RequestPanel => requestPanel;
         public UpgradeTreeView UpgradeTree => upgradeTree;
         public PavilionPanelView PavilionPanel => pavilionPanel;
         public DragonDialogView DragonDialog => dragonDialog;
-        public bool AnyPanelOpen => BuildMenuOpen || RecipePickerOpen || LinkEditorOpen || PavilionOpen || BridgePanelOpen || ShrinePanelOpen || UpgradeTreeOpen || DragonDialogOpen;
+        public bool AnyPanelOpen => BuildMenuOpen || RecipePickerOpen || LinkEditorOpen || PavilionOpen || BridgePanelOpen || ShrinePanelOpen || RequestPanelOpen || UpgradeTreeOpen || DragonDialogOpen;
         /// <summary>Building under the cursor (null in void / when over UI).</summary>
         public Building Hovered { get; private set; }
         public string HoveredArea { get; private set; }
@@ -104,7 +108,7 @@ namespace IdleGrounds.Game
         public void OpenBuildMenu()
         {
             Placing = null; Demolishing = false;
-            CloseRecipePicker(); CloseLinkEditor(); ClosePavilion(); CloseBridgePanel(); CloseShrinePanel();
+            CloseRecipePicker(); CloseLinkEditor(); ClosePavilion(); CloseBridgePanel(); CloseShrinePanel(); CloseRequestPanel();
             if (buildMenu != null) buildMenu.Open();
         }
 
@@ -149,6 +153,7 @@ namespace IdleGrounds.Game
             if (PavilionOpen) { pavilionPanel.Close(); return true; }
             if (BridgePanelOpen) { bridgePanel.Close(); return true; }
             if (ShrinePanelOpen) { shrinePanel.Close(); return true; }
+            if (RequestPanelOpen) { requestPanel.Close(); return true; }
             if (LinkEditorOpen) { linkEditor.Escape(); return true; }  // picking backs out to the menu, then closes
             if (DragonDialogOpen) { dragonDialog.Continue(); return true; }
             if (meta != null && meta.Escape()) return true;            // M7 modals
@@ -237,7 +242,7 @@ namespace IdleGrounds.Game
         public void OpenRecipePicker(string area, Building b)
         {
             if (recipePicker == null || b == null) return;
-            CloseBuildMenu(); CloseBridgePanel(); CloseShrinePanel();
+            CloseBuildMenu(); CloseBridgePanel(); CloseShrinePanel(); CloseRequestPanel();
             recipePicker.Open(area, b);
         }
 
@@ -248,20 +253,20 @@ namespace IdleGrounds.Game
         public void OpenLinkEditor(string area, Building lantern)
         {
             if (linkEditor == null || lantern == null) return;
-            CloseBuildMenu(); CloseRecipePicker(); CloseBridgePanel(); CloseShrinePanel();
+            CloseBuildMenu(); CloseRecipePicker(); CloseBridgePanel(); CloseShrinePanel(); CloseRequestPanel();
             linkEditor.Open(area, lantern);
         }
 
         public void CloseLinkEditor() { if (linkEditor != null && linkEditor.IsOpen) linkEditor.Close(); }
 
         /// <summary>Clicking elsewhere on the map closes the one open building panel (ui.js:3014).</summary>
-        public void CloseBuildingPanels() { CloseRecipePicker(); CloseLinkEditor(); ClosePavilion(); CloseBridgePanel(); CloseShrinePanel(); }
+        public void CloseBuildingPanels() { CloseRecipePicker(); CloseLinkEditor(); ClosePavilion(); CloseBridgePanel(); CloseShrinePanel(); CloseRequestPanel(); }
 
         /// <summary>Spirit Bridge panel (ADR 0003): pairing list / partner + Unpair.</summary>
         public void OpenBridgePanel(string area, Building b)
         {
             if (bridgePanel == null || b == null) return;
-            CloseBuildMenu(); CloseRecipePicker(); CloseLinkEditor(); ClosePavilion(); CloseShrinePanel();
+            CloseBuildMenu(); CloseRecipePicker(); CloseLinkEditor(); ClosePavilion(); CloseShrinePanel(); CloseRequestPanel();
             bridgePanel.Open(area, b);
         }
 
@@ -271,11 +276,21 @@ namespace IdleGrounds.Game
         public void OpenShrinePanel(string area, Building b)
         {
             if (shrinePanel == null || b == null) return;
-            CloseBuildMenu(); CloseRecipePicker(); CloseLinkEditor(); ClosePavilion(); CloseBridgePanel();
+            CloseBuildMenu(); CloseRecipePicker(); CloseLinkEditor(); ClosePavilion(); CloseBridgePanel(); CloseRequestPanel();
             shrinePanel.Open(area, b);
         }
 
         public void CloseShrinePanel() { if (ShrinePanelOpen) shrinePanel.Close(); }
+
+        /// <summary>Request panel (ADR 0007 §4): a requester NPC portrait, line and three request cards.</summary>
+        public void OpenRequestPanel(string area, Building b)
+        {
+            if (requestPanel == null || b == null) return;
+            CloseBuildMenu(); CloseRecipePicker(); CloseLinkEditor(); ClosePavilion(); CloseBridgePanel(); CloseShrinePanel();
+            requestPanel.Open(area, b);
+        }
+
+        public void CloseRequestPanel() { if (RequestPanelOpen) requestPanel.Close(); }
 
         // ================= M5: Altar tree + pavilion roster =================
 
@@ -289,7 +304,7 @@ namespace IdleGrounds.Game
         public void OpenPavilion(string area, Building b)
         {
             if (pavilionPanel == null || b == null) return;
-            CloseBuildMenu(); CloseRecipePicker(); CloseLinkEditor(); CloseBridgePanel(); CloseShrinePanel();
+            CloseBuildMenu(); CloseRecipePicker(); CloseLinkEditor(); CloseBridgePanel(); CloseShrinePanel(); CloseRequestPanel();
             pavilionPanel.Open(area, b);
         }
 
@@ -402,11 +417,11 @@ namespace IdleGrounds.Game
                 for (int i = 0; i < def.cost.Count; i++)
                 {
                     var c = def.cost[i];
-                    int have = HandCount(c.item);
+                    int have = HandCount(c.item), qty = Sim.Buildings.CostQty(def, c);   // the gate utility (ADR 0007 §4)
                     if (i > 0) sb.Append("  ");
                     sb.Append(ItemName(c.item)).Append(' ')
-                      .Append("<color=#").Append(have >= c.qty ? OkHex : BadHex).Append('>').Append(have).Append("</color>")
-                      .Append("<color=#").Append(GoldHex).Append(">/").Append(c.qty).Append("</color>");
+                      .Append("<color=#").Append(have >= qty ? OkHex : BadHex).Append('>').Append(have).Append("</color>")
+                      .Append("<color=#").Append(GoldHex).Append(">/").Append(qty).Append("</color>");
                 }
             }
             return sb.ToString();
@@ -489,8 +504,9 @@ namespace IdleGrounds.Game
             {
                 foreach (var c in def.cost)
                 {
-                    if (c.qty <= 0) continue;
-                    sb.Append(parts++ == 0 ? "Returns " : ", ").Append("<color=#").Append(OkHex).Append(">+").Append(c.qty).Append("</color> ").Append(ItemName(c.item));
+                    int qty = Sim.Buildings.CostQty(def, c);
+                    if (qty <= 0) continue;
+                    sb.Append(parts++ == 0 ? "Returns " : ", ").Append("<color=#").Append(OkHex).Append(">+").Append(qty).Append("</color> ").Append(ItemName(c.item));
                 }
                 if ((b.type == "storehouse" || def.seal.enabled) && b.item != null && b.qty > 0)
                     sb.Append(parts++ == 0 ? "Returns " : ", ").Append("<color=#").Append(OkHex).Append(">+").Append(b.qty).Append("</color> ").Append(ItemName(b.item)).Append(" stored");

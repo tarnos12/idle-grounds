@@ -69,6 +69,8 @@ namespace IdleGrounds.Game
                 "Each Island has unique resources (Farm: rice & cotton & sand; Mine: iron ore; Fishing: fish, algae & spring water). Jade shards drop from the Center quarry rock and Mine jade veins. Islands open one by one at the Sky-Bridge Shrine on the Center's north edge: right-click it with the next Island's Tribute (installments count; left-click shows the order). A jade Sky Path then rises to the new Island."));
             else S.Add(("🗺️ Islands",
                 "Locked Islands float beyond the sky. They open one by one at the Sky-Bridge Shrine on the Center's north edge: right-click it with the next Island's Tribute (left-click shows the order)."));
+            S.Add(("🧑 Island folk & requests",
+                "Each Island has one resident with three requests (a speech marker shows over them while one can be done). Left-click them to see the requests; Pick one, then right-click them with the items — your picked request is fed first. What you hand over is kept per request, so you can switch and come back. Rewards are new buildings or lasting boosts (more carry, Island automation, faster Spirit Bridges…). Requests are optional: the ending never needs them. A request that waits needs an item from an Island you have not opened yet."));
             S.Add(("📊 Stats",
                 "The 📊 Stats button in the bottom bar tracks your running totals — playtime, everything gathered and crafted, foxes slain, buildings, whether you have reached the ending, and more."));
             return S;

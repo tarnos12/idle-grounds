@@ -88,6 +88,7 @@ namespace IdleGrounds.Sim.Tests
             ev.UpgradeApplied += (a, t) => Log("altar upgrade: " + a + "/" + t + " → " + Sim.UpgradeLevel(a, t).lvl);
             ev.DiscipleRecruited += (a, b) => Log("disciple recruited (" + b.disciples + ")");
             ev.BlessingStarted += (k, _) => Log("dragon blessing: " + k);
+            ev.RequestFulfilled += (n, id) => Log("request fulfilled: " + id + " (" + n + ")");
             ev.WispArrived += (a, w) => { if (w is SkyWisp sw && !sw.returning) SkyDelivered += Math.Max(1, sw.qty); };
         }
 
@@ -520,9 +521,45 @@ namespace IdleGrounds.Sim.Tests
             (4, "spd_m", 3), (4, "auto_m", 3),
         };
 
+        /// <summary>
+        /// Requests (ADR 0007 §4) the bot fulfils, by Invest round: optional side goals; the bot takes the ones that pay
+        /// back in a 2-3 h run (Island automation, autoboost, carry + storage) and the Heavenly Gate discount.
+        /// Off: <see cref="Requests"/> = false (the game must still end without them).
+        /// </summary>
+        static readonly (int round, string id)[] RequestPlan =
+        {
+            (1, "jiang_auto"),
+            (2, "lin_stores"),
+            (3, "qingyun_auto"), (3, "ouyang_auto"),
+            (4, "xuan_gate"),
+        };
+
+        /// <summary>Fulfil the requests of <see cref="RequestPlan"/> (true by default).</summary>
+        public bool Requests = true;
+
+        IEnumerator FulfilRequests(int round)
+        {
+            if (!Requests) yield break;
+            foreach (var (r, id) in RequestPlan)
+                if (r == round) yield return T("request " + id, Fulfil(id));
+        }
+
+        /// <summary>Pick request <paramref name="id"/> at its NPC and right-click-feed it until done (skipped while it waits).</summary>
+        IEnumerator Fulfil(string id)
+        {
+            var owner = Cfg.RequestOwner(id);
+            if (owner == null || Sim.Requests.IsDone(id) || !Sim.World.IsAreaUnlocked(owner.area)) yield break;
+            if (Sim.Requests.WaitReason(id) != null) { Note("request " + id + " waits: " + Sim.Requests.WaitReason(id)); yield break; }
+            var b = Sim.Requests.NpcBuilding(owner.id);
+            if (b == null || !Sim.Requests.Pick(id)) yield break;
+            yield return Deliver(owner.area, b, () => Sim.Requests.Remaining(id), () => Sim.Requests.IsDone(id), "request " + id);
+            if (Sim.Requests.IsDone(id)) Investments.Add(Fmt(Elapsed) + " request " + id);
+        }
+
         IEnumerator Invest(int round)
         {
             if (!Invests) yield break;
+            yield return FulfilRequests(round);
             foreach (var (r, what, level) in Plan)
             {
                 if (r != round) continue;

@@ -48,6 +48,23 @@ namespace IdleGrounds.Sim
             return false;
         }
 
+        /// <summary>Automation level of an area: the Altar's automation upgrade or the Island's requester utility
+        /// (bonus "auto_&lt;island&gt;", ADR 0007 §4), whichever is higher.</summary>
+        public int Level(string areaKey)
+        {
+            int up = S.Area(areaKey)?.upgrades.automation ?? 0;
+            return Math.Max(up, S.Bonus(AutoKey(areaKey)));
+        }
+
+        readonly System.Collections.Generic.Dictionary<string, string> _autoKeys = new System.Collections.Generic.Dictionary<string, string>();
+        /// <summary>"auto_&lt;island&gt;" without a per-call string allocation (Automation runs every second).</summary>
+        string AutoKey(string areaKey)
+        {
+            if (areaKey == null) return "auto_";
+            if (!_autoKeys.TryGetValue(areaKey, out var k)) _autoKeys[areaKey] = k = "auto_" + areaKey;
+            return k;
+        }
+
         /// <summary>Runs one automation tick over every unlocked area; returns total bot clicks.</summary>
         public int Tick()
         {
@@ -59,7 +76,7 @@ namespace IdleGrounds.Sim
                 if (!_ctx.World.IsAreaUnlocked(areaKey)) continue;
                 var area = S.Area(areaKey);
                 if (area == null) continue;
-                int level = area.upgrades.automation;
+                int level = Level(areaKey);
                 if (level <= 0) { area.autoSkip = new List<string>(); area.autoPaused = false; continue; }
 
                 var loose = new Dictionary<string, int>();
@@ -116,7 +133,7 @@ namespace IdleGrounds.Sim
         {
             var area = S.Area(areaKey);
             if (area == null) return false;
-            int level = area.upgrades.automation;
+            int level = Level(areaKey);
             into.level = level;
             into.budget = level <= 0 ? 0 : Cfg.balance.AutomationClicks(level) + S.Bonus("autoboost");
             into.paused = area.autoPaused;

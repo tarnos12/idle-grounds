@@ -66,9 +66,40 @@ namespace IdleGrounds.Sim
             _shrineOrder = new List<string>();
             foreach (var r in regions) if (r?.key != null && r.tributeOrder > 0) _shrineOrder.Add(r.key);
             _shrineOrder.Sort((a, b) => _regions[a].tributeOrder.CompareTo(_regions[b].tributeOrder));
+            _requesters = new Dictionary<string, RequesterDef>();
+            _requesterByType = new Dictionary<string, RequesterDef>();
+            _requests = new Dictionary<string, RequestDef>();
+            _requestOwner = new Dictionary<string, RequesterDef>();
+            _requestCount = 0;
+            foreach (var rq in balance.requesters)
+            {
+                if (rq?.id == null) continue;
+                _requesters[rq.id] = rq;
+                if (rq.building != null) _requesterByType[rq.building] = rq;
+                foreach (var q in rq.requests)
+                {
+                    if (q?.id == null) continue;
+                    _requests[q.id] = q; _requestOwner[q.id] = rq; _requestCount++;
+                }
+            }
             _built = true;
             return this;
         }
+
+        [NonSerialized] Dictionary<string, RequesterDef> _requesters, _requesterByType;
+        [NonSerialized] Dictionary<string, RequestDef> _requests;
+        [NonSerialized] Dictionary<string, RequesterDef> _requestOwner;
+        [NonSerialized] int _requestCount;
+        /// <summary>REQUESTERS (ADR 0007 §4), in data order.</summary>
+        public IReadOnlyList<RequesterDef> Requesters { get { Ensure(); return balance.requesters; } }
+        public RequesterDef Requester(string id) { Ensure(); return id != null && _requesters.TryGetValue(id, out var v) ? v : null; }
+        /// <summary>The requester whose NPC building type is <paramref name="buildingType"/> (null = not an NPC).</summary>
+        public RequesterDef RequesterOfType(string buildingType) { Ensure(); return buildingType != null && _requesterByType.TryGetValue(buildingType, out var v) ? v : null; }
+        public RequestDef Request(string id) { Ensure(); return id != null && _requests.TryGetValue(id, out var v) ? v : null; }
+        /// <summary>The requester that offers request <paramref name="id"/>.</summary>
+        public RequesterDef RequestOwner(string id) { Ensure(); return id != null && _requestOwner.TryGetValue(id, out var v) ? v : null; }
+        /// <summary>All requests of all requesters.</summary>
+        public int RequestCount { get { Ensure(); return _requestCount; } }
 
         [NonSerialized] List<string> _shrineOrder;
         /// <summary>SHRINE.order (ADR 0007 §1): the fixed Island unlock order, Center excluded.</summary>
@@ -202,9 +233,37 @@ namespace IdleGrounds.Sim
                     foreach (var fv in b.roster.foodValues) CheckItem(c + ".roster.food", fv.item);
                 }
                 if (b.gen.enabled) CheckItem(c + ".gen", b.gen.item);
+                if (b.gen.enabled && !string.IsNullOrEmpty(b.gen.rareItem)) CheckItem(c + ".gen.rare", b.gen.rareItem);
             }
             if (Building(balance.shrine.building) == null) errs.Add("SHRINE: unknown building " + balance.shrine.building);
             if (Region(balance.shrine.area) == null) errs.Add("SHRINE: unknown anchor area " + balance.shrine.area);
+            // REQUESTERS (ADR 0007 §4): NPC building, Island, 3 requests with known items, rewards and wait conditions
+            var reqIds = new HashSet<string>();
+            foreach (var rq in balance.requesters)
+            {
+                string c = "requester " + rq.id;
+                if (Region(rq.area) == null) errs.Add(c + ": unknown area " + rq.area);
+                var nb = Building(rq.building);
+                if (nb == null) errs.Add(c + ": unknown building " + rq.building);
+                else if (!nb.requester || !nb.indestructible) errs.Add(c + ": building " + rq.building + " must be requester + indestructible");
+                if (rq.requests.Count == 0) errs.Add(c + ": no requests");
+                foreach (var q in rq.requests)
+                {
+                    string qc = c + "." + q.id;
+                    if (string.IsNullOrEmpty(q.id) || !reqIds.Add(q.id)) errs.Add(qc + ": missing or duplicate id");
+                    if (q.needs.Count == 0) errs.Add(qc + ": no needs");
+                    Items(qc + ".needs", q.needs);
+                    foreach (var b in q.reward.reveal) if (Building(b) == null) errs.Add(qc + ": unknown reveal " + b);
+                    foreach (var bo in q.reward.bonus) if (string.IsNullOrEmpty(bo.item) || bo.qty <= 0) errs.Add(qc + ": bad bonus");
+                    if (q.reward.reveal.Count == 0 && q.reward.bonus.Count == 0) errs.Add(qc + ": no reward");
+                    foreach (var w in q.waits)
+                    {
+                        CheckItem(qc + ".waits", w.item);
+                        bool stage = w.until != null && w.until.StartsWith("stage:");
+                        if (!stage && Region(w.until) == null) errs.Add(qc + ": waits on unknown " + w.until);
+                    }
+                }
+            }
             for (int i = 0; i < dragonStages.Count; i++) Items("dragonStage" + i, dragonStages[i].needs);
             foreach (var bf in dragonBuffs) CheckItem("dragonBuff", bf.item);
             CheckItem("vitality", vitality.item);
@@ -235,6 +294,7 @@ namespace IdleGrounds.Sim
                 {
                     if (cnd.kind == RevealKind.Quest && QuestIndex(cnd.key) < 0) errs.Add("reveal " + rr.building + ": unknown quest " + cnd.key);
                     if (cnd.kind == RevealKind.Region && Region(cnd.key) == null) errs.Add("reveal " + rr.building + ": unknown region " + cnd.key);
+                    if (cnd.kind == RevealKind.Request && Request(cnd.key) == null) errs.Add("reveal " + rr.building + ": unknown request " + cnd.key);
                 }
             }
             foreach (var b in buildings)

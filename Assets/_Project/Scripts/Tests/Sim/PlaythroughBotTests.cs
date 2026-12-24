@@ -19,7 +19,7 @@ namespace IdleGrounds.Sim.Tests
         const long CapMs = 8L * 3600 * 1000;
         const long Min = 60000, Hour = 60 * Min;
 
-        static PlaythroughBot Play(ulong seed, bool testMode, bool human)
+        static PlaythroughBot Play(ulong seed, bool testMode, bool human, bool requests = true)
         {
             var cfg = SimTestUtil.LoadConfig();
             cfg.test.enabled = testMode;
@@ -28,6 +28,7 @@ namespace IdleGrounds.Sim.Tests
             sim.Boot();
             var bot = new PlaythroughBot(sim, clock);
             if (human) bot.UseHumanPacing();
+            bot.Requests = requests;
             bot.Run(CapMs);
             TestContext.WriteLine(Report(bot));
             return bot;
@@ -115,7 +116,7 @@ namespace IdleGrounds.Sim.Tests
             Assert.IsTrue(tl.Exists(t => t.StartsWith("altar upgrade")), "altar upgrade bought");
         }
 
-        [Test]
+        [Test, Timeout(600000)]
         public void Playthrough_RealBalance_HumanPaced_EndingIn2To3Hours()
         {
             var bot = Play(777, testMode: false, human: true);
@@ -124,6 +125,36 @@ namespace IdleGrounds.Sim.Tests
             Assert.GreaterOrEqual(bot.EndedAt, 2 * Hour, "a typical game reaches the ending in 2–3 h");
             Assert.LessOrEqual(bot.EndedAt, 3 * Hour, "a typical game reaches the ending in 2–3 h");
             AssertIdleHybridShape(bot);
+            AssertFulfilledRequests(bot);
+        }
+
+        /// <summary>ADR 0007 Phase 3: the bot fulfils its planned requests (Island automation, carry + storage, the gate cut).</summary>
+        static void AssertFulfilledRequests(PlaythroughBot bot)
+        {
+            var tl = bot.Timeline.Select(t => t.what).ToList();
+            Assert.GreaterOrEqual(tl.Count(t => t.StartsWith("request fulfilled: ")), 5, "fulfilled several requests");
+            Assert.IsTrue(tl.Exists(t => t.StartsWith("request fulfilled: jiang_auto")), "Island automation from a request");
+        }
+
+        [TestCase(1UL), TestCase(2UL), Category("Slow"), Timeout(600000)]   // 1-3 min each in the Editor
+        public void Playthrough_RealBalance_HumanPaced_OtherSeeds_EndingIn2To3Hours(ulong seed)
+        {
+            var bot = Play(seed, testMode: false, human: true);
+            AssertCompleted(bot);
+            Assert.GreaterOrEqual(bot.EndedAt, 2 * Hour);
+            Assert.LessOrEqual(bot.EndedAt, 3 * Hour);
+            AssertIdleHybridShape(bot);
+            AssertFulfilledRequests(bot);
+        }
+
+        [Test, Category("Slow"), Timeout(600000)]
+        public void Playthrough_RealBalance_NoRequests_StillReachesTheEnding()
+        {
+            // requests are optional (ADR 0007 §4): a player who never feeds an NPC still ascends
+            var bot = Play(777, testMode: false, human: true, requests: false);
+            AssertCompleted(bot);
+            Assert.IsFalse(bot.Timeline.Any(t => t.what.StartsWith("request fulfilled")));
+            Assert.LessOrEqual(bot.EndedAt, 3.5 * Hour);
         }
 
         [Test, Category("Slow")]   // ~1–2 min in the Editor; filter out with the Slow category for quick runs

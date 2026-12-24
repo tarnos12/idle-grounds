@@ -21,6 +21,8 @@ namespace IdleGrounds.Game
 
         /// <summary>Delivered UI chrome sprite (ui_* key) or null.</summary>
         public Sprite Ui(string key) => db != null ? db.UiSprite(key) : null;
+        /// <summary>All frames of a delivered ui_* strip (e.g. ui_request_marker), or null.</summary>
+        public Sprite[] UiFrames(string key) => db != null ? db.UiFrames(key) : null;
 
         public Sprite Item(string item)
         {

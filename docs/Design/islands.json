@@ -1024,7 +1024,12 @@
        "t": "u",
        "name": "Cheaper Gate",
        "desc": "Heavenly Gate cost -25 %"
-      }
+      },
+      "needsNow": {
+       "star_steel": 10,
+       "spirit_jade": 10
+      },
+      "noteNow": "Interim until Phase 4 adds tribulation_essence"
      }
     ]
    },

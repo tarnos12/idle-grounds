@@ -291,7 +291,7 @@ namespace IdleGrounds.Game
                     for (int i = 0; i < Def.cost.Count && i < needLeft.Length; i++)
                     {
                         var c = Def.cost[i];
-                        int r = c.qty - b.paid.Get(c.item), h = r > 0 ? HandCount(c.item) : 0;
+                        int r = Sync.Sim.Buildings.CostQty(Def, c) - b.paid.Get(c.item), h = r > 0 ? HandCount(c.item) : 0;
                         if (r != needLeft[i] || h != needHave[i])
                         {
                             changed = true; needLeft[i] = r; needHave[i] = h;

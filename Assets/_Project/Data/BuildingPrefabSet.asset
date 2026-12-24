@@ -27,6 +27,7 @@ MonoBehaviour:
   spiritBridge: {fileID: 5269814933747387364, guid: 742c0ff1af845c54c9ab855267114f44, type: 3}
   heavenlyGate: {fileID: 3417318820931048896, guid: fd598abc3a63e654699901b40daa220d, type: 3}
   skyShrine: {fileID: 8337992526667303513, guid: 6891b110f12b88b4290e5a3d60d9a0a5, type: 3}
+  requester: {fileID: 3159847250164845849, guid: 16fffe032bf8bbf4bb3783a33ae98064, type: 3}
   entries:
   - type: center
     prefab: {fileID: 6178716484569919784, guid: f2fc56723b16f69448ba63f28f3a047a, type: 3}
@@ -34,6 +35,20 @@ MonoBehaviour:
     prefab: {fileID: 1761070528920596416, guid: c98cb8a1b3adaa446873d139bad561ed, type: 3}
   - type: sky_shrine
     prefab: {fileID: 8337992526667303513, guid: 6891b110f12b88b4290e5a3d60d9a0a5, type: 3}
+  - type: npc_lin
+    prefab: {fileID: 3159847250164845849, guid: 16fffe032bf8bbf4bb3783a33ae98064, type: 3}
+  - type: npc_kang
+    prefab: {fileID: 3159847250164845849, guid: 16fffe032bf8bbf4bb3783a33ae98064, type: 3}
+  - type: npc_jiang
+    prefab: {fileID: 3159847250164845849, guid: 16fffe032bf8bbf4bb3783a33ae98064, type: 3}
+  - type: npc_tian
+    prefab: {fileID: 3159847250164845849, guid: 16fffe032bf8bbf4bb3783a33ae98064, type: 3}
+  - type: npc_qingyun
+    prefab: {fileID: 3159847250164845849, guid: 16fffe032bf8bbf4bb3783a33ae98064, type: 3}
+  - type: npc_ouyang
+    prefab: {fileID: 3159847250164845849, guid: 16fffe032bf8bbf4bb3783a33ae98064, type: 3}
+  - type: npc_xuan
+    prefab: {fileID: 3159847250164845849, guid: 16fffe032bf8bbf4bb3783a33ae98064, type: 3}
   - type: workbench
     prefab: {fileID: 1640764719475180201, guid: fccc4783044fd6147b7b64503de8ade8, type: 3}
   - type: kiln
@@ -84,3 +99,23 @@ MonoBehaviour:
     prefab: {fileID: 2073641354572226874, guid: 16a0159790786ab4e8f5822e311250e6, type: 3}
   - type: spirit_bridge
     prefab: {fileID: 5269814933747387364, guid: 742c0ff1af845c54c9ab855267114f44, type: 3}
+  - type: bamboo_nursery
+    prefab: {fileID: 6657290988448432561, guid: c24d9243ffdacb243b7c78eb6cb990a8, type: 3}
+  - type: spirit_snare
+    prefab: {fileID: 5314109418191238808, guid: 4312cb64b566f8143bfeb3592874222c, type: 3}
+  - type: deep_shaft
+    prefab: {fileID: 6657290988448432561, guid: c24d9243ffdacb243b7c78eb6cb990a8, type: 3}
+  - type: blast_forge
+    prefab: {fileID: 7249230654438003578, guid: 76c78e748fc903847a755970684c6fb7, type: 3}
+  - type: koi_pond
+    prefab: {fileID: 6657290988448432561, guid: c24d9243ffdacb243b7c78eb6cb990a8, type: 3}
+  - type: spirit_paddy
+    prefab: {fileID: 6657290988448432561, guid: c24d9243ffdacb243b7c78eb6cb990a8, type: 3}
+  - type: elixir_still
+    prefab: {fileID: 1640764719475180201, guid: fccc4783044fd6147b7b64503de8ade8, type: 3}
+  - type: essence_well
+    prefab: {fileID: 1640764719475180201, guid: fccc4783044fd6147b7b64503de8ade8, type: 3}
+  - type: fire_vent
+    prefab: {fileID: 6657290988448432561, guid: c24d9243ffdacb243b7c78eb6cb990a8, type: 3}
+  - type: star_well
+    prefab: {fileID: 6657290988448432561, guid: c24d9243ffdacb243b7c78eb6cb990a8, type: 3}

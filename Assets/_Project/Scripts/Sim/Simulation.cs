@@ -47,10 +47,12 @@ namespace IdleGrounds.Sim
             Ctx.Combat = new CombatSystem(Ctx);
             Ctx.Automation = new AutomationSystem(Ctx);
             Ctx.Shrine = new ShrineSystem(Ctx);
+            Ctx.Requests = new RequesterSystem(Ctx);
             Ctx.Hand.FeedBuilding = Ctx.Buildings.FeedBuilding;
             Ctx.Buildings.AltarFeed = Ctx.Upgrades.AltarFeed;
             Ctx.Buildings.DragonFeed = Ctx.Dragon.Feed;
             Ctx.Buildings.ShrineFeed = Ctx.Shrine.Feed;
+            Ctx.Buildings.RequesterFeed = Ctx.Requests.Feed;
         }
 
         // ---- M7 save (§1.4-1.5, §2.1) ----
@@ -123,6 +125,8 @@ namespace IdleGrounds.Sim
             // ADR 0007: the Sky-Bridge Shrine (after the starters, so their ids keep the old-game golden; inserted
             // into older saves, clearing loose nodes and nudging buildings off its footprint)
             Ctx.Shrine.EnsurePlaced(Ctx.Shrine.Area);
+            // ADR 0007 §4: the requester NPCs (after the Shrine; inserted into older saves at the nearest free spot)
+            Ctx.Requests.EnsurePlaced();
         }
 
         /// <summary>`gameTick()` engine.js:2325. Returns the repaint hint.</summary>
@@ -165,7 +169,7 @@ namespace IdleGrounds.Sim
         // wisp flights/arrivals §11.6
         bool TickWisps(string areaKey, double now) => Ctx.Logistics.TickWisps(areaKey, now);
         // enemies spawn + wander §7 (M6)
-        bool TickEnemies(string areaKey, double now) => Ctx.Combat.Tick(areaKey, now);
+        bool TickEnemies(string areaKey, double now) => Ctx.Combat.Tick(areaKey, now) | Ctx.Buildings.TickSnares(areaKey, now);
         // dragon scales (center, after awakening) §12.2
         bool TickDragonScales(string areaKey, double now) => Ctx.Dragon.TickScales(areaKey, now);
 
@@ -370,6 +374,8 @@ namespace IdleGrounds.Sim
 
         // regions: Tributes at the Sky-Bridge Shrine (ADR 0007 §1)
         public ShrineSystem Shrine => Ctx.Shrine;
+        /// <summary>Requesters (ADR 0007 §4): NPCs, their 3 requests, picks, installments, rewards.</summary>
+        public RequesterSystem Requests => Ctx.Requests;
         /// <summary>The Island whose Tribute the Shrine takes now (fixed order; null = every Island open).</summary>
         public string NextIsland() => Ctx.Shrine.NextIsland();
         /// <summary>Pay the next Island's Tribute from the hand in one go (refused for any other Island).</summary>

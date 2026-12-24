@@ -271,7 +271,7 @@ namespace IdleGrounds.Editor
 
             // (the Dragon is skipped when the sleeping-dragon strip exists: it is wired below and would otherwise flip-flop)
             foreach (var a in db.buildings)
-                if (a && !(a.def.key == "dragon" && map.ContainsKey("dragon_sleeping")) && Set(map, ArtKeys.Building(a.def.key), used, s => { frameMap.TryGetValue(ArtKeys.Building(a.def.key), out var bf); if (a.icon == s && a.hasRealArt && SameFrames(a.frames, bf)) return false; a.icon = s; a.frames = bf; a.hasRealArt = true; EditorUtility.SetDirty(a); return true; })) wired++;
+                if (a && !(a.def.key == "dragon" && map.ContainsKey("dragon_sleeping")) && Set(map, ArtKeys.Building(a.def.key), used, s => { frameMap.TryGetValue(Resolved(map, ArtKeys.Building(a.def.key)), out var bf); if (a.icon == s && a.hasRealArt && SameFrames(a.frames, bf)) return false; a.icon = s; a.frames = bf; a.hasRealArt = true; EditorUtility.SetDirty(a); return true; })) wired++;
 
             // the Dragon building has no bld_ art: its body is the sleeping-dragon strip (awake art = last stage asset)
             var dragonB = db.FindBuilding("dragon");
@@ -282,10 +282,12 @@ namespace IdleGrounds.Editor
                 { dragonB.icon = dragonSpr; dragonB.frames = df; dragonB.hasRealArt = true; EditorUtility.SetDirty(dragonB); wired++; }
             }
 
-            // building variants: longest building key that prefixes "bld_<key>_<variant>"
+            // building variants: longest building key that prefixes "bld_<key>_<variant>" (requester NPCs: "npc_<id>_<variant>",
+            // the code-anim layers npc_kang_base / _layer_arm; ADR 0007 §4)
             foreach (var kv in map)
             {
-                if (!kv.Key.StartsWith("bld_")) continue;
+                if (!kv.Key.StartsWith("bld_") && !kv.Key.StartsWith("npc_")) continue;
+                if (kv.Key.StartsWith("npc_") && (kv.Key.EndsWith("_idle") || kv.Key.EndsWith("_portrait"))) continue;
                 BuildingAsset best = null;
                 foreach (var b in db.buildings)
                     if (b && kv.Key.StartsWith(ArtKeys.Building(b.def.key) + "_") && (best == null || ArtKeys.BuildingArtId(b.def.key).Length > ArtKeys.BuildingArtId(best.def.key).Length)) best = b;
@@ -365,11 +367,13 @@ namespace IdleGrounds.Editor
                 { e.sprite = kv.Value; e.frames = fr; e.realArt = true; EditorUtility.SetDirty(db); wired++; }
                 used.Add(kv.Key);
             }
-            // ui_*: generic UI chrome registry (panels, buttons, fuel rack, icons...) not consumed by a typed target above
+            // ui_*: generic UI chrome registry (panels, buttons, fuel rack, icons...) not consumed by a typed target above;
+            // NPC portraits npc_<id>_portrait (the Request panel, ADR 0007 §4) go in the same registry
             foreach (var kv in map)
             {
                 string k = kv.Key;
-                if (!k.StartsWith("ui_") || used.Contains(k)) continue;
+                bool portrait = k.StartsWith("npc_") && k.EndsWith("_portrait");
+                if (!(k.StartsWith("ui_") || portrait) || used.Contains(k)) continue;
                 if (k.StartsWith("ui_area_") || k.StartsWith("ui_action_") || k.StartsWith("ui_vow_") || k.StartsWith("ui_quest_") || k == "ui_alert") continue;
                 frameMap.TryGetValue(k, out var fr);
                 var e = db.ui.Find(x => x.key == k);

@@ -605,6 +605,9 @@ namespace IdleGrounds.Sim
             return (null, null);
         }
 
+        /// <summary>The ending gate's full effective cost (with the "gate" utility).</summary>
+        ItemCounts GateCost(string gType) { var c = new ItemCounts(); _ctx.Buildings.CostInto(Cfg.Building(gType), c); return c; }
+
         /// <summary>The ending building type (first `ending` building in config order; null = none).</summary>
         public string GateType()
         {
@@ -808,7 +811,7 @@ namespace IdleGrounds.Sim
                     else
                     {
                         rem.ClearReuse();
-                        if (gType != null) foreach (var c in Cfg.Building(gType).cost) rem.Set(c.item, c.qty);
+                        if (gType != null) _ctx.Buildings.CostInto(Cfg.Building(gType), rem);
                     }
                     string miss = null;
                     foreach (var e in rem) if (Hand.Count(e.item) < e.qty) { miss = e.item; break; }
@@ -930,7 +933,7 @@ namespace IdleGrounds.Sim
                     m.gatePlaced = gate != null;
                     string gType = GateType();
                     var rem = gate != null ? _ctx.Buildings.Needs(gate)
-                        : gType != null ? new ItemCounts(Cfg.Building(gType).cost) : new ItemCounts();
+                        : gType != null ? GateCost(gType) : new ItemCounts();
                     string miss = null;
                     foreach (var e in rem) if (Hand.Count(e.item) < e.qty) { miss = e.item; break; }
                     MilestoneStep step;

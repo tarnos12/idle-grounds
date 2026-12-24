@@ -414,6 +414,11 @@ namespace IdleGrounds.Sim
             return sp * (1 + 0.25 * haste) / wind * TirelessFactor;
         }
 
+        /// <summary>"bridge" utility (Fisher-Hermit Jiang, ADR 0007 §4): Spirit Bridges send 15 % faster per level.</summary>
+        public double BridgeSendFactor => 1 + 0.15 * S.Bonus("bridge");
+        /// <summary>"bridge" utility: +2 items per sky wisp per level.</summary>
+        public int BridgeCarryBonus => 2 * S.Bonus("bridge");
+
         /// <summary>"slumber" bonus (ex Tireless Wisps perk, ADR 0002/0007): 1 + 0.15 per level.</summary>
         public double TirelessFactor => 1 + 0.15 * S.Bonus(TirelessPerk);
 
@@ -664,7 +669,7 @@ namespace IdleGrounds.Sim
             var dst = PairOf(areaKey, b);
             if (dst == null || !dst.built) { b.nextSend = now + 250; b.beatArmed = false; return false; }
             bool changed = false;
-            double beat = BeatMs(area, def.bridge.rateMs, now);
+            double beat = BeatMs(area, def.bridge.rateMs, now) / BridgeSendFactor;
             double speed = WispSpeed(area, def.bridge.speed, now);
             // An unarmed clock (fresh pair, load, or an idle poll: no cargo / no receiver room last time)
             // restarts at now and fires once — catch-up only covers beats due while the bridge was sending.
@@ -678,7 +683,7 @@ namespace IdleGrounds.Sim
                 int room = dstCap - BuildingSystem.GatherTotal(dst) - SkyInFlightTo(b.pairIsland, dst.id);
                 if (room <= 0) { idle = true; break; }
                 string item = b.inv[0].item;
-                int carry = Math.Min(Math.Max(1, def.bridge.carry), room), qty = 0;
+                int carry = Math.Min(Math.Max(1, def.bridge.carry) + BridgeCarryBonus, room), qty = 0;
                 while (qty < carry && B.EndpointTake(b, item)) qty++;
                 if (qty == 0) { idle = true; break; }
                 var (sx, sy) = _ctx.World.BuildingWorldCenterPx(areaKey, b);

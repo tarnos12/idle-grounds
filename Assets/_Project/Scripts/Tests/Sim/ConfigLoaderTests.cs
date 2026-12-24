@@ -21,13 +21,15 @@ namespace IdleGrounds.Sim.Tests
             var cfg = SimTestUtil.LoadConfig();
             Assert.AreEqual(46, cfg.items.Count, "items");
             Assert.AreEqual(7, cfg.regions.Count, "regions");
-            Assert.AreEqual(28, cfg.buildings.Count, "buildings (26 of data.js + Spirit Bridge, ADR 0003 + Sky-Bridge Shrine, ADR 0007)");
-            Assert.AreEqual(28, cfg.buildings.Sum(b => b.recipes.Count), "recipes");
+            Assert.AreEqual(45, cfg.buildings.Count, "buildings (26 of data.js + Spirit Bridge, ADR 0003 + Sky-Bridge Shrine, ADR 0007 + 7 requester NPCs and 10 request rewards, ADR 0007 §4)");
+            Assert.AreEqual(31, cfg.buildings.Sum(b => b.recipes.Count), "recipes (+ Blast Forge, Elixir Still, Essence Well)");
+            Assert.AreEqual(7, cfg.Requesters.Count, "requesters on the 7 built Islands");
+            Assert.AreEqual(21, cfg.RequestCount, "requests");
             Assert.AreEqual(17, cfg.quests.Count, "quests");
             Assert.AreEqual(19, cfg.upgradeTree.Count, "upgrade nodes");
             Assert.AreEqual(4, cfg.dragonStages.Count, "dragon stages");
             Assert.AreEqual(4, cfg.dragonBuffs.Count, "dragon buffs");
-            Assert.AreEqual(22, cfg.reveal.Count, "reveal rules (+ spirit_bridge)");
+            Assert.AreEqual(32, cfg.reveal.Count, "reveal rules (+ spirit_bridge, + 10 request rewards)");
             CollectionAssert.AreEqual(new[] { "center", "farm", "mine", "fishing", "volcano", "grove", "celestial" },
                 cfg.regions.Select(r => r.key).ToArray());
         }
