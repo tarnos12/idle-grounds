@@ -1,6 +1,6 @@
 {
   "title": "Idle Grounds: plan",
-  "updated": "2026-12-24 12:40",
+  "updated": "2026-12-24 13:24",
   "source": "Source of truth: docs/Design/plan.json, edited with tools/plan/set-task.cjs.",
   "statusMeaning": {
     "task": {
@@ -125,18 +125,16 @@
         {
           "title": "Phase 3: requester NPCs on the 7 existing islands (21 requests)",
           "detail": "Request panel, right-click feeding, rewards: new buildings and automation utilities.",
-          "status": "waiting",
+          "status": "done",
           "size": "L",
-          "owner": "Claude",
-          "blockedBy": "merge"
+          "owner": "Claude"
         },
         {
           "title": "Phase 4: 4 new islands (Lotus Marsh, Thunder Crag, Azure Beast Ravine, Tribulation Peak) + their NPCs",
           "detail": "Nodes, Azure Wolf, 9 buildings, 12 items, 4 NPCs; placeholder art until delivered.",
-          "status": "waiting",
+          "status": "next",
           "size": "L",
-          "owner": "Claude",
-          "blockedBy": "After phase 3 and the Game.unity split (M5)"
+          "owner": "Claude"
         },
         {
           "title": "Phase 5: balance to a ~3 h ending",
