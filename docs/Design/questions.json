@@ -1,1 +1,14 @@
-[]
+[
+  { "g": "Island Tributes" },
+  {
+    "id": "interim_tributes",
+    "q": "Keep the new Shrine Tributes for now?",
+    "ctx": "Celestial: obsidian 15, firestone 5, glass 15, jade 10, spirit stone 15. Fishing/Farm/Volcano trimmed. Run ends ~2:50.",
+    "o": [
+      ["keep", "Keep them", true],
+      ["cheaper", "Make them cheaper"],
+      ["harder", "Make them harder"],
+      ["redo_phase4", "Redo all in Phase 4"]
+    ]
+  }
+]
