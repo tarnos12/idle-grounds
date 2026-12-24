@@ -236,6 +236,9 @@ namespace IdleGrounds.Editor
             int phase = SessionState.GetInt(KPhase, 0);
             if (phase == 2) { if (!EditorApplication.isPlaying) Finish(-1, null); return; }    // waiting for Play mode to stop
             if (!EditorApplication.isPlaying) return;                                           // still entering
+            // owner rule: Play for shots is always silent (forced every tick, so game settings cannot turn it back up)
+            if (!EditorUtility.audioMasterMute) EditorUtility.audioMasterMute = true;
+            if (AudioListener.volume != 0f) AudioListener.volume = 0f;
             // batch mode never advances the player loop on its own (Time.frameCount stays 1, no Update): step it
             if (!EditorApplication.isPaused) EditorApplication.isPaused = true;
             EditorApplication.Step();

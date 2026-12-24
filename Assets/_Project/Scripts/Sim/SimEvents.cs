@@ -40,6 +40,8 @@ namespace IdleGrounds.Sim
         public event Action<string, string> UpgradeApplied;
         public event Action<string> RegionUnlocked;
         public event Action<string> QuestClaimed;
+        /// <summary>ADR 0007 §4: (requester id, request id) — a request was finished and its reward applied.</summary>
+        public event Action<string, string> RequestFulfilled;
         /// <summary>ADR 0007: (area, gate) — the Heavenly Gate was just completed (the UI offers "Ascend to Immortality").</summary>
         public event Action<string, Building> HeavenlyGateRaised;
         /// <summary>ADR 0007: "Ascend to Immortality" chosen — the ending plays; free play continues.</summary>
@@ -99,6 +101,8 @@ namespace IdleGrounds.Sim
         { if (!Muted) UpgradeApplied?.Invoke(area, type); }
         internal void RaiseRegionUnlocked(string area)
         { if (!Muted) RegionUnlocked?.Invoke(area); }
+        internal void RaiseRequestFulfilled(string npc, string id)
+        { if (!Muted) RequestFulfilled?.Invoke(npc, id); }
         internal void RaiseQuestClaimed(string id)
         { if (!Muted) QuestClaimed?.Invoke(id); }
         // M6 — EnemySpawned (fox spawn / boar lure), EnemyHit (struck, survived), EnemyKilled (removed, loot dropped)

@@ -274,6 +274,33 @@ namespace IdleGrounds.Sim
         public bool unlocked;
     }
 
+    /// <summary>Installments paid toward one request (ADR 0007 §4: kept per request, so switching cards is free).</summary>
+    [Serializable]
+    public class RequestPaid
+    {
+        public string id;
+        public ItemCounts paid = new ItemCounts();
+    }
+
+    /// <summary>The request card a requester's right-click feeding goes to first (picked in the Request panel).</summary>
+    [Serializable]
+    public class RequestPick
+    {
+        public string npc;
+        public string id;
+    }
+
+    /// <summary>Requester progress (ADR 0007 §4): finished request ids (rewards applied), installments, picks.</summary>
+    [Serializable]
+    public class RequestState
+    {
+        public List<string> done = new List<string>();
+        public List<RequestPaid> paid = new List<RequestPaid>();
+        public List<RequestPick> picked = new List<RequestPick>();
+        /// <summary>Requests marked done by the save migration because an owned pre-ADR-0007 perk was their successor (record only).</summary>
+        public List<string> gifted = new List<string>();
+    }
+
     [Serializable]
     public class RegionPaid
     {
@@ -378,8 +405,9 @@ namespace IdleGrounds.Sim
     [Serializable]
     public class GameState
     {
-        /// <summary>2 = ADR 0007 phase 1: ascension removed (see SaveCodec.MigrateFromV1).</summary>
-        public const int SchemaVersion = 3;
+        /// <summary>2 = ADR 0007 phase 1: ascension removed (SaveCodec.MigrateFromV1); 3 = phase 2: Shrine Tributes
+        /// (MigrateToV3); 4 = phase 3: requesters, owned perks gift their successor requests (MigrateToV4).</summary>
+        public const int SchemaVersion = 4;
         public int schemaVersion = SchemaVersion;
 
         public List<HandStack> hand = new List<HandStack>();
@@ -402,12 +430,14 @@ namespace IdleGrounds.Sim
         public bool introSeen, endingSeen;
         /// <summary>
         /// Utility bonus levels by key (ADR 0007 §4: requester utilities, read via <c>Simulation.Bonus(key)</c>).
-        /// Keys are the retired perk ids for now (haste, hall, slumber, hands, ember, autoboost, regrow, gale, fury,
-        /// bless, bounty); a fresh game has none. Phase 1 fills it only from migrated perks.
+        /// Keys: the retired perk ids (haste, hall, slumber, hands, ember, autoboost, regrow, gale, fury, bless, bounty) and
+        /// the requester utilities (storage, bridge, gate, auto_&lt;island&gt;); set by finished requests (and migrated perks).
         /// </summary>
         public ItemCounts bonuses = new ItemCounts();
-        /// <summary>Perk levels a pre-ADR-0007 save owned (record only; phase 3 gifts the successor requests).</summary>
+        /// <summary>Perk levels a pre-ADR-0007 save owned (record only; schema 4 gifts the successor requests).</summary>
         public ItemCounts legacyPerks = new ItemCounts();
+        /// <summary>Requester progress (ADR 0007 §4).</summary>
+        public RequestState requests = new RequestState();
         public int gridCells;
         public QuestState quest = new QuestState();
         public List<string> builtTypes = new List<string>();

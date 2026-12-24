@@ -71,8 +71,16 @@ Choosing "Ascend to Immortality" at the built Heavenly Gate; it plays once (it c
 _Avoid_: Win (the awakened Dragon is a mid-game moment, not the ending)
 
 **Utility bonus**:
-A permanent, named effect (e.g. faster timers, extra carry) that a requester will grant (ADR 0007 §4); until requesters exist, only saves migrated from the ascension era carry them, converted from the perks they owned.
+A permanent, named effect (e.g. extra carry, an Island's automation, cheaper Heavenly Gate) granted by a fulfilled request (ADR 0007 §4); saves from the ascension era carry them too, converted from the perks they owned.
 _Avoid_: Perk
+
+**Requester**:
+The one fixed, indestructible NPC on each Island (Steward Lin on the Center, Foreman Kang on the Mine, ...) with three requests, all open at once; left-click opens the Request panel, right-click feeds the hand to the picked request (ADR 0007 §4).
+_Avoid_: quest giver, vendor
+
+**Request**:
+An optional item order of a requester (paid in installments, kept per request) whose reward is a new building or a utility bonus. A request "waits" while one of its items comes from an Island not yet open.
+_Avoid_: quest (quests are the tutorial chain), task
 
 ### Retired (ADR 0007)
 

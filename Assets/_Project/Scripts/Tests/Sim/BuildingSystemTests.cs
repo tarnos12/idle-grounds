@@ -83,6 +83,9 @@ namespace IdleGrounds.Sim.Tests
                 ("storehouse", 63, 36, "plank", ""), ("storehouse", 63, 45, "brick", ""), ("storehouse", 63, 57, "spirit_stone", ""),
                 ("wisp_lantern", 62, 51, null, "19>21 19>22 20>23"),
             };
+            // ADR 0007: the Shrine, then the Center's requester NPC, go in after the starters
+            Assert.AreEqual("npc_lin", c.buildings[c.buildings.Count - 1].type, "ADR 0007 §4: Steward Lin after the Shrine");
+            c.buildings.RemoveAt(c.buildings.Count - 1);
             Assert.AreEqual("sky_shrine", c.buildings[c.buildings.Count - 1].type, "ADR 0007: the Shrine goes in after the starters");
             c.buildings.RemoveAt(c.buildings.Count - 1);
             Assert.AreEqual(golden.Length, c.buildings.Count);
@@ -105,7 +108,7 @@ namespace IdleGrounds.Sim.Tests
             Assert.AreEqual(4, SimTestUtil.CountGround(c, "spirit_essence"));
             // idempotent on the next boot
             sim.InitAllAreas();
-            Assert.AreEqual(golden.Length + 1, c.buildings.Count, "+ the Shrine, put back once");
+            Assert.AreEqual(golden.Length + 2, c.buildings.Count, "+ the Shrine and Steward Lin, put back once");
         }
 
         [Test]
@@ -117,7 +120,7 @@ namespace IdleGrounds.Sim.Tests
             var sim = new Simulation(cfg, GameState.CreateNewGame(cfg, clock.NowMs), clock, new XorShiftRng(12345));
             sim.Boot();
             var c = sim.State.Area("center");
-            CollectionAssert.AreEquivalent(new[] { "center", "dragon", "sky_shrine" }, c.buildings.Select(b => b.type).ToArray());
+            CollectionAssert.AreEquivalent(new[] { "center", "dragon", "sky_shrine", "npc_lin" }, c.buildings.Select(b => b.type).ToArray());
             Assert.AreEqual(0, c.buildings.Count(b => b.starter));
             Assert.AreEqual(0, SimTestUtil.CountGround(c, "jade_shard"), "no seeded starter piles");
         }
@@ -129,7 +132,7 @@ namespace IdleGrounds.Sim.Tests
             {
                 var sim = SimTestUtil.NewSim(out _, seed: seed);
                 var c = sim.State.Area("center");
-                Assert.AreEqual(25, c.buildings.Count, "seed " + seed);   // 22 starters + Altar, Dragon, Sky-Bridge Shrine
+                Assert.AreEqual(26, c.buildings.Count, "seed " + seed);   // 22 starters + Altar, Dragon, Sky-Bridge Shrine, Steward Lin
                 Assert.AreEqual(4, c.buildings.Count(b => b.type == "wisp_lantern"));
                 // no building overlaps a node
                 foreach (var b in c.buildings)

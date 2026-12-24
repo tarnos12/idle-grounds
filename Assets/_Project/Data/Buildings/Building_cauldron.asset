@@ -107,12 +107,20 @@ MonoBehaviour:
       item: 
       intervalMs: 0
       cap: 0
+      rareItem: 
+      rareChance: 0
     bridge:
       enabled: 0
       cap: 20
       rateMs: 1000
       speed: 170
       carry: 1
+    snare:
+      enabled: 0
+      radius: 4
+      rateMs: 1000
+      damage: 1
+    requester: 0
   icon: {fileID: 21300000, guid: 4f88efe3d085c754fbfd5da754c34dfb, type: 3}
   hasRealArt: 1
   frames: []

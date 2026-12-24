@@ -85,6 +85,33 @@ namespace IdleGrounds.Sim
             var tierSprites = Obj(root, "TIER_SPRITES");
             var wRegions = world != null ? Obj(world, "regions") : null;
             var wIslands = world != null ? Obj(world, "islands") : null;
+            // REQUESTERS (ADR 0007 §4): NPCs and their 3 requests each
+            var reqs = Obj(root, "REQUESTERS");
+            if (reqs != null)
+                foreach (var e in reqs.Entries)
+                {
+                    if (!(e.Value is JsonObject ro)) continue;
+                    var an = Obj(ro, "anchor");
+                    var rd = new RequesterDef
+                    {
+                        id = e.Key, name = Str(ro, "name"), role = Str(ro, "role"), line = Str(ro, "line"), area = Str(ro, "area"),
+                        building = Str(ro, "building") ?? "npc_" + e.Key, col = Int(an, "x", 0), row = Int(an, "y", 0),
+                    };
+                    foreach (var q in Objs(ro, "requests"))
+                    {
+                        var qd = new RequestDef { id = Str(q, "id"), needs = Map(Obj(q, "needs")), name = Str(q, "name"), desc = Str(q, "desc") };
+                        var rw = Obj(q, "reward");
+                        if (rw != null)
+                        {
+                            foreach (var x in rw.Get("reveal") as List<object> ?? new List<object>()) if (x is string bk) qd.reward.reveal.Add(bk);
+                            qd.reward.bonus = Map(Obj(rw, "bonus"));
+                        }
+                        var wt = Obj(q, "waits");
+                        if (wt != null) foreach (var w in wt.Entries) if (w.Value is string u) qd.waits.Add(new RequestWait { item = w.Key, until = u });
+                        rd.requests.Add(qd);
+                    }
+                    bal.requesters.Add(rd);
+                }
             // SHRINE (ADR 0007 §1): building + anchor; order + Tributes go onto the regions
             var shrine = Obj(root, "SHRINE");
             var shOrder = new List<string>();
@@ -211,7 +238,10 @@ namespace IdleGrounds.Sim
                         waterOnly = Bool(b, "waterOnly", false), cap = Int(b, "cap", 0),
                         shrine = Bool(b, "shrine", false), ending = Bool(b, "ending", false),
                         onlyArea = b.Has("area") ? Str(b, "area") : null,
+                        requester = Bool(b, "requester", false),
                     };
+                    var sn = Obj(b, "snare");
+                    if (sn != null) d.snare = new SnareConfig { enabled = true, radius = Int(sn, "radius", 4), rateMs = Int(sn, "rateMs", 1000), damage = Int(sn, "damage", 1) };
                     var sz = Obj(b, "size");
                     if (sz != null) { d.sizeW = Int(sz, "w", 3); d.sizeH = Int(sz, "h", 3); }
                     foreach (var r in Objs(b, "recipes"))
@@ -231,7 +261,12 @@ namespace IdleGrounds.Sim
                     var sl = Obj(b, "seal");
                     if (sl != null) d.seal = new SealConfig { enabled = true, cap = Int(sl, "cap", 0) };
                     var gn = Obj(b, "gen");
-                    if (gn != null) d.gen = new GenBuildingConfig { enabled = true, item = Str(gn, "item"), intervalMs = Int(gn, "intervalMs", 0), cap = Int(gn, "cap", 0) };
+                    if (gn != null)
+                    {
+                        d.gen = new GenBuildingConfig { enabled = true, item = Str(gn, "item"), intervalMs = Int(gn, "intervalMs", 0), cap = Int(gn, "cap", 0) };
+                        var rare = Obj(gn, "rare");
+                        if (rare != null) { d.gen.rareItem = Str(rare, "item"); d.gen.rareChance = Num(rare, "chance", 0); }
+                    }
                     var ro = Obj(b, "roster");
                     if (ro != null)
                         d.roster = new RosterConfig
@@ -307,6 +342,7 @@ namespace IdleGrounds.Sim
                         else if (co.Has("quest")) rr.any.Add(new RevealCond { kind = RevealKind.Quest, key = Str(co, "quest") });
                         else if (co.Has("islands")) rr.any.Add(new RevealCond { kind = RevealKind.Islands, count = Int(co, "islands", 2) });
                         else if (co.Has("region")) rr.any.Add(new RevealCond { kind = RevealKind.Region, key = Str(co, "region") });
+                        else if (co.Has("request")) rr.any.Add(new RevealCond { kind = RevealKind.Request, key = Str(co, "request") });
                     }
                     cfg.reveal.Add(rr);
                 }

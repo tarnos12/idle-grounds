@@ -135,6 +135,7 @@ namespace IdleGrounds.Sim
                 Populate(fresh, o);
                 if (savedSchema < 2) MigrateFromV1(fresh, o, cfg);
                 if (savedSchema < 3) MigrateToV3(fresh, cfg);
+                if (savedSchema < 4) MigrateToV4(fresh, cfg);
                 // lastSeen / offlineAwayFrom: absent or null ⇒ null (NaN). Legacy, unused (ADR 0002).
                 fresh.lastSeen = o.Get("lastSeen") is double ls ? ls : double.NaN;
                 fresh.offlineAwayFrom = o.Get("offlineAwayFrom") is double af ? af : double.NaN;
@@ -462,6 +463,17 @@ namespace IdleGrounds.Sim
             DropRefund(area, cfg, refund, (cfg.balance.shrine.col + w / 2.0) * cfg.grid.cell, (cfg.balance.shrine.row + h + 1.5) * cfg.grid.cell);
         }
 
+        /// <summary>
+        /// ADR 0007 Phase 3 (schema 4): requesters arrive. Each owned pre-ADR-0007 perk with a requester successor marks that
+        /// request done ("gifted", recorded in <c>requests.gifted</c>; its bonus is raised to the reward level, never
+        /// lowered). The NPC buildings themselves are inserted at boot (RequesterSystem.EnsurePlaced, nearest free spot).
+        /// </summary>
+        public static void MigrateToV4(GameState s, GameConfig cfg)
+        {
+            cfg.Build();
+            RequesterSystem.GiftLegacyPerks(s, cfg);
+        }
+
         /// <summary>The gate's offerings per item (≤ 2 each, ≤ 6 total); a count-only save attributes from the last item.</summary>
         static ItemCounts LegacyOfferings(JsonObject gate)
         {
@@ -593,11 +605,12 @@ namespace IdleGrounds.Sim
 
             // utility bonuses (ADR 0007): known keys, 1..MaxBonusLevel; the legacy perk record: positive levels
             s.bonuses ??= new ItemCounts();
-            ScrubCounts(s.bonuses, k => Array.IndexOf(BonusKeys, k) >= 0, positiveOnly: true);
+            ScrubCounts(s.bonuses, k => IsBonusKey(k, cfg), positiveOnly: true);
             foreach (var e in s.bonuses) if (e.qty > MaxBonusLevel) e.qty = MaxBonusLevel;
             s.legacyPerks ??= new ItemCounts();
             ScrubCounts(s.legacyPerks, k => k.Length > 0, positiveOnly: true);
             if (!s.ascended) s.endingSeen = false;   // the ending card can only have been seen after ascending
+            SanitizeRequests(s, cfg);
 
             // legacy offline stamps (unused, ADR 0002)
             if (!Finite(s.lastSeen)) s.lastSeen = double.NaN;
@@ -805,6 +818,44 @@ namespace IdleGrounds.Sim
         }
 
         /// <summary>Drop entries whose key fails <paramref name="keep"/> (and non-positive ones when asked).</summary>
+        /// <summary>A known utility bonus key: a retired perk id with a successor, or any bonus a request of this config grants.</summary>
+        static bool IsBonusKey(string k, GameConfig cfg)
+        {
+            if (Array.IndexOf(BonusKeys, k) >= 0) return true;
+            foreach (var rq in cfg.Requesters)
+                foreach (var q in rq.requests)
+                    foreach (var b in q.reward.bonus) if (b.item == k) return true;
+            return false;
+        }
+
+        /// <summary>
+        /// Requester progress (ADR 0007 §4): unknown / duplicate request ids dropped from done, gifted and picks; a pick of a
+        /// finished request cleared; installments only for known, unfinished requests, each item capped at that request's
+        /// need (excess and unknown items dropped). Rewards are not re-applied here (bonuses are saved state).
+        /// </summary>
+        static void SanitizeRequests(GameState s, GameConfig cfg)
+        {
+            var r = s.requests ??= new RequestState();
+            r.done ??= new List<string>(); r.paid ??= new List<RequestPaid>(); r.picked ??= new List<RequestPick>(); r.gifted ??= new List<string>();
+            var seen = new HashSet<string>();
+            r.done.RemoveAll(id => id == null || cfg.Request(id) == null || !seen.Add(id));
+            var seenG = new HashSet<string>();
+            r.gifted.RemoveAll(id => id == null || !r.done.Contains(id) || !seenG.Add(id));
+            var seenP = new HashSet<string>();
+            r.picked.RemoveAll(p => p == null || p.npc == null || cfg.Requester(p.npc) == null || p.id == null
+                                    || cfg.RequestOwner(p.id) != cfg.Requester(p.npc) || r.done.Contains(p.id) || !seenP.Add(p.npc));
+            var seenQ = new HashSet<string>();
+            r.paid.RemoveAll(p => p == null || p.id == null || cfg.Request(p.id) == null || r.done.Contains(p.id) || !seenQ.Add(p.id));
+            foreach (var p in r.paid)
+            {
+                p.paid ??= new ItemCounts();
+                var q = cfg.Request(p.id);
+                p.paid.entries.RemoveAll(e => e == null || e.item == null || !(e.qty > 0) || !q.needs.Exists(n => n.item == e.item));
+                foreach (var e in p.paid) foreach (var n in q.needs) if (n.item == e.item && e.qty > n.qty) e.qty = n.qty;
+            }
+            r.paid.RemoveAll(p => p.paid.Count == 0);
+        }
+
         static void ScrubCounts(ItemCounts c, Func<string, bool> keep, bool positiveOnly)
         {
             c.entries.RemoveAll(e => e == null || e.item == null || !keep(e.item) || (positiveOnly && !(e.qty > 0)));

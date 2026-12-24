@@ -905,6 +905,90 @@
       "unlocked": false,
       "indestructible": true
     },
+    "npc_lin": {
+      "name": "Steward Lin",
+      "icon": "🧑",
+      "cost": {},
+      "size": {
+        "w": 2,
+        "h": 2
+      },
+      "unlocked": false,
+      "indestructible": true,
+      "requester": true
+    },
+    "npc_kang": {
+      "name": "Foreman Kang",
+      "icon": "🧑",
+      "cost": {},
+      "size": {
+        "w": 2,
+        "h": 2
+      },
+      "unlocked": false,
+      "indestructible": true,
+      "requester": true
+    },
+    "npc_jiang": {
+      "name": "Fisher-Hermit Jiang",
+      "icon": "🧑",
+      "cost": {},
+      "size": {
+        "w": 2,
+        "h": 2
+      },
+      "unlocked": false,
+      "indestructible": true,
+      "requester": true
+    },
+    "npc_tian": {
+      "name": "Rice Immortal Tian",
+      "icon": "🧑",
+      "cost": {},
+      "size": {
+        "w": 2,
+        "h": 2
+      },
+      "unlocked": false,
+      "indestructible": true,
+      "requester": true
+    },
+    "npc_qingyun": {
+      "name": "Abbess Qingyun",
+      "icon": "🧑",
+      "cost": {},
+      "size": {
+        "w": 2,
+        "h": 2
+      },
+      "unlocked": false,
+      "indestructible": true,
+      "requester": true
+    },
+    "npc_ouyang": {
+      "name": "Flame Smith Ouyang",
+      "icon": "🧑",
+      "cost": {},
+      "size": {
+        "w": 2,
+        "h": 2
+      },
+      "unlocked": false,
+      "indestructible": true,
+      "requester": true
+    },
+    "npc_xuan": {
+      "name": "Star-Gazer Elder Xuan",
+      "icon": "🧑",
+      "cost": {},
+      "size": {
+        "w": 2,
+        "h": 2
+      },
+      "unlocked": false,
+      "indestructible": true,
+      "requester": true
+    },
     "workbench": {
       "name": "Workbench",
       "icon": "🛠️",
@@ -1536,6 +1620,187 @@
         "speed": 340,
         "carry": 5
       }
+    },
+    "bamboo_nursery": {
+      "name": "Bamboo Nursery",
+      "icon": "🎋",
+      "cost": {
+        "wood": 30,
+        "clay": 20
+      },
+      "unlocked": false,
+      "gen": {
+        "item": "bamboo",
+        "intervalMs": 8000,
+        "cap": 12
+      }
+    },
+    "spirit_snare": {
+      "name": "Spirit Snare",
+      "icon": "🪤",
+      "size": {
+        "w": 1,
+        "h": 1
+      },
+      "anyZone": true,
+      "cost": {
+        "wood": 10,
+        "spirit_essence": 5
+      },
+      "unlocked": false,
+      "snare": {
+        "radius": 4,
+        "rateMs": 1000,
+        "damage": 1
+      }
+    },
+    "deep_shaft": {
+      "name": "Deep Shaft",
+      "icon": "⛏️",
+      "cost": {
+        "wood": 40,
+        "stone": 40,
+        "iron_bar": 5
+      },
+      "unlocked": false,
+      "gen": {
+        "item": "iron_ore",
+        "intervalMs": 8000,
+        "cap": 20
+      }
+    },
+    "blast_forge": {
+      "name": "Blast Forge",
+      "icon": "🔥",
+      "cost": {
+        "stone": 40,
+        "brick": 20,
+        "iron_bar": 10
+      },
+      "unlocked": false,
+      "fuel": true,
+      "size": {
+        "w": 3,
+        "h": 5
+      },
+      "recipes": [
+        {
+          "name": "Iron Bar",
+          "inputs": {
+            "iron_ore": 3,
+            "charcoal": 1
+          },
+          "output": "iron_bar",
+          "outputQty": 3,
+          "timeMs": 6000
+        }
+      ]
+    },
+    "koi_pond": {
+      "name": "Koi Pond",
+      "icon": "🐟",
+      "cost": {
+        "wood": 30,
+        "stone": 20
+      },
+      "unlocked": false,
+      "waterOnly": true,
+      "gen": {
+        "item": "fish",
+        "intervalMs": 6000,
+        "cap": 12
+      }
+    },
+    "spirit_paddy": {
+      "name": "Spirit Paddy",
+      "icon": "🌾",
+      "cost": {
+        "wood": 30,
+        "clay": 20,
+        "water": 10
+      },
+      "unlocked": false,
+      "gen": {
+        "item": "wheat",
+        "intervalMs": 6000,
+        "cap": 24,
+        "rare": {
+          "item": "spirit_herb",
+          "chance": 0.1
+        }
+      }
+    },
+    "elixir_still": {
+      "name": "Elixir Still",
+      "icon": "⚗️",
+      "cost": {
+        "stone": 30,
+        "glass": 10,
+        "iron_bar": 5
+      },
+      "unlocked": false,
+      "recipes": [
+        {
+          "name": "Qi Elixir",
+          "inputs": {
+            "spirit_herb": 2,
+            "spirit_wine": 1
+          },
+          "output": "qi_elixir",
+          "outputQty": 2,
+          "timeMs": 8000
+        }
+      ]
+    },
+    "essence_well": {
+      "name": "Essence Well",
+      "icon": "⛲",
+      "cost": {
+        "stone": 30,
+        "jade": 5
+      },
+      "unlocked": false,
+      "recipes": [
+        {
+          "name": "Spirit Essence",
+          "inputs": {
+            "spirit_herb": 3,
+            "water": 1
+          },
+          "output": "spirit_essence",
+          "outputQty": 2,
+          "timeMs": 6000
+        }
+      ]
+    },
+    "fire_vent": {
+      "name": "Fire Vent",
+      "icon": "🌋",
+      "cost": {
+        "obsidian": 20,
+        "stone": 30
+      },
+      "unlocked": false,
+      "gen": {
+        "item": "firestone",
+        "intervalMs": 10000,
+        "cap": 12
+      }
+    },
+    "star_well": {
+      "name": "Star Well",
+      "icon": "🌠",
+      "cost": {
+        "stone": 40,
+        "glass": 10,
+        "star_fragment": 10
+      },
+      "unlocked": false,
+      "gen": {
+        "item": "star_fragment",
+        "intervalMs": 10000,
+        "cap": 12
+      }
     }
   },
   "DRAGON_STAGES": [
@@ -1734,6 +1999,411 @@
         },
         "pathFrom": "shrine"
       }
+    }
+  },
+  "REQUESTERS": {
+    "lin": {
+      "name": "Steward Lin",
+      "role": "Outer-sect steward",
+      "area": "center",
+      "building": "npc_lin",
+      "anchor": {
+        "x": 36,
+        "y": 28
+      },
+      "line": "The sect grows only as fast as its stores. Bring what you can spare.",
+      "requests": [
+        {
+          "id": "lin_nursery",
+          "needs": {
+            "wood": 60,
+            "plank": 20
+          },
+          "reward": {
+            "reveal": [
+              "bamboo_nursery"
+            ]
+          },
+          "name": "Bamboo Nursery",
+          "desc": "Generator: bamboo every 8 s"
+        },
+        {
+          "id": "lin_snare",
+          "needs": {
+            "spirit_essence": 15,
+            "stone": 30
+          },
+          "reward": {
+            "reveal": [
+              "spirit_snare"
+            ]
+          },
+          "name": "Spirit Snare",
+          "desc": "Strikes a fox in reach once a second"
+        },
+        {
+          "id": "lin_stores",
+          "needs": {
+            "spirit_stone": 10,
+            "cloth": 10,
+            "paper": 20
+          },
+          "reward": {
+            "bonus": {
+              "hands": 1,
+              "storage": 1
+            }
+          },
+          "name": "Deep Pockets",
+          "desc": "+5 carry, Storehouses hold 50 % more",
+          "waits": {
+            "cloth": "farm"
+          }
+        }
+      ]
+    },
+    "kang": {
+      "name": "Foreman Kang",
+      "role": "Mine foreman",
+      "area": "mine",
+      "building": "npc_kang",
+      "anchor": {
+        "x": 30,
+        "y": 12
+      },
+      "line": "The deep veins sing, if you can hear them.",
+      "requests": [
+        {
+          "id": "kang_shaft",
+          "needs": {
+            "iron_ore": 40,
+            "tools": 4
+          },
+          "reward": {
+            "reveal": [
+              "deep_shaft"
+            ]
+          },
+          "name": "Deep Shaft",
+          "desc": "Generator: iron ore every 8 s"
+        },
+        {
+          "id": "kang_auto",
+          "needs": {
+            "stone": 100,
+            "clay": 50
+          },
+          "reward": {
+            "bonus": {
+              "autoboost": 1
+            }
+          },
+          "name": "Keen Automation",
+          "desc": "Every automation takes +1 node per tick"
+        },
+        {
+          "id": "kang_forge",
+          "needs": {
+            "iron_bar": 30,
+            "charcoal": 30
+          },
+          "reward": {
+            "reveal": [
+              "blast_forge"
+            ]
+          },
+          "name": "Blast Forge",
+          "desc": "Burner: iron ore 3 + charcoal 1 -> iron bar 3"
+        }
+      ]
+    },
+    "jiang": {
+      "name": "Fisher-Hermit Jiang",
+      "role": "Hermit angler",
+      "area": "fishing",
+      "building": "npc_jiang",
+      "anchor": {
+        "x": 40,
+        "y": 20
+      },
+      "line": "Patience catches more than any net.",
+      "requests": [
+        {
+          "id": "jiang_auto",
+          "needs": {
+            "fish": 30,
+            "algae": 30
+          },
+          "reward": {
+            "bonus": {
+              "auto_fishing": 2
+            }
+          },
+          "name": "Fishing Automation",
+          "desc": "Automates the koi and algae of this Island"
+        },
+        {
+          "id": "jiang_koi",
+          "needs": {
+            "plank": 30,
+            "rope": 10
+          },
+          "reward": {
+            "reveal": [
+              "koi_pond"
+            ]
+          },
+          "name": "Koi Pond",
+          "desc": "Water-only generator: fish every 6 s",
+          "waits": {
+            "rope": "farm"
+          }
+        },
+        {
+          "id": "jiang_bridges",
+          "needs": {
+            "glass": 15,
+            "spirit_stone": 10
+          },
+          "reward": {
+            "bonus": {
+              "bridge": 1
+            }
+          },
+          "name": "Bridge Blessing",
+          "desc": "Spirit Bridges carry +2 per wisp and send 15 % faster",
+          "waits": {
+            "glass": "farm"
+          }
+        }
+      ]
+    },
+    "tian": {
+      "name": "Rice Immortal Tian",
+      "role": "Rice spirit",
+      "area": "farm",
+      "building": "npc_tian",
+      "anchor": {
+        "x": 45,
+        "y": 20
+      },
+      "line": "Every grain remembers the hand that sowed it.",
+      "requests": [
+        {
+          "id": "tian_paddy",
+          "needs": {
+            "wheat": 60,
+            "water": 30
+          },
+          "reward": {
+            "reveal": [
+              "spirit_paddy"
+            ]
+          },
+          "name": "Spirit Paddy",
+          "desc": "Generator: rice every 6 s, sometimes a spirit herb"
+        },
+        {
+          "id": "tian_fields",
+          "needs": {
+            "flour": 30,
+            "spirit_buns": 10
+          },
+          "reward": {
+            "bonus": {
+              "bounty": 1,
+              "regrow": 1
+            }
+          },
+          "name": "Bountiful Earth",
+          "desc": "Fields and nodes regrow 10 % faster"
+        },
+        {
+          "id": "tian_still",
+          "needs": {
+            "spirit_wine": 10,
+            "spirit_herb": 40
+          },
+          "reward": {
+            "reveal": [
+              "elixir_still"
+            ]
+          },
+          "name": "Elixir Still",
+          "desc": "Converter: spirit herb 2 + spirit wine 1 -> qi elixir 2",
+          "waits": {
+            "spirit_herb": "grove"
+          }
+        }
+      ]
+    },
+    "qingyun": {
+      "name": "Abbess Qingyun",
+      "role": "Grove abbess",
+      "area": "grove",
+      "building": "npc_qingyun",
+      "anchor": {
+        "x": 45,
+        "y": 20
+      },
+      "line": "Herbs and stillness. Bring me either.",
+      "requests": [
+        {
+          "id": "qingyun_auto",
+          "needs": {
+            "spirit_herb": 60,
+            "bamboo": 30
+          },
+          "reward": {
+            "bonus": {
+              "auto_grove": 2
+            }
+          },
+          "name": "Grove Automation",
+          "desc": "Automates the herb bushes and bamboo of this Island"
+        },
+        {
+          "id": "qingyun_hall",
+          "needs": {
+            "robe": 6,
+            "spirit_buns": 20
+          },
+          "reward": {
+            "bonus": {
+              "hall": 1
+            }
+          },
+          "name": "Master's Hall",
+          "desc": "+1 disciple per Pavilion"
+        },
+        {
+          "id": "qingyun_well",
+          "needs": {
+            "qi_elixir": 10,
+            "spirit_jade": 4
+          },
+          "reward": {
+            "reveal": [
+              "essence_well"
+            ]
+          },
+          "name": "Essence Well",
+          "desc": "Converter: spirit herb 3 + water 1 -> spirit essence 2"
+        }
+      ]
+    },
+    "ouyang": {
+      "name": "Flame Smith Ouyang",
+      "role": "Volcano smith",
+      "area": "volcano",
+      "building": "npc_ouyang",
+      "anchor": {
+        "x": 45,
+        "y": 20
+      },
+      "line": "Fire obeys those who feed it well.",
+      "requests": [
+        {
+          "id": "ouyang_auto",
+          "needs": {
+            "obsidian": 30,
+            "firestone": 10
+          },
+          "reward": {
+            "bonus": {
+              "auto_volcano": 2
+            }
+          },
+          "name": "Volcano Automation",
+          "desc": "Automates the obsidian and fire veins of this Island"
+        },
+        {
+          "id": "ouyang_vent",
+          "needs": {
+            "iron_bar": 30,
+            "brick": 40
+          },
+          "reward": {
+            "reveal": [
+              "fire_vent"
+            ]
+          },
+          "name": "Fire Vent",
+          "desc": "Generator: firestone every 10 s"
+        },
+        {
+          "id": "ouyang_fuel",
+          "needs": {
+            "ember_pill": 4,
+            "star_steel": 4
+          },
+          "reward": {
+            "bonus": {
+              "ember": 2
+            }
+          },
+          "name": "Ember Heart",
+          "desc": "Burners use 28 % less fuel",
+          "waits": {
+            "star_steel": "stage:3"
+          }
+        }
+      ]
+    },
+    "xuan": {
+      "name": "Star-Gazer Elder Xuan",
+      "role": "Star-gazer",
+      "area": "celestial",
+      "building": "npc_xuan",
+      "anchor": {
+        "x": 45,
+        "y": 70
+      },
+      "line": "The stars keep their own accounts. Help me read them.",
+      "requests": [
+        {
+          "id": "xuan_well",
+          "needs": {
+            "star_fragment": 40,
+            "glass": 20
+          },
+          "reward": {
+            "reveal": [
+              "star_well"
+            ]
+          },
+          "name": "Star Well",
+          "desc": "Generator: star fragment every 10 s"
+        },
+        {
+          "id": "xuan_auto",
+          "needs": {
+            "moonpetal": 30,
+            "talisman": 4
+          },
+          "reward": {
+            "bonus": {
+              "auto_celestial": 2
+            }
+          },
+          "name": "Celestial Automation",
+          "desc": "Automates the star rocks and moon shrubs of this Island"
+        },
+        {
+          "id": "xuan_gate",
+          "needs": {
+            "star_steel": 10,
+            "spirit_jade": 10
+          },
+          "reward": {
+            "bonus": {
+              "gate": 1
+            }
+          },
+          "name": "Open Heavens",
+          "desc": "The Heavenly Gate costs 25 % less"
+        }
+      ]
     }
   },
   "AUTOMATION_CLICKS": {
@@ -2698,6 +3368,56 @@
     "spirit_bridge": [
       {
         "islands": 2
+      }
+    ],
+    "bamboo_nursery": [
+      {
+        "request": "lin_nursery"
+      }
+    ],
+    "spirit_snare": [
+      {
+        "request": "lin_snare"
+      }
+    ],
+    "deep_shaft": [
+      {
+        "request": "kang_shaft"
+      }
+    ],
+    "blast_forge": [
+      {
+        "request": "kang_forge"
+      }
+    ],
+    "koi_pond": [
+      {
+        "request": "jiang_koi"
+      }
+    ],
+    "spirit_paddy": [
+      {
+        "request": "tian_paddy"
+      }
+    ],
+    "elixir_still": [
+      {
+        "request": "tian_still"
+      }
+    ],
+    "essence_well": [
+      {
+        "request": "qingyun_well"
+      }
+    ],
+    "fire_vent": [
+      {
+        "request": "ouyang_vent"
+      }
+    ],
+    "star_well": [
+      {
+        "request": "xuan_well"
       }
     ]
   },

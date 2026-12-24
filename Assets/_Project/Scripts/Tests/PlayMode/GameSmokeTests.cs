@@ -256,6 +256,45 @@ namespace IdleGrounds.PlayMode.Tests
             Assert.AreEqual(stone, Sim.Hand.Count("stone"), "hand stone");
         }
 
+        // ------------------------------------------------------------------ 5b. requester NPCs (ADR 0007 §4)
+
+        [UnityTest, Timeout(60000)]
+        public IEnumerator Requester_LinStands_MarkerShows_PanelPicks_FeedingCompletes()
+        {
+            var lin = Sim.Requests.NpcBuilding("lin");
+            Assert.IsNotNull(lin, "Steward Lin placed on the Center");
+            yield return null;
+            var bvs = Object.FindFirstObjectByType<BuildingViewSync>();
+            var view = bvs.Find(Center, lin.id);
+            Assert.IsNotNull(view, "NPC view");
+            Assert.IsTrue(view.RealArt, "real NPC art (npc_lin idle strip)");
+            var face = view.GetComponentInChildren<RequesterFaceView>(true);
+            Assert.IsNotNull(face, "Requester face");
+            Assert.IsTrue(face.MarkerShown, "request marker over the head");
+            var bc = Object.FindFirstObjectByType<BuildController>();
+            Assert.IsNotNull(bc.RequestPanel, "RequestPanel wired");
+            bc.OpenRequestPanel(Center, lin);
+            yield return null;
+            Assert.IsTrue(bc.RequestPanelOpen, "Request panel open");
+            Assert.AreEqual(3, bc.RequestPanel.Rows.Count, "three request cards");
+            StringAssert.Contains("Steward Lin", bc.RequestPanel.Hint);
+            bc.RequestPanel.PickRequest("lin_snare");
+            yield return null;
+            Assert.AreEqual("lin_snare", Sim.Requests.Picked("lin"));
+            Assert.AreEqual(RequestRow.Picked, bc.RequestPanel.Rows[1].State);
+            Assert.IsTrue(bc.TryEscape(), "Esc closes the Request panel");
+            Assert.IsFalse(bc.RequestPanelOpen);
+            // feed every remaining item of the snare card (installments) and watch the reward building unlock
+            for (int guard = 0; guard < 40 && !Sim.Requests.IsDone("lin_snare"); guard++)
+            {
+                foreach (var e in Sim.Requests.Remaining("lin_snare")) Sim.Hand.Add(e.item, Mathf.Min(e.qty, Sim.Hand.Space()));
+                for (int k = 0; k < 40; k++) { if (Sim.DropFromHand(Center, (lin.col + 1) * Sim.Config.grid.cell, (lin.row + 1) * Sim.Config.grid.cell, true) == null) break; }
+                yield return null;
+            }
+            Assert.IsTrue(Sim.Requests.IsDone("lin_snare"), "request fulfilled through the NPC");
+            Assert.IsTrue(Sim.IsBuildingUnlocked("spirit_snare"), "Spirit Snare revealed");
+        }
+
         // ------------------------------------------------------------------ 6. island + bridge
 
         [UnityTest, Timeout(60000)]

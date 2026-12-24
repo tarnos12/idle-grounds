@@ -234,7 +234,11 @@ namespace IdleGrounds.Sim
     /// <c>speed</c> = sky wisp px/s, <c>carry</c> = items one sky wisp carries (balance pass 1).</summary>
     [Serializable] public class BridgeConfig { public bool enabled; public int cap = 20; public int rateMs = 1000; public double speed = 170; public int carry = 1; }
     [Serializable] public class SealConfig { public bool enabled; public int cap; }
-    [Serializable] public class GenBuildingConfig { public bool enabled; public string item; public int intervalMs; public int cap; }
+    /// <summary>Generator building: one <c>item</c> per <c>intervalMs</c> up to <c>cap</c> lying around it; <c>rareItem</c> replaces a drop with
+    /// probability <c>rareChance</c> (Spirit Paddy: a spirit herb now and then, ADR 0007 §4).</summary>
+    [Serializable] public class GenBuildingConfig { public bool enabled; public string item; public int intervalMs; public int cap; public string rareItem; public double rareChance; }
+    /// <summary>Spirit Snare (ADR 0007 §4, Steward Lin): strikes the nearest enemy within <c>radius</c> cells of its centre every <c>rateMs</c>.</summary>
+    [Serializable] public class SnareConfig { public bool enabled; public int radius = 4; public int rateMs = 1000; public int damage = 1; }
 
     [Serializable]
     public class RosterConfig
@@ -278,6 +282,9 @@ namespace IdleGrounds.Sim
         public RosterConfig roster = new RosterConfig();
         public GenBuildingConfig gen = new GenBuildingConfig();
         public BridgeConfig bridge = new BridgeConfig();
+        public SnareConfig snare = new SnareConfig();
+        /// <summary>A requester NPC (ADR 0007 §4): fixed, indestructible, never in the build menu; see <see cref="RequesterDef"/>.</summary>
+        public bool requester;
 
         public bool IsConverter => recipes != null && recipes.Count > 0;
     }
@@ -387,13 +394,13 @@ namespace IdleGrounds.Sim
         public QuestTarget target = new QuestTarget();
     }
 
-    public enum RevealKind { Quest, Region, Stage, Islands }
+    public enum RevealKind { Quest, Region, Stage, Islands, Request }
 
     [Serializable]
     public class RevealCond
     {
         public RevealKind kind;
-        public string key;      // quest id / region key (Stage: optional Island that must also be unlocked; null/"" = none)
+        public string key;      // quest id / region key / request id (Stage: optional Island that must also be unlocked; null/"" = none)
         public int stage;
         /// <summary>Islands: revealed once at least this many Islands are unlocked.</summary>
         public int count;
@@ -404,6 +411,47 @@ namespace IdleGrounds.Sim
     {
         public string building;
         public List<RevealCond> any = new List<RevealCond>();
+    }
+
+    /// <summary>A request reward (ADR 0007 §4): buildings revealed (REVEAL {"request": id}) and/or utility bonus levels.</summary>
+    [Serializable]
+    public class RequestRewardDef
+    {
+        /// <summary>Building types this request reveals.</summary>
+        public List<string> reveal = new List<string>();
+        /// <summary>Utility bonus levels it grants (key → level; a level never lowers an owned one). Read via <c>Simulation.Bonus(key)</c>.</summary>
+        public List<ItemQty> bonus = new List<ItemQty>();
+    }
+
+    /// <summary>One item a request waits on before it can be finished (the † requests): <c>until</c> = an Island key
+    /// (open it first) or "stage:N" (the Dragon's stage N).</summary>
+    [Serializable]
+    public class RequestWait { public string item; public string until; }
+
+    /// <summary>One of a requester's 3 requests (ADR 0007 §4).</summary>
+    [Serializable]
+    public class RequestDef
+    {
+        public string id;
+        public List<ItemQty> needs = new List<ItemQty>();
+        public RequestRewardDef reward = new RequestRewardDef();
+        /// <summary>Reward name and one-line description (the panel's reward preview).</summary>
+        public string name, desc;
+        public List<RequestWait> waits = new List<RequestWait>();
+    }
+
+    /// <summary>REQUESTERS (ADR 0007 §4): a pre-placed NPC building on its Island with 3 requests, all open at once.</summary>
+    [Serializable]
+    public class RequesterDef
+    {
+        public string id;
+        public string name, role, line;
+        public string area;
+        /// <summary>Building type of the NPC ("npc_kang"); <see cref="BuildingDef.requester"/>.</summary>
+        public string building;
+        /// <summary>Island-local top-left cell of the footprint (nudged to the nearest free spot when blocked).</summary>
+        public int col, row;
+        public List<RequestDef> requests = new List<RequestDef>();
     }
 
     /// <summary>SHRINE (ADR 0007 §1): the Sky-Bridge Shrine building and where it stands. The order and the
@@ -425,6 +473,8 @@ namespace IdleGrounds.Sim
     {
         /// <summary>SHRINE: the Sky-Bridge Shrine (ADR 0007 §1).</summary>
         public ShrineDef shrine = new ShrineDef();
+        /// <summary>REQUESTERS: the Island NPCs and their requests (ADR 0007 §4), in data order.</summary>
+        public List<RequesterDef> requesters = new List<RequesterDef>();
         // DATA
         public int handCap = 20;
         public int fuelSlots = 6;

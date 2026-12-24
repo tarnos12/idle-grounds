@@ -77,7 +77,7 @@ namespace IdleGrounds.Game
             {
                 bool on = i < n;
                 costs[i].gameObject.SetActive(on);
-                if (on) costs[i].Set(sprites.Item(def.cost[i].item), def.cost[i].qty.ToString());
+                if (on) costs[i].Set(sprites.Item(def.cost[i].item), (GameRunner.Instance != null && GameRunner.Instance.Sim != null ? GameRunner.Instance.Sim.Buildings.CostQty(def, def.cost[i]) : def.cost[i].qty).ToString());
             }
             if (!ApplyArt())
             border.effectColor = Locked ? UiPalette.Line : IsTarget || isNew ? UiPalette.Gold : affordable ? UiPalette.Accent : UiPalette.Line;

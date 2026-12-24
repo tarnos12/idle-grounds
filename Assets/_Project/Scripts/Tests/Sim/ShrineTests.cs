@@ -170,7 +170,7 @@ namespace IdleGrounds.Sim.Tests
 
         // ---------------------------------------------------------------- save schema 3
 
-        static string AsV2(string json) => Regex.Replace(json, "\"schemaVersion\":\\s*3", "\"schemaVersion\":2");
+        static string AsV2(string json) => Regex.Replace(json, "\"schemaVersion\":\\s*" + GameState.SchemaVersion, "\"schemaVersion\":2");
 
         [Test]
         public void SaveV2_GetsTheShrine_NudgesBlockers_KeepsNextTributeInstallments_RefundsTheRest()

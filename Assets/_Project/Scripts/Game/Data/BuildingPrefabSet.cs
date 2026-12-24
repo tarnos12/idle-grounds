@@ -28,6 +28,8 @@ namespace IdleGrounds.Game.Data
         public GameObject heavenlyGate;
         [Tooltip("Sky-Bridge Shrine (ADR 0007): the Island Tribute face.")]
         public GameObject skyShrine;
+        [Tooltip("Requester NPCs (ADR 0007 §4): npc_* buildings with the request marker.")]
+        public GameObject requester;
         [Tooltip("Per-type rows (filled by the editor builder; edit freely).")]
         public List<Entry> entries = new List<Entry>();
 
@@ -51,6 +53,7 @@ namespace IdleGrounds.Game.Data
             if (def.key == "center") return altar;
             if (def.key == "dragon") return dragon;
             if (def.key == ShrineKey) return skyShrine;
+            if (def.requester) return requester;
             if (def.ending) return heavenlyGate;
             if (def.IsConverter) return def.fuel ? burner : converter;
             if (def.key == "storehouse") return storehouse;

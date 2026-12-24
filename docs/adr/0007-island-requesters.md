@@ -102,6 +102,15 @@ or a **utility** (named bonus read via `Requests.Bonus(key)`; "(ex …)" = repla
 | Tribulation Peak · **Tribulation Elder Mo** | immortal_peach 20, jade_shard 40 → utility: **Peak Automation** | tribulation_essence 10, soul_lamp 4 → **Immortal Furnace** (Burner 3×5: tribulation_essence 2 + immortal_peach 1 + soul_lamp 1 → immortal_pill) | immortal_pill 3 ‡, star_fragment 30 †Celestial → utility: blessings +20 %, dragon scales ×1.5 (ex Heaven's Favor) |
 | Celestial Peak · **Star-Gazer Elder Xuan** | star_fragment 40, glass 20 → **Star Well** (generator: star_fragment / 10 s) | moonpetal 30, talisman 4 → utility: **Celestial Automation** | star_steel 10, tribulation_essence 10 → utility: Heavenly Gate cost −25 % |
 
+**Phase 3 (2026-12-24, built for the 7 existing Islands, 21 requests):** NPCs are fixed indestructible 2×2 buildings
+`npc_<id>` (game-data `REQUESTERS`, anchors nudged to the nearest free buildable cell; inserted into old saves at boot),
+real art (Lin / Ouyang idle strips; Kang, Jiang, Tian, Qingyun, Xuan = frame 0 of Creatures-64-001 + code-anim.json,
+Kang / Xuan layers). Right-click feeds the picked card, else the first open card that takes the item. Save schema 4
+(`requests`: done, paid, picked, gifted): an owned pre-ADR perk with a successor marks that request done ("gifted").
+Utility keys: hands, storage, autoboost, auto_<island>, bridge, bounty, regrow, hall, ember (2 levels = 0.85² ≈ −28 % fuel),
+gate. **Interim:** Xuan C takes star_steel 10 + spirit_jade 10 until Phase 4 adds tribulation_essence (islands.json
+`needsNow`). The bot fulfils 5 requests per run (Jiang A, Lin C, Qingyun A, Ouyang A, Xuan C).
+
 13 building rewards, 20 utilities. Dropped perks with no successor: Frugal Frontier, Ascendant Insight, Remembered
 Paths, Legacy Automation (they only made sense with resets).
 

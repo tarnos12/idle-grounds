@@ -317,6 +317,11 @@ namespace IdleGrounds.Game
                 if (build != null) build.OpenShrinePanel(area, b);
                 return true;
             }
+            if (b.built && Sim.Requests.IsRequester(b))     // a requester NPC: the Request panel (ADR 0007 §4)
+            {
+                if (build != null) build.OpenRequestPanel(area, b);
+                return true;
+            }
             if (b.built && def != null && def.ending)     // the Heavenly Gate offers "Ascend to Immortality" (ADR 0007)
             {
                 if (build != null) build.CloseBuildingPanels();
