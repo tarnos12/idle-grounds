@@ -1,6 +1,6 @@
 {
   "title": "Idle Grounds: plan",
-  "updated": "2026-12-25 12:54",
+  "updated": "2026-12-25 13:35",
   "source": "Source of truth: docs/Design/plan.json, edited with tools/plan/set-task.cjs.",
   "statusMeaning": {
     "task": {
@@ -686,10 +686,10 @@
         {
           "title": "Cleanup: unused stele art + Windows build size",
           "detail": "Remove island_unlock_stele_* art (unused since Phase 2); find why the Windows build grew 482 -> 668 MB and trim if safe.",
-          "status": "in-progress",
+          "status": "waiting",
           "size": "S",
           "owner": "Claude",
-          "now": "Sonnet chore agent in bg copy chore1"
+          "blockedBy": "merge"
         }
       ]
     },

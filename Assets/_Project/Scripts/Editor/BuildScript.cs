@@ -116,7 +116,9 @@ namespace IdleGrounds.Editor
         static void Run(BuildTarget target, BuildTargetGroup group, string path)
         {
             var scenes = System.Array.ConvertAll(EditorBuildSettings.scenes, s => s.path);
-            var opts = new BuildPlayerOptions { scenes = scenes, locationPathName = path, target = target, targetGroup = group, options = BuildOptions.None };
+            var opts = new BuildPlayerOptions { scenes = scenes, locationPathName = path, target = target, targetGroup = group, 
+                // lossless LZ4HC on Windows: the generated Island textures stay uncompressed (same pixels), only the files shrink
+                options = target == BuildTarget.StandaloneWindows64 ? BuildOptions.CompressWithLz4HC : BuildOptions.None };
             var report = BuildPipeline.BuildPlayer(opts);
             var s0 = report.summary;
             string msg = $"BuildScript: {target} {s0.result} → {path} ({s0.totalSize / (1024f * 1024f):0.0} MB, {s0.totalTime.TotalSeconds:0}s, {s0.totalErrors} error(s), {s0.totalWarnings} warning(s))";
