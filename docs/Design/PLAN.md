@@ -1,8 +1,8 @@
 # Idle Grounds: plan
 
-Updated 2026-12-24 11:40. Source of truth: docs/Design/plan.json, edited with tools/plan/set-task.cjs. Do not edit PLAN.md by hand: edit plan.json and run `node tools/plan/build-plan.cjs`.
+Updated 2026-12-25 14:14. Source of truth: docs/Design/plan.json, edited with tools/plan/set-task.cjs. Do not edit PLAN.md by hand: edit plan.json and run `node tools/plan/build-plan.cjs`.
 
-**81 of 100 tasks done**, 3 in progress, 0 to do, 4 blocked, 12 waiting.
+**89 of 104 tasks done**, 3 in progress, 0 to do, 4 blocked, 8 waiting.
 
 ## Being worked on now
 
@@ -16,8 +16,8 @@ Updated 2026-12-24 11:40. Source of truth: docs/Design/plan.json, edited with to
 |---|---|---|---|---|
 | M1 | Unity port of the browser game |  | Done | 2 / 2 |
 | M2 | Balance and onboarding |  | Done | 5 / 5 |
-| M2b | Island requesters replace ascension (ADR 0007, accepted) |  | Waiting | 3 / 8 |
-| M3 | 3/4 world look (ADR 0005) |  | In progress | 61 / 71 |
+| M2b | Island requesters replace ascension (ADR 0007, accepted) |  | Waiting | 7 / 8 |
+| M3 | 3/4 world look (ADR 0005) |  | In progress | 65 / 75 |
 | M4 | Art coverage |  | Later | 2 / 4 |
 | M5 | Builds and tech health |  | Waiting | 3 / 3 |
 | M6 | Agent team and background copy |  | In progress | 2 / 2 |
@@ -62,10 +62,10 @@ Replace ascension with optional Island requesters: eleven Islands unlocked in a 
 |---|---|---|---|
 | Done | Island requesters design (ADR 0007) | Accepted 2026-10-12: 11 islands in a fixed order unlocked by tributes at the north Sky-Bridge Shrine; 11 NPCs (one per island) with 3 optional requests each; Heavenly Gate ending. | Claude |
 | Done | Phase 1: remove ascension, perks, vows, offerings; Heavenly Gate ending; save migration | Done 2026-10-12: ascension, Ascension Points, perks, vows, offerings and the run reset removed; Heavenly Gate on Celestial is the ending (free play continues); old saves migrate (perks become bonuses where a requester replaces them). Playthrough bot: 2:12 human pace to the ending. | Claude |
-| Waiting | Phase 2: Sky-Bridge Shrine, fixed unlock order, Celestial moves north, Sky Paths | Replaces the unlock steles; quests retargeted to the new order. | Claude |
-| Waiting | Phase 3: requester NPCs on the 7 existing islands (21 requests) | Request panel, right-click feeding, rewards: new buildings and automation utilities. | Claude |
-| Waiting | Phase 4: 4 new islands (Lotus Marsh, Thunder Crag, Azure Beast Ravine, Tribulation Peak) + their NPCs | Nodes, Azure Wolf, 9 buildings, 12 items, 4 NPCs; placeholder art until delivered. | Claude |
-| Waiting | Phase 5: balance to a ~3 h ending | Playthrough bot: greedy run 2:30-3:30, no-requests run under 4:15. Note 2026-12-08: with 7 Islands the Volcano -> Celestial gap is 42-45 min (rule 8-30) and mid-run auto/hand is ~5x (seed 2 4.96); the 4 new Islands (Phase 4) fill this stretch - re-check all gaps + the ratio then. | Claude |
+| Done | Phase 2: Sky-Bridge Shrine, fixed unlock order, Celestial moves north, Sky Paths | Replaces the unlock steles; quests retargeted to the new order. | Claude |
+| Done | Phase 3: requester NPCs on the 7 existing islands (21 requests) | Request panel, right-click feeding, rewards: new buildings and automation utilities. | Claude |
+| Done | Phase 4: 4 new islands (Lotus Marsh, Thunder Crag, Azure Beast Ravine, Tribulation Peak) + their NPCs | Nodes, Azure Wolf, 9 buildings, 12 items, 4 NPCs; placeholder art until delivered. | Claude |
+| Done | Phase 5: balance to a ~3 h ending | Playthrough bot: greedy run 2:30-3:30, no-requests run under 4:15. Note 2026-12-08: with 7 Islands the Volcano -> Celestial gap is 42-45 min (rule 8-30) and mid-run auto/hand is ~5x (seed 2 4.96); the 4 new Islands (Phase 4) fill this stretch - re-check all gaps + the ratio then. | Claude |
 | Waiting | Art for the shrine, NPCs and 4 new islands (ART-SPEC §3.7, 144 files) | P1 shrine + 7 NPC sprites first, then the new island tilesets, buildings and items. | Artist |
 | Done | Fix the flaky PlayMode test Logistics_WispLaunches_ConverterCompletes | The first converter batch takes 20.5 s of game time but the test waits only 18 s; it fails before and after phase 1. | Claude |
 
@@ -148,6 +148,10 @@ Give every Island the agreed 3/4 look: cliff walls, side faces, hanging undersid
 | Done | Apply in-house pixel fixes: 6 nodes + fox, boar, wolf | Owner pick 2026-11-09 (nodes_finish = use our fixes). Apply the prepared candidates (bamboo 1x1/2x2, reed bed 1x1/2x2, bone heap, soul vine leaves, fox 98 px, boar, wolf 33 px), integrate the ones whose islands exist (bamboo, fox, boar), check in Play; rest validated as previews. | Claude |
 | Done | Fishing: fish and algae only in the drawn pond, same pace | Owner pick 2026-11-09 (fish_zone = pond_zone). Spawn fish/algae and the Algae Farm water rule only on pond cells; rebalance spawn targets so the fishing pace stays the same (playthrough bot before/after). | Claude |
 | Waiting | Auto tiles AT2: built islands (ground, overlays, paths, side walls) | Owner note 2026-11-09: auto tiles for each island. AT1 (4 future islands) is done; AT2 requests the sheets for the 7 built islands per ART-SPEC 3.10, then the builder switches them over after review. | Claude |
+| Done | New Islands look pass (Lotus, Thunder, Ravine, Tribulation) | Phase 4 ground is rough: blocky overlay patches at zoom-out, marsh water is a plain rectangle, Immortal Furnace uses the Pill Furnace icon. In-game art reviewer + art fixes in a bg copy. | Claude |
+| Done | Cleanup: unused stele art + Windows build size | Remove island_unlock_stele_* art (unused since Phase 2); find why the Windows build grew 482 -> 668 MB and trim if safe. | Claude |
+| Done | Wire side-face sheets on Lotus, Thunder, Tribulation coasts | AT1 side-face sheets show only in the autotile preview, not on those Islands coasts (found in AT2 Center review 2026-12-25). | Claude |
+| Done | Pale blocky ground rim beside coast on Thunder + Tribulation | A light rectangular band of base ground runs just inside the side face on the E/W coasts (seen in side1 shots 2026-12-25); should blend with the auto-tile ground. | Claude |
 
 ## M4: Art coverage. Later
 

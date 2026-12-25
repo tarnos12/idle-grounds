@@ -5,6 +5,8 @@ commit, git fetch first) live in `CLAUDE.md` — not repeated here.
 
 ## ▶ NEXT SESSION: start here
 
+**2026-12-25 in-game art reviewer (bg/at2b):** Islands-082 (Center path + plaza redo) **rejected** - seam bands fixed, but both read as flat grey surfaces in play; warm cobbles stay. Paving rule fixed (ART-SPEC 6.54 §3.10.7); waiting on ChatGPT for `Islands-083`, then Mine-Celestial (`-076`..`-081`). Integrate paths by keeping the curved geometry (dual grid turns the spurs into staircases).
+
 **2026-12-25 orchestrator: bg/rim1 merged** (Thunder/Tribulation full cells now draw the delivered auto-tile ground; rim gone). Islands-082 (Center path/plaza redo) arrived 14:23, review running in task copy at2b.
 
 **2026-12-25 rim1 (bg/rim1, awaiting merge):** pale blocky coast rim fixed. Cause: Thunder / Tribulation full ground cells still drew the generated placeholder strip (`ground_32x32_19f`, the Rule Tile interior rules were never swapped to the auto-sheet fills), while the curved coast cells drew the delivered blob fill. Both now use F0-F2 of the delivered auto ground sheet (`EnsureFillVariety` + menu World/Redraw Phase 4 Island Ground; Lotus / Ravine already matched). **Visible change: Thunder's base ground is now darker slate and Tribulation's pale lavender-grey (the delivered sheet colours).** Gate: compile 0, sim 202/202, EditMode AutoTile|Island|Dressing|Coast 55/55; shots in the task copy `Logs/bg/before`, `Logs/bg/after`. Next: merge `origin/bg/rim1`.
@@ -269,6 +271,7 @@ the active scene after MCP editor work.
 
 ## Last session summary
 
+- 2026-12-25: in-game art reviewer (bg/at2b): Islands-082 reviewed (files + Play): path and plaza rejected, repair `Islands-083` requested with a paving rule; no game change; ART-SPEC v6.54 + Drive mirror, evidence in Drive `feedback/`.
 - 2026-12-24: feature builder (bg/phase3): ADR 0007 Phase 3 - requester NPCs on the 7 Islands, 21 requests, Request panel, save schema 4, bot fulfils 5 requests (see the top entry).
 - 2026-12-24: feature builder (bg/phase2): ADR 0007 Phase 2 - Sky-Bridge Shrine + fixed Tribute order + Celestial north + Sky Paths (see the top entry).
 - 2026-11-30: in-game art reviewer (bg/l1r3): L1R3 (Layers-64-007/-008) reviewed: 6 files accepted, 11 finished in-house (see the top entry); ART-SPEC v6.51 + Drive mirror; plan task Layers L1R3 done.
