@@ -5,6 +5,8 @@ commit, git fetch first) live in `CLAUDE.md` — not repeated here.
 
 ## ▶ NEXT SESSION: start here
 
+**2026-12-25 orchestrator: bg/at2r merged** (Center ground/meadow/sidewall auto tiles live; path+plaza rejected, fix request Islands-082 on Drive; sim 202/202). New task: side-face sheets on Lotus/Thunder/Tribulation coasts. Cleanup agent chore1 still running.
+
 **2026-12-25 art intake (branch `bg/at2r`, NOT merged): AT2 Center (Islands-075) reviewed.** Ground + meadow + side faces accepted and in game on the Center (meadow at 55 % opacity, replaces macro patches); path + plaza rejected (seam rule painted as straight strips), current composed path kept; repair = `Islands-082`, ART-SPEC §3.10.6 (v6.53, mirrored to Drive). Sim 202/202, EditMode AutoTile|Island|Dressing 55/55; Integrate Incoming Art 0 changes. Found: the AT1 side-face sheets (Lotus / Thunder / Tribulation) are only used by the preview, not by the curved coasts. Next: merge `origin/bg/at2r`, wait for `-076` (Mine) / `-082`.
 
 **2026-12-25:** Islands-075 (AT2, Center) arrived on Drive; in-game art reviewer running in task copy at2r. Cleanup agent (stele art + Windows build size) in task copy chore1.
