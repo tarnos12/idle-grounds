@@ -1,6 +1,6 @@
 {
   "title": "Idle Grounds: plan",
-  "updated": "2026-12-25 13:36",
+  "updated": "2026-12-25 13:37",
   "source": "Source of truth: docs/Design/plan.json, edited with tools/plan/set-task.cjs.",
   "statusMeaning": {
     "task": {
@@ -693,9 +693,10 @@
         {
           "title": "Wire side-face sheets on Lotus, Thunder, Tribulation coasts",
           "detail": "AT1 side-face sheets show only in the autotile preview, not on those Islands coasts (found in AT2 Center review 2026-12-25).",
-          "status": "next",
+          "status": "in-progress",
           "size": "S",
-          "owner": "Claude"
+          "owner": "Claude",
+          "now": "Sonnet agent wiring coast side faces in bg copy side1"
         }
       ]
     },
