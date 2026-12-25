@@ -5,6 +5,8 @@ commit, git fetch first) live in `CLAUDE.md` — not repeated here.
 
 ## ▶ NEXT SESSION: start here
 
+**2026-12-25 side1 (bg/side1, awaiting merge):** the AT1 side-face sheets now draw on the Lotus / Thunder / Tribulation curved coasts (`CoastCurves.AutoSideBiomes`; these biomes have no 32-px side art, so they had no W / E face before). Ravine has no `_auto_sidewall` sheet and keeps its old sidewall art. Only those 3 prefabs + coast_edge atlases changed. Gate: compile 0, sim 202/202, EditMode AutoTile|Island|Dressing 55/55; before/after shots in the task copy `Logs/bg/before`, `Logs/bg/after`. Seen, pre-existing: Thunder / Tribulation coasts have a blocky paler ground rim beside the face (no edge lip art for them). Next: merge `origin/bg/side1`.
+
 **2026-12-25 orchestrator: bg/chore1 merged** (stele art gone; Windows build LZ4HC 668 -> 117 MB on disk; cause = uncompressed generated Island textures, veil halos ~268 MB - BC7/tiled halos would cut runtime memory). Playthrough_IsDeterministic timeout raised to 600 s (took 177.7 s vs 180 s limit). Next: side-face sheets on Lotus/Thunder/Tribulation coasts; Islands-082 path/plaza fix (ChatGPT); owner answer phase4_tributes.
 
 **2026-12-25 orchestrator: bg/at2r merged** (Center ground/meadow/sidewall auto tiles live; path+plaza rejected, fix request Islands-082 on Drive; sim 202/202). New task: side-face sheets on Lotus/Thunder/Tribulation coasts. Cleanup agent chore1 still running.

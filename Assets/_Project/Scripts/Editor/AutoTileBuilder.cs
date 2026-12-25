@@ -19,6 +19,7 @@ namespace IdleGrounds.Editor
     /// ArtIntake.Integrate copies a delivered sheet over its same-named placeholder, so the Tile assets show the real art with no
     /// code change (sprite names / ids are the same grid either way).</para>
     /// Of the built Islands (batch AT2) only the Center is switched over: ground + meadow sheets, side faces via CoastCurves (path / plaza sheets rejected).
+    /// CoastCurves also draws the Lotus / Thunder / Tribulation side sheets on their coasts.
     /// </summary>
     public static class AutoTileBuilder
     {

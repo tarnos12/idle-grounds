@@ -45,6 +45,8 @@ namespace IdleGrounds.Editor
         const int BlurR = 4, BlurPasses = 3;    // ~4.5-cell Gaussian: corners become arcs of 4-8+ cells
         const float SquareMargin = 2f;          // the field stays land up to 2 cells around the play square (rounded)
         const int SideWidth = 18;               // delivered W / E face width (px; Islands-038 widened 11 -> 18)
+        /// <summary>Biomes whose curved coast takes its W / E faces from the delivered §3.10 side sheet (the Ravine has none).</summary>
+        static readonly string[] AutoSideBiomes = { "center", "lotus", "thunder", "tribulation" };
         const int SideGrassCol = 17;            // grass column of the W face (E: 31 - this)
         const int NarrowWidth = 11;             // Islands-052 sidewall_round face width (px)
         const int ProfileOverhang = 4;          // Islands-052 coast_edge_profile rows that lie outside the coast line
@@ -866,10 +868,11 @@ namespace IdleGrounds.Editor
                 if (side != null && (sh != 32 || sw < 64)) side = null;
             }
             // §3.10.3 / AT2: one continuous 128-row side face (W = columns 0-31, E = 32-63) replaces the 32-px pieces on the
-            // Center; its row 127 flows into row 0, so it is sampled by the world pixel row modulo 128
+            // AutoSideBiomes (AT2 Center; AT1 Lotus / Thunder / Tribulation, which have no 32-px side art at all); its row 127
+            // flows into row 0, so it is sampled by the world pixel row modulo 128
             Color32[] auto = null;
             int aw = 0;
-            if (biome == "center")
+            if (System.Array.IndexOf(AutoSideBiomes, biome) >= 0)
             {
                 auto = ReadPng(AutoTileBuilder.IncomingDir + AutoTileBuilder.SideName(biome), out aw, out int ah);
                 if (auto != null && (aw != 64 || ah != 128)) auto = null;
@@ -933,7 +936,7 @@ namespace IdleGrounds.Editor
                             }
                         }
                         // ---- side face (sky pixels only)
-                        if (side != null && !land)
+                        if ((side != null || auto != null) && !land)
                         {
                             int dl = 0, dr = 0;
                             for (int d = 1; d <= SideWidth && (dl == 0 || dr == 0); d++)
