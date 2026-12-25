@@ -1,6 +1,6 @@
 {
   "title": "Idle Grounds: plan",
-  "updated": "2026-12-24 15:51",
+  "updated": "2026-12-25 12:54",
   "source": "Source of truth: docs/Design/plan.json, edited with tools/plan/set-task.cjs.",
   "statusMeaning": {
     "task": {
@@ -671,10 +671,10 @@
         {
           "title": "Auto tiles AT2: built islands (ground, overlays, paths, side walls)",
           "detail": "Owner note 2026-11-09: auto tiles for each island. AT1 (4 future islands) is done; AT2 requests the sheets for the 7 built islands per ART-SPEC 3.10, then the builder switches them over after review.",
-          "status": "waiting",
+          "status": "in-progress",
           "size": "L",
           "owner": "Claude",
-          "blockedBy": "waiting on ChatGPT: AT2 request (Islands-075..081, 33 sheets, Center first) is in ART-SPEC 3.10.5 and on Drive"
+          "now": "In-game art reviewer checking Islands-075 (Center) in bg copy at2r"
         },
         {
           "title": "New Islands look pass (Lotus, Thunder, Ravine, Tribulation)",
@@ -682,6 +682,14 @@
           "status": "done",
           "size": "M",
           "owner": "Claude"
+        },
+        {
+          "title": "Cleanup: unused stele art + Windows build size",
+          "detail": "Remove island_unlock_stele_* art (unused since Phase 2); find why the Windows build grew 482 -> 668 MB and trim if safe.",
+          "status": "in-progress",
+          "size": "S",
+          "owner": "Claude",
+          "now": "Sonnet chore agent in bg copy chore1"
         }
       ]
     },

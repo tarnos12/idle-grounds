@@ -5,6 +5,8 @@ commit, git fetch first) live in `CLAUDE.md` — not repeated here.
 
 ## ▶ NEXT SESSION: start here
 
+**2026-12-25:** Islands-075 (AT2, Center) arrived on Drive; in-game art reviewer running in task copy at2r. Cleanup agent (stele art + Windows build size) in task copy chore1.
+
 **2026-12-24 orchestrator: ADR 0007 Phases 2-5 DONE and merged.** Phase 3 (7 requester NPCs, 21 requests) and Phase 4 (4 new Islands, 4 NPCs, 33 requests total, save schema 5) merged; look4 merged (soft overlay regions, organic Lotus pond; the AT1 sheets ARE the accepted ChatGPT art - the loud teal/lime at zoom-out is the delivered palette). Phase 5 closed on the Phase 4 bot data: greedy 3:12-3:19, no-requests 3:09, expert 2:25, Island gaps 9-24.5 min, auto/hand 6.7x. **Milestone gate on 4f42a24:** EditMode 316/317 (1 skip), PlayMode 27/27, sim 202/202; builds OK - Windows 668 MB (was 482; check size), WebGL 33 MB in D:/WORK/Unity/idle-grounds-bg/Builds/ (not smoke-launched). **Next:** owner answer on Hub question phase4_tributes; AT2 auto tiles for the 7 built Islands (waiting on ChatGPT); Immortal Furnace art; remove unused stele art; Windows build size check.
 
 
