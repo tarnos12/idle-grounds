@@ -325,6 +325,11 @@ namespace IdleGrounds.Editor
                 g = new[] { auto[16].sprite, auto[17].sprite, auto[18].sprite };
             if (g.Length < 3) return;
             var fill = new[] { g[0], g[1], g[2] };
+            // Phase 4: the Rule Tiles made before the delivery still draw the placeholder strip in their interior rules, which
+            // CoastRuleTile never swaps (it only re-picks among fill sprites), so point those rules at the fills
+            if (g != delivered && System.Array.IndexOf(NewIslandsBuilder.Keys, key) >= 0)
+                foreach (var path in new[] { GroundTilePath(key), CoastTilePath(key) })
+                    ReplaceSprites(path, Frames(GroundPath(key)), fill);
             foreach (var path in new[] { GroundTilePath(key), CoastTilePath(key) })
             {
                 if (!File.Exists(path)) continue;
@@ -337,6 +342,24 @@ namespace IdleGrounds.Editor
                 EditorUtility.SetDirty(t);
             }
             AssetDatabase.SaveAssets();
+        }
+
+        static void ReplaceSprites(string tilePath, Sprite[] from, Sprite[] to)
+        {
+            var t = AssetDatabase.LoadAssetAtPath<RuleTile>(tilePath);
+            if (t == null || from.Length < to.Length) return;
+            bool dirty = false;
+            void Swap(ref Sprite s)
+            {
+                int i = System.Array.IndexOf(from, s);
+                if (s == null || i < 0 || i >= to.Length || to[i] == s) return;
+                s = to[i];
+                dirty = true;
+            }
+            Swap(ref t.m_DefaultSprite);
+            foreach (var r in t.m_TilingRules)
+                for (int i = 0; i < r.m_Sprites.Length; i++) Swap(ref r.m_Sprites[i]);
+            if (dirty) EditorUtility.SetDirty(t);
         }
 
         /// <summary>The coast blob tile as a <see cref="IdleGrounds.Game.CoastRuleTile"/>. An older plain RuleTile asset is

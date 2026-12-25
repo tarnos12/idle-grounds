@@ -12,15 +12,15 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 141495f650add3c429d5d259b8ee55e1, type: 3}
   m_Name: RuleTile_tribulation_ground
   m_EditorClassIdentifier: IdleGrounds.Game::IdleGrounds.Game.CoastRuleTile
-  m_DefaultSprite: {fileID: 8780879638491769647, guid: f5b8bfa5967b39b4bacbbcf1649f9251, type: 3}
+  m_DefaultSprite: {fileID: -7640931438892886803, guid: cc87708b13ef34b4abc25518ce83422f, type: 3}
   m_DefaultGameObject: {fileID: 0}
   m_DefaultColliderType: 0
   m_TilingRules:
   - m_Id: 0
     m_Sprites:
-    - {fileID: 8780879638491769647, guid: f5b8bfa5967b39b4bacbbcf1649f9251, type: 3}
-    - {fileID: 683291341, guid: f5b8bfa5967b39b4bacbbcf1649f9251, type: 3}
-    - {fileID: 796906066, guid: f5b8bfa5967b39b4bacbbcf1649f9251, type: 3}
+    - {fileID: -7640931438892886803, guid: cc87708b13ef34b4abc25518ce83422f, type: 3}
+    - {fileID: -7799809754610050810, guid: cc87708b13ef34b4abc25518ce83422f, type: 3}
+    - {fileID: 5171670719796732665, guid: cc87708b13ef34b4abc25518ce83422f, type: 3}
     m_GameObject: {fileID: 0}
     m_MinAnimationSpeed: 1
     m_MaxAnimationSpeed: 1

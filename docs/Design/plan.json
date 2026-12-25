@@ -1,6 +1,6 @@
 {
   "title": "Idle Grounds: plan",
-  "updated": "2026-12-25 14:01",
+  "updated": "2026-12-25 14:05",
   "source": "Source of truth: docs/Design/plan.json, edited with tools/plan/set-task.cjs.",
   "statusMeaning": {
     "task": {
@@ -700,10 +700,9 @@
         {
           "title": "Pale blocky ground rim beside coast on Thunder + Tribulation",
           "detail": "A light rectangular band of base ground runs just inside the side face on the E/W coasts (seen in side1 shots 2026-12-25); should blend with the auto-tile ground.",
-          "status": "in-progress",
+          "status": "done",
           "size": "S",
-          "owner": "Claude",
-          "now": "Sonnet agent fixing coast ground rim in bg copy rim1"
+          "owner": "Claude"
         }
       ]
     },
