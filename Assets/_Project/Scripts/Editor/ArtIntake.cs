@@ -434,6 +434,8 @@ namespace IdleGrounds.Editor
                 "island_underside_vines_3q", "island_underside_lavadrip_3q" })
                 used.Add(k);
             used.Add("island_fishing_ice_edge");          // ice shelf along the pond shore (IslandDressingBuilder.EnsurePond; ART-SPEC §3.8)
+            foreach (var k in new[] { "island_center_auto_ground", "island_center_auto_meadow", "island_center_auto_sidewall" })
+                used.Add(k);                             // AT2 Center sheets (AutoTileBuilder / CoastCurves)
             foreach (var k in IslandDecor.AllKeys()) used.Add(k);     // per-Island decor (island-decor.json; IslandCoastBuilder.BuildBoundary)
             if (IslandsBuilder.UseSkyDepthTexture) used.Add("sky_depth");
 

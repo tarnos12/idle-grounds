@@ -1424,6 +1424,8 @@ namespace IdleGrounds.Editor
             return r;
         }
 
+        const float MeadowAlpha = 0.55f;
+
         /// <summary>
         /// ART-SPEC §3.10.3 auto tiles (ADR 0007 Phase 4 Islands): the biome's water sheet on its Region's water zone (Lotus Marsh)
         /// and its overlay sheet (grass / grit / earth) in low-frequency noise clusters of 2 x 2 cells on interior land, as dual-grid
@@ -1481,7 +1483,10 @@ namespace IdleGrounds.Editor
             SmoothMask(cells, 3);
             cells.IntersectWith(allowed);
             cells = DropSmall(cells, 40);
-            AutoTileBuilder.BuildDisplay(root, biome, overlay, cells);
+            var overlayMap = AutoTileBuilder.BuildDisplay(root, biome, overlay, cells);
+            // AT2: the Center meadow is two palette steps off the lawn and read as camouflage at far zoom (like the old macro
+            // patches before MacroStrength); let the lawn show through
+            if (overlayMap != null && overlay == "meadow") overlayMap.color = new Color(1f, 1f, 1f, MeadowAlpha);
             return true;
         }
 

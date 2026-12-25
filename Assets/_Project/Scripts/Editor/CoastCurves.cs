@@ -865,6 +865,16 @@ namespace IdleGrounds.Editor
                 wf = new[] { 0 }; ef = new[] { 1 };
                 if (side != null && (sh != 32 || sw < 64)) side = null;
             }
+            // §3.10.3 / AT2: one continuous 128-row side face (W = columns 0-31, E = 32-63) replaces the 32-px pieces on the
+            // Center; its row 127 flows into row 0, so it is sampled by the world pixel row modulo 128
+            Color32[] auto = null;
+            int aw = 0;
+            if (biome == "center")
+            {
+                auto = ReadPng(AutoTileBuilder.IncomingDir + AutoTileBuilder.SideName(biome), out aw, out int ah);
+                if (auto != null && (aw != 64 || ah != 128)) auto = null;
+                if (auto != null) sideN = null;
+            }
             var cellsSet = new HashSet<Vector2Int>();
             foreach (var c in map.geo.Keys)
                 for (int dx = -1; dx <= 1; dx++) for (int dy = -1; dy <= 1; dy++) cellsSet.Add(new Vector2Int(c.x + dx, c.y + dy));
@@ -956,7 +966,7 @@ namespace IdleGrounds.Editor
                                 var frs = east ? ef : wf;
                                 int vk = (int)(Hash(FloorDiv(gy), east ? 1 : 0, vseed) % (uint)frs.Length);
                                 int col = east ? 31 - SideGrassCol + s : SideGrassCol - s;
-                                cc = side[Mod(gy) * sw + frs[vk] * 32 + col];
+                                cc = auto != null ? auto[(gy & 127) * aw + (east ? 32 : 0) + col] : side[Mod(gy) * sw + frs[vk] * 32 + col];
                             }
                             if (cc.a == 0) continue;
                             if (east) cc = new Color32((byte)(cc.r * SideEastShade.r), (byte)(cc.g * SideEastShade.g), (byte)(cc.b * SideEastShade.b), cc.a);
