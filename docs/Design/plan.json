@@ -1,6 +1,6 @@
 {
   "title": "Idle Grounds: plan",
-  "updated": "2026-12-25 13:49",
+  "updated": "2026-12-25 14:01",
   "source": "Source of truth: docs/Design/plan.json, edited with tools/plan/set-task.cjs.",
   "statusMeaning": {
     "task": {
@@ -671,10 +671,10 @@
         {
           "title": "Auto tiles AT2: built islands (ground, overlays, paths, side walls)",
           "detail": "Owner note 2026-11-09: auto tiles for each island. AT1 (4 future islands) is done; AT2 requests the sheets for the 7 built islands per ART-SPEC 3.10, then the builder switches them over after review.",
-          "status": "waiting",
+          "status": "in-progress",
           "size": "L",
           "owner": "Claude",
-          "blockedBy": "Center reviewed (3 accepted, path + plaza rejected); waiting for ChatGPT: Islands-082 repair and -076 Mine"
+          "now": "In-game art reviewer checking Islands-082 (Center path/plaza redo) in bg copy at2b"
         },
         {
           "title": "New Islands look pass (Lotus, Thunder, Ravine, Tribulation)",
