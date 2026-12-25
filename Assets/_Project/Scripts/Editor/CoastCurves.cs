@@ -608,7 +608,15 @@ namespace IdleGrounds.Editor
             if (blob == null) return null;
             int interior = System.Array.IndexOf(IslandArtBuilder.BlobMasks(), 255);
             int nf = fill != null && fh == 32 ? Mathf.Max(1, fw / 32) : 0;
-            Color32 Fill(int v, int x, int y) => nf > 0 ? fill[y * fw + (v % nf) * 32 + x] : blob[y * bw + interior * 32 + x];
+            // the curved cells must take the same fill as the full cells beside them (IslandArtBuilder.EnsureFillVariety): a Phase 4
+            // Island without a ground_fill sheet takes F0-F2 of its auto-tile ground sheet (the bottom row), not the blob interior
+            Color32[] auto = null;
+            int aw = 0, ah = 0;
+            if (nf == 0 && System.Array.IndexOf(NewIslandsBuilder.Keys, biome) >= 0)
+                auto = ReadPng(AutoTileBuilder.SheetPath(biome, "ground"), out aw, out ah);
+            if (auto != null && (aw != 128 || ah != 160)) auto = null;
+            Color32 Fill(int v, int x, int y) => auto != null ? auto[y * aw + (v % 3) * 32 + x]
+                : nf > 0 ? fill[y * fw + (v % nf) * 32 + x] : blob[y * bw + interior * 32 + x];
             Color32 r1 = blob[(31 - 3) * bw + 16], r2 = blob[(31 - 4) * bw + 16];
             var pieces = new List<Piece>();
             foreach (long key in keys)
@@ -636,6 +644,36 @@ namespace IdleGrounds.Editor
                 if (tiles.TryGetValue($"g{g:X7}_{v}", out var t)) res[key] = t;
             }
             return res;
+        }
+
+        /// <summary>Brings the ground of the Phase 4 Island prefabs up to date with the delivered sheets: fill sprites of the
+        /// ground / coast Rule Tiles and the curved-cell atlases (same tile names, coasts and dressing untouched).</summary>
+        [MenuItem("Idle Grounds/World/Redraw Phase 4 Island Ground")]
+        public static void RedrawPhase4Ground()
+        {
+            foreach (var biome in NewIslandsBuilder.Keys)
+            {
+                // Lotus / Ravine have a delivered ground_fill sheet and already match
+                if (File.Exists($"{Inc}island_{biome}_ground_fill_32x32_3f.png")) continue;
+                IslandArtBuilder.EnsureFillVariety(biome);
+                string path = $"Assets/_Project/Prefabs/Islands/Generated/Island_{biome}.prefab";
+                var go = AssetDatabase.LoadAssetAtPath<GameObject>(path);
+                var isl = go != null ? go.GetComponent<Island>() : null;
+                if (isl == null || isl.coast == null) { Debug.LogError("[IdleGrounds] No coast on Island prefab " + biome); continue; }
+                var keys = new HashSet<long>();
+                foreach (var p in isl.coast.cellBounds.allPositionsWithin)
+                    if (isl.coast.GetTile(p) is CoastShapeTile st && st.name.Length == 10)
+                        keys.Add(((long)st.geo << 2) | (long)(st.name[9] - '0'));
+                if (keys.Count == 0) { Debug.LogError("[IdleGrounds] No curved coast cells on " + biome); continue; }
+                EnsureGround(biome, keys);
+                var root = PrefabUtility.LoadPrefabContents(path);
+                var edit = root.GetComponent<Island>();
+                edit.coast.RefreshAllTiles();
+                if (edit.tilemap != null) edit.tilemap.RefreshAllTiles();
+                PrefabUtility.SaveAsPrefabAsset(root, path);
+                PrefabUtility.UnloadPrefabContents(root);
+                Debug.Log($"[IdleGrounds] curved coast ground redrawn: {biome}, {keys.Count} tiles");
+            }
         }
 
         // ------------------------------------------------------------------ walls

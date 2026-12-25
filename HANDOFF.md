@@ -5,6 +5,8 @@ commit, git fetch first) live in `CLAUDE.md` — not repeated here.
 
 ## ▶ NEXT SESSION: start here
 
+**2026-12-25 rim1 (bg/rim1, awaiting merge):** pale blocky coast rim fixed. Cause: Thunder / Tribulation full ground cells still drew the generated placeholder strip (`ground_32x32_19f`, the Rule Tile interior rules were never swapped to the auto-sheet fills), while the curved coast cells drew the delivered blob fill. Both now use F0-F2 of the delivered auto ground sheet (`EnsureFillVariety` + menu World/Redraw Phase 4 Island Ground; Lotus / Ravine already matched). **Visible change: Thunder's base ground is now darker slate and Tribulation's pale lavender-grey (the delivered sheet colours).** Gate: compile 0, sim 202/202, EditMode AutoTile|Island|Dressing|Coast 55/55; shots in the task copy `Logs/bg/before`, `Logs/bg/after`. Next: merge `origin/bg/rim1`.
+
 **2026-12-25 orchestrator: bg/side1 merged** (coast side faces on Lotus/Thunder/Tribulation; Ravine keeps old sidewall art - no auto sheet). New task: pale blocky ground rim beside the coast on Thunder + Tribulation.
 
 **2026-12-25 side1 (bg/side1, awaiting merge):** the AT1 side-face sheets now draw on the Lotus / Thunder / Tribulation curved coasts (`CoastCurves.AutoSideBiomes`; these biomes have no 32-px side art, so they had no W / E face before). Ravine has no `_auto_sidewall` sheet and keeps its old sidewall art. Only those 3 prefabs + coast_edge atlases changed. Gate: compile 0, sim 202/202, EditMode AutoTile|Island|Dressing 55/55; before/after shots in the task copy `Logs/bg/before`, `Logs/bg/after`. Seen, pre-existing: Thunder / Tribulation coasts have a blocky paler ground rim beside the face (no edge lip art for them). Next: merge `origin/bg/side1`.
