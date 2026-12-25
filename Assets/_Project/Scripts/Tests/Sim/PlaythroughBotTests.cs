@@ -181,7 +181,7 @@ namespace IdleGrounds.Sim.Tests
             Assert.LessOrEqual(bot.EndedAt, 3.5 * Hour);
         }
 
-        [Test, Category("Slow")]   // ~1–2 min in the Editor; filter out with the Slow category for quick runs
+        [Test, Category("Slow"), Timeout(600000)]   // ~3 min in the Editor with 11 Islands (two runs); filter out with the Slow category
         public void Playthrough_IsDeterministic()
         {
             var a = Play(99, testMode: true, human: true);

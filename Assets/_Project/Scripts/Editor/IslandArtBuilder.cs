@@ -12,7 +12,7 @@ namespace IdleGrounds.Editor
     /// under the exact ART-SPEC §3 file names and layouts so the real art drops in by REPLACING the PNG
     /// (same size / frame order): ground + cliff strips become Rule Tiles, the sky gradient + 3 cloud
     /// strips + peaks feed the <see cref="IdleGrounds.Game.ParallaxLayer"/>s, plus underside rocks, base
-    /// mist, the veil fog, unlock stele frames, the qi trail and the three bridge states.
+    /// mist, the veil fog, the qi trail and the three bridge states.
     /// <see cref="EnsureArt"/> only writes MISSING files (real art is never overwritten);
     /// "Regenerate Placeholder Art" overwrites everything. All sprites: 32 px per unit (1 cell).
     /// </summary>
@@ -84,9 +84,6 @@ namespace IdleGrounds.Editor
         public const string UndersideStalactite = IslandDir + "/island_underside_stalactite_96x160.png";
         public const string BaseMist = IslandDir + "/island_base_mist_128x64.png";          // placeholder-only (no spec row)
         public const string VeilMist = IslandDir + "/island_veil_mist_256x256_4f.png";
-        public const string SteleLocked = IslandDir + "/island_unlock_stele_locked.png";
-        public const string StelePartial = IslandDir + "/island_unlock_stele_partial.png";
-        public const string SteleReady = IslandDir + "/island_unlock_stele_ready_64x96_4f.png";
         public const string SkyGradient = SkyDir + "/sky_gradient_512x1024.png";
         public const string CloudsFar = SkyDir + "/sky_clouds_far_1024x256.png";
         public const string CloudsMid = SkyDir + "/sky_clouds_mid_1024x256.png";
@@ -141,9 +138,6 @@ namespace IdleGrounds.Editor
             Make(UndersideStalactite, force, () => Underside(96, 160, 7, 0.55f), 1, 96, Pivot.TopCenter, true, false);
             Make(BaseMist, force, () => Puff(128, 64, new Color(0.93f, 0.95f, 1f), 0.75f, 3), 1, 128, Pivot.Center, false, false);
             Make(VeilMist, force, Veil, 4, 256, Pivot.Center, false, true);
-            Make(SteleLocked, force, () => Stele(0, 0f), 1, 64, Pivot.BottomCenter, true, false);
-            Make(StelePartial, force, () => Stele(1, 0.5f), 1, 64, Pivot.BottomCenter, true, false);
-            Make(SteleReady, force, SteleReadyStrip, 4, 64, Pivot.BottomCenter, true, false);
             Make(SkyGradient, force, Gradient, 1, 512, Pivot.Center, false, false);
             Make(CloudsFar, force, () => Clouds(11, 26, 0.55f, 0.35f, new Color(0.80f, 0.87f, 0.93f), new Color(0.62f, 0.70f, 0.80f), 0.78f), 1, 1024, Pivot.Center, false, true);
             Make(CloudsMid, force, () => Clouds(23, 16, 0.85f, 0.45f, new Color(0.92f, 0.94f, 0.98f), new Color(0.66f, 0.62f, 0.76f), 0.70f), 1, 1024, Pivot.Center, false, true);
@@ -776,63 +770,6 @@ namespace IdleGrounds.Editor
                         if (n < 0.33f) a *= 0.6f;                 // a few holes
                         t.SetPixel(f * S + x, y, A(Shade(fog, 0.85f + n * 0.25f), a));
                     }
-            t.Apply();
-            return t;
-        }
-
-        // ------------------------------------------------------------------ stele
-
-        static void DrawStele(Texture2D t, int ox, int state, float glow)
-        {
-            const int W = 64, H = 96;
-            var stone = new Color(0.55f, 0.56f, 0.58f);
-            var gold = new Color(1f, 0.78f, 0.25f);
-            for (int y = 0; y < H; y++)
-                for (int x = 0; x < W; x++)
-                {
-                    Color? c = null;
-                    if (y < 10 && x >= 4 && x < 60) c = Shade(stone, 0.7f + (y == 9 ? 0.2f : 0f));                // plinth
-                    else if (y >= 10 && x >= 12 && x < 52)
-                    {
-                        int top = 88 - (int)(Mathf.Pow(Mathf.Abs(x - 31.5f) / 20f, 2f) * 8f);                     // rounded top
-                        if (y <= top)
-                        {
-                            float n = (Hash(x, y, 3) - 0.5f) * 0.1f;
-                            c = Shade(stone, 1f + n - (x - 12) * 0.006f);
-                            if (x == 12 || x == 51 || y == top) c = Shade(stone, 0.55f);
-                            bool groove = (y == 30 || y == 50 || y == 70) && x > 18 && x < 46 || (x == 22 || x == 41) && y > 26 && y < 76;
-                            if (groove)
-                            {
-                                bool lit = state == 2 || (state == 1 && y < 50);
-                                c = lit ? Color.Lerp(Shade(stone, 0.6f), gold, 0.6f + 0.4f * glow) : Shade(stone, 0.6f);
-                            }
-                            if (state == 0 && x >= 29 && x <= 34 && y > 20 && y < 80) c = new Color(0.78f, 0.15f, 0.12f);   // red talisman strip
-                            if (state == 0 && x >= 27 && x <= 36 && y >= 46 && y <= 54 && (x == 27 || x == 36 || y == 46 || y == 54)) c = new Color(0.25f, 0.25f, 0.28f); // lock glyph
-                        }
-                    }
-                    if (c.HasValue) t.SetPixel(ox + x, y, c.Value);
-                    else if (state == 2 && glow > 0)
-                    {
-                        // soft gold aura around the tablet
-                        float dx = Mathf.Max(0, Mathf.Max(12 - x, x - 51)), dy = Mathf.Max(0, y - 88);
-                        float d = Mathf.Sqrt(dx * dx + dy * dy);
-                        if (y >= 10 && d < 8) t.SetPixel(ox + x, y, A(gold, (1 - d / 8f) * 0.45f * glow));
-                    }
-                }
-        }
-
-        static Texture2D Stele(int state, float glow)
-        {
-            var t = NewTex(64, 96);
-            DrawStele(t, 0, state, glow);
-            t.Apply();
-            return t;
-        }
-
-        static Texture2D SteleReadyStrip()
-        {
-            var t = NewTex(64 * 4, 96);
-            for (int f = 0; f < 4; f++) DrawStele(t, f * 64, 2, 0.5f + 0.5f * Mathf.Sin(f / 4f * Mathf.PI * 2f));
             t.Apply();
             return t;
         }

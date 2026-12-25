@@ -5,9 +5,12 @@ commit, git fetch first) live in `CLAUDE.md` — not repeated here.
 
 ## ▶ NEXT SESSION: start here
 
+**2026-12-25 orchestrator: bg/chore1 merged** (stele art gone; Windows build LZ4HC 668 -> 117 MB on disk; cause = uncompressed generated Island textures, veil halos ~268 MB - BC7/tiled halos would cut runtime memory). Playthrough_IsDeterministic timeout raised to 600 s (took 177.7 s vs 180 s limit). Next: side-face sheets on Lotus/Thunder/Tribulation coasts; Islands-082 path/plaza fix (ChatGPT); owner answer phase4_tributes.
+
 **2026-12-25 orchestrator: bg/at2r merged** (Center ground/meadow/sidewall auto tiles live; path+plaza rejected, fix request Islands-082 on Drive; sim 202/202). New task: side-face sheets on Lotus/Thunder/Tribulation coasts. Cleanup agent chore1 still running.
 
 **2026-12-25 art intake (branch `bg/at2r`, NOT merged): AT2 Center (Islands-075) reviewed.** Ground + meadow + side faces accepted and in game on the Center (meadow at 55 % opacity, replaces macro patches); path + plaza rejected (seam rule painted as straight strips), current composed path kept; repair = `Islands-082`, ART-SPEC §3.10.6 (v6.53, mirrored to Drive). Sim 202/202, EditMode AutoTile|Island|Dressing 55/55; Integrate Incoming Art 0 changes. Found: the AT1 side-face sheets (Lotus / Thunder / Tribulation) are only used by the preview, not by the curved coasts. Next: merge `origin/bg/at2r`, wait for `-076` (Mine) / `-082`.
+**2026-12-25 chore1 (bg/chore1, awaiting merge):** unused `island_unlock_stele_*` art + its placeholder generator code removed (intake-log entries kept so pull.js does not re-import them). Windows build 668 -> 117 MB on disk: the player is now built with LZ4HC (lossless). Cause of the 482 -> 668 growth: uncompressed generated Island textures (veil halos about 268 MB across 11 Islands, then veil masks and coast strips); runtime memory is unchanged, and BC7 or tiling the halos is the follow-up if wanted. Gate: compile OK, sim 202/202, EditMode 315/317 (1 skip; `Playthrough_IsDeterministic` hit its 180 s timeout, passes alone in 177.7 s - raise the timeout). The new build was not launched.
 
 **2026-12-25:** Islands-075 (AT2, Center) arrived on Drive; in-game art reviewer running in task copy at2r. Cleanup agent (stele art + Windows build size) in task copy chore1.
 
