@@ -1,6 +1,6 @@
 # Idle Grounds: plan
 
-Updated 2026-12-25 14:14. Source of truth: docs/Design/plan.json, edited with tools/plan/set-task.cjs. Do not edit PLAN.md by hand: edit plan.json and run `node tools/plan/build-plan.cjs`.
+Updated 2026-12-25 14:16. Source of truth: docs/Design/plan.json, edited with tools/plan/set-task.cjs. Do not edit PLAN.md by hand: edit plan.json and run `node tools/plan/build-plan.cjs`.
 
 **89 of 104 tasks done**, 3 in progress, 0 to do, 4 blocked, 8 waiting.
 

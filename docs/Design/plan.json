@@ -1,6 +1,6 @@
 {
   "title": "Idle Grounds: plan",
-  "updated": "2026-12-25 14:14",
+  "updated": "2026-12-25 14:16",
   "source": "Source of truth: docs/Design/plan.json, edited with tools/plan/set-task.cjs.",
   "statusMeaning": {
     "task": {
@@ -674,7 +674,7 @@
           "status": "waiting",
           "size": "L",
           "owner": "Claude",
-          "blockedBy": "ChatGPT: Center path/plaza repair Islands-083, then Islands-076..081"
+          "blockedBy": "ChatGPT: Islands-083 (Center path/plaza, paving rule) and 076..081"
         },
         {
           "title": "New Islands look pass (Lotus, Thunder, Ravine, Tribulation)",
