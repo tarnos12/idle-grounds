@@ -18,7 +18,7 @@ namespace IdleGrounds.Editor
     /// in <c>Art/Islands/AutoTiles/</c>, made once from the template alpha (<c>docs/art/reference/autotile/</c>) tinted per terrain.
     /// ArtIntake.Integrate copies a delivered sheet over its same-named placeholder, so the Tile assets show the real art with no
     /// code change (sprite names / ids are the same grid either way).</para>
-    /// Built Islands are not switched over (batch AT2); the Islands-071..074 Islands use it when they are built (ADR 0007 Phase 6).
+    /// Of the built Islands (batch AT2) only the Center is switched over: ground + meadow sheets, side faces via CoastCurves (path / plaza sheets rejected).
     /// </summary>
     public static class AutoTileBuilder
     {
@@ -45,6 +45,8 @@ namespace IdleGrounds.Editor
 
         public static readonly SheetDef[] Sheets =
         {
+            new SheetDef("center", "ground", new Color32(134, 179, 74, 255)),
+            new SheetDef("center", "meadow", new Color32(79, 122, 47, 255)),
             new SheetDef("lotus", "ground", new Color32(79, 122, 58, 255)),
             new SheetDef("lotus", "grass", new Color32(112, 156, 60, 255)),
             new SheetDef("lotus", "water", new Color32(63, 127, 154, 255)),
@@ -68,7 +70,7 @@ namespace IdleGrounds.Editor
             ("tribulation", new Color32(84, 116, 98, 255), new Color32(111, 165, 138, 255)),
         };
 
-        static readonly string[] Overlays = { "grass", "grit", "earth" };
+        static readonly string[] Overlays = { "grass", "grit", "earth", "meadow" };
 
         /// <summary>§3.10.3 layer orders on the Ground sorting layer: ground 0 (fill slot), overlays 1 (Macro slot), water 3, path 4.</summary>
         public static int DefaultOrder(string terrain) =>
