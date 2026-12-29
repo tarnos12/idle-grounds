@@ -5,7 +5,7 @@ commit, git fetch first) live in `CLAUDE.md` — not repeated here.
 
 ## ▶ NEXT SESSION: start here
 
-**2026-12-30, running:** Islands-083 (Center path/plaza, v6.54 paving rule) arrived and is in review on `bg/at2c`; veil-halo texture memory + a muted Windows build smoke test on `bg/tex1`. Merge both when they report, then remove the task copies.
+**2026-12-30, running:** Islands-083 reviewed and rejected (visible 32 px grid, caused by our own paving rule); the game keeps its cobbles; ART-SPEC v6.55 §3.10.8 asks for two seamless 128x128 paving textures (Islands-084). Bug found: `CoreLoopBuilder.ApplyWorldSortingLayers` puts the Island drop shadows on `Ground`, darkening the 7 built Islands; fix on `bg/layer1`. Texture memory + muted Windows smoke test on `bg/tex1`. Merge both when they report, then remove the task copies.
 
 **2026-12-25 orchestrator: bg/at2b merged** (Islands-082 rejected: path flat grey, plaza grey slab, diagonal paths staircase; ART-SPEC v6.54 §3.10.7 paving rule, Islands-083 requested on Drive; Center keeps warm cobbles). Waiting on ChatGPT for 083 and 076..081.
 

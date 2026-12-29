@@ -1,6 +1,6 @@
 {
   "title": "Idle Grounds: plan",
-  "updated": "2026-12-29 23:08",
+  "updated": "2026-12-29 23:46",
   "source": "Source of truth: docs/Design/plan.json, edited with tools/plan/set-task.cjs.",
   "statusMeaning": {
     "task": {
@@ -671,10 +671,10 @@
         {
           "title": "Auto tiles AT2: built islands (ground, overlays, paths, side walls)",
           "detail": "Owner note 2026-11-09: auto tiles for each island. AT1 (4 future islands) is done; AT2 requests the sheets for the 7 built islands per ART-SPEC 3.10, then the builder switches them over after review.",
-          "status": "in-progress",
+          "status": "waiting",
           "size": "L",
           "owner": "Claude",
-          "now": "Reviewing ChatGPT's third Center path/plaza (Islands-083) in game"
+          "blockedBy": "ChatGPT: Islands-084 (seamless Center paving) and 076..081"
         },
         {
           "title": "New Islands look pass (Lotus, Thunder, Ravine, Tribulation)",
@@ -711,6 +711,14 @@
           "size": "M",
           "owner": "Claude",
           "now": "Measuring textures and preparing a muted launch option"
+        },
+        {
+          "title": "Island drop shadows darken the 7 built Islands",
+          "detail": "Shadow tilemaps are drawn on the Ground layer over the land instead of on Sky below it (since 2026-12-24/25), so the grass is about 20% too dark. Fix ApplyWorldSortingLayers, the scene overrides and the prefabs, and add a guard test.",
+          "status": "in-progress",
+          "size": "S",
+          "owner": "Claude",
+          "now": "Putting the shadows back below the land"
         }
       ]
     },
