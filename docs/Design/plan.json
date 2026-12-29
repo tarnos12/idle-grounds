@@ -1,6 +1,6 @@
 {
   "title": "Idle Grounds: plan",
-  "updated": "2026-12-25 14:16",
+  "updated": "2026-12-29 23:08",
   "source": "Source of truth: docs/Design/plan.json, edited with tools/plan/set-task.cjs.",
   "statusMeaning": {
     "task": {
@@ -671,10 +671,10 @@
         {
           "title": "Auto tiles AT2: built islands (ground, overlays, paths, side walls)",
           "detail": "Owner note 2026-11-09: auto tiles for each island. AT1 (4 future islands) is done; AT2 requests the sheets for the 7 built islands per ART-SPEC 3.10, then the builder switches them over after review.",
-          "status": "waiting",
+          "status": "in-progress",
           "size": "L",
           "owner": "Claude",
-          "blockedBy": "ChatGPT: Islands-083 (Center path/plaza, paving rule) and 076..081"
+          "now": "Reviewing ChatGPT's third Center path/plaza (Islands-083) in game"
         },
         {
           "title": "New Islands look pass (Lotus, Thunder, Ravine, Tribulation)",
@@ -703,6 +703,14 @@
           "status": "done",
           "size": "S",
           "owner": "Claude"
+        },
+        {
+          "title": "Texture memory + muted build smoke test",
+          "detail": "Shrink the uncompressed Island veil halo textures (~268 MB) without a visible change, add a -mute launch option, then start the Windows build muted with its own save folder and check it boots.",
+          "status": "in-progress",
+          "size": "M",
+          "owner": "Claude",
+          "now": "Measuring textures and preparing a muted launch option"
         }
       ]
     },

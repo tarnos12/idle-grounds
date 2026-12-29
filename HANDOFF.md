@@ -5,6 +5,8 @@ commit, git fetch first) live in `CLAUDE.md` — not repeated here.
 
 ## ▶ NEXT SESSION: start here
 
+**2026-12-30, running:** Islands-083 (Center path/plaza, v6.54 paving rule) arrived and is in review on `bg/at2c`; veil-halo texture memory + a muted Windows build smoke test on `bg/tex1`. Merge both when they report, then remove the task copies.
+
 **2026-12-25 orchestrator: bg/at2b merged** (Islands-082 rejected: path flat grey, plaza grey slab, diagonal paths staircase; ART-SPEC v6.54 §3.10.7 paving rule, Islands-083 requested on Drive; Center keeps warm cobbles). Waiting on ChatGPT for 083 and 076..081.
 
 **2026-12-25 in-game art reviewer (bg/at2b):** Islands-082 (Center path + plaza redo) **rejected** - seam bands fixed, but both read as flat grey surfaces in play; warm cobbles stay. Paving rule fixed (ART-SPEC 6.54 §3.10.7); waiting on ChatGPT for `Islands-083`, then Mine-Celestial (`-076`..`-081`). Integrate paths by keeping the curved geometry (dual grid turns the spurs into staircases).
