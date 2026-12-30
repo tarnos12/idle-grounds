@@ -1,8 +1,8 @@
 # Idle Grounds: plan
 
-Updated 2026-12-30 00:29. Source of truth: docs/Design/plan.json, edited with tools/plan/set-task.cjs. Do not edit PLAN.md by hand: edit plan.json and run `node tools/plan/build-plan.cjs`.
+Updated 2026-12-30 00:39. Source of truth: docs/Design/plan.json, edited with tools/plan/set-task.cjs. Do not edit PLAN.md by hand: edit plan.json and run `node tools/plan/build-plan.cjs`.
 
-**90 of 106 tasks done**, 4 in progress, 0 to do, 4 blocked, 8 waiting.
+**91 of 107 tasks done**, 3 in progress, 0 to do, 4 blocked, 8 waiting.
 
 ## Being worked on now
 
@@ -10,7 +10,6 @@ Updated 2026-12-30 00:29. Source of truth: docs/Design/plan.json, edited with to
 - **M3** Designer team visual pass: find and fix what makes the game look off: Batch A done; waiting for your answers (batch B) and sending the art request (batch C)
 - **M3** Art redo: dragon_stir@64, icicle underside, snowfall loop (Creatures-64-007 / Islands-066 / FX-009 rejections): Islands-070 accepted in game 2026-10-27 (v6.32)
 - **M3** Art redo: icicle underside (Islands-066 / -068 rejections; dragon_stir + snowfall passed in v6.26): Islands-070 accepted in game 2026-10-27 (v6.32)
-- **M3** Texture memory + muted build smoke test: Measuring textures and preparing a muted launch option
 - **M7** Owner tests APK round 2: APK round 2 on Drive
 
 | # | Milestone | Gate | Status | Tasks done |
@@ -18,7 +17,7 @@ Updated 2026-12-30 00:29. Source of truth: docs/Design/plan.json, edited with to
 | M1 | Unity port of the browser game |  | Done | 2 / 2 |
 | M2 | Balance and onboarding |  | Done | 5 / 5 |
 | M2b | Island requesters replace ascension (ADR 0007, accepted) |  | Waiting | 7 / 8 |
-| M3 | 3/4 world look (ADR 0005) |  | In progress | 66 / 77 |
+| M3 | 3/4 world look (ADR 0005) |  | In progress | 67 / 78 |
 | M4 | Art coverage |  | Later | 2 / 4 |
 | M5 | Builds and tech health |  | Waiting | 3 / 3 |
 | M6 | Agent team and background copy |  | In progress | 2 / 2 |
@@ -153,8 +152,9 @@ Give every Island the agreed 3/4 look: cliff walls, side faces, hanging undersid
 | Done | Cleanup: unused stele art + Windows build size | Remove island_unlock_stele_* art (unused since Phase 2); find why the Windows build grew 482 -> 668 MB and trim if safe. | Claude |
 | Done | Wire side-face sheets on Lotus, Thunder, Tribulation coasts | AT1 side-face sheets show only in the autotile preview, not on those Islands coasts (found in AT2 Center review 2026-12-25). | Claude |
 | Done | Pale blocky ground rim beside coast on Thunder + Tribulation | A light rectangular band of base ground runs just inside the side face on the E/W coasts (seen in side1 shots 2026-12-25); should blend with the auto-tile ground. | Claude |
-| In progress | Texture memory + muted build smoke test **(NOW)** | Shrink the uncompressed Island veil halo textures (~268 MB) without a visible change, add a -mute launch option, then start the Windows build muted with its own save folder and check it boots. | Claude |
+| Done | Texture memory + muted build smoke test | Shrink the uncompressed Island veil halo textures (~268 MB) without a visible change, add a -mute launch option, then start the Windows build muted with its own save folder and check it boots. | Claude |
 | Done | Island drop shadows darken the 7 built Islands | Shadow tilemaps are drawn on the Ground layer over the land instead of on Sky below it (since 2026-12-24/25), so the grass is about 20% too dark. Fix ApplyWorldSortingLayers, the scene overrides and the prefabs, and add a guard test. | Claude |
+| Later | Give tied ground patch layers a fixed draw order | Dressing/Auto_* ties with Macro (order 1) and Value with Ground (order 0), so patches can swap on Lotus, Ravine, Tribulation and Volcano. Set explicit orders and add a test. | Claude |
 
 ## M4: Art coverage. Later
 

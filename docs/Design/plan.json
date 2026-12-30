@@ -1,6 +1,6 @@
 {
   "title": "Idle Grounds: plan",
-  "updated": "2026-12-30 00:29",
+  "updated": "2026-12-30 00:39",
   "source": "Source of truth: docs/Design/plan.json, edited with tools/plan/set-task.cjs.",
   "statusMeaning": {
     "task": {
@@ -707,15 +707,21 @@
         {
           "title": "Texture memory + muted build smoke test",
           "detail": "Shrink the uncompressed Island veil halo textures (~268 MB) without a visible change, add a -mute launch option, then start the Windows build muted with its own save folder and check it boots.",
-          "status": "in-progress",
+          "status": "done",
           "size": "M",
-          "owner": "Claude",
-          "now": "Measuring textures and preparing a muted launch option"
+          "owner": "Claude"
         },
         {
           "title": "Island drop shadows darken the 7 built Islands",
           "detail": "Shadow tilemaps are drawn on the Ground layer over the land instead of on Sky below it (since 2026-12-24/25), so the grass is about 20% too dark. Fix ApplyWorldSortingLayers, the scene overrides and the prefabs, and add a guard test.",
           "status": "done",
+          "size": "S",
+          "owner": "Claude"
+        },
+        {
+          "title": "Give tied ground patch layers a fixed draw order",
+          "detail": "Dressing/Auto_* ties with Macro (order 1) and Value with Ground (order 0), so patches can swap on Lotus, Ravine, Tribulation and Volcano. Set explicit orders and add a test.",
+          "status": "later",
           "size": "S",
           "owner": "Claude"
         }
