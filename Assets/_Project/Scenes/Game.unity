@@ -9319,33 +9319,9 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
-    - target: {fileID: 943534191822863323, guid: 677c1e5582f9443439030a94166da448, type: 3}
-      propertyPath: m_SortingLayer
-      value: 1
-      objectReference: {fileID: 0}
-    - target: {fileID: 943534191822863323, guid: 677c1e5582f9443439030a94166da448, type: 3}
-      propertyPath: m_SortingLayerID
-      value: 521662635
-      objectReference: {fileID: 0}
     - target: {fileID: 3957371963013996353, guid: 677c1e5582f9443439030a94166da448, type: 3}
       propertyPath: m_Name
       value: Island_fishing
-      objectReference: {fileID: 0}
-    - target: {fileID: 4272696938725933309, guid: 677c1e5582f9443439030a94166da448, type: 3}
-      propertyPath: m_SortingLayer
-      value: 1
-      objectReference: {fileID: 0}
-    - target: {fileID: 4272696938725933309, guid: 677c1e5582f9443439030a94166da448, type: 3}
-      propertyPath: m_SortingLayerID
-      value: 521662635
-      objectReference: {fileID: 0}
-    - target: {fileID: 8602745305128625355, guid: 677c1e5582f9443439030a94166da448, type: 3}
-      propertyPath: m_SortingLayer
-      value: 1
-      objectReference: {fileID: 0}
-    - target: {fileID: 8602745305128625355, guid: 677c1e5582f9443439030a94166da448, type: 3}
-      propertyPath: m_SortingLayerID
-      value: 521662635
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -9363,14 +9339,6 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 1180419382}
     m_Modifications:
-    - target: {fileID: 2490111694157897102, guid: 17c47c36ce5610f4585b0112e7242ad5, type: 3}
-      propertyPath: m_SortingLayer
-      value: 1
-      objectReference: {fileID: 0}
-    - target: {fileID: 2490111694157897102, guid: 17c47c36ce5610f4585b0112e7242ad5, type: 3}
-      propertyPath: m_SortingLayerID
-      value: 521662635
-      objectReference: {fileID: 0}
     - target: {fileID: 6470188971099786018, guid: 17c47c36ce5610f4585b0112e7242ad5, type: 3}
       propertyPath: m_Name
       value: Island_center
@@ -9415,19 +9383,11 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
-    - target: {fileID: 7824166361519650909, guid: 17c47c36ce5610f4585b0112e7242ad5, type: 3}
+    - target: {fileID: 0}
       propertyPath: m_SortingLayer
       value: 1
       objectReference: {fileID: 0}
-    - target: {fileID: 7824166361519650909, guid: 17c47c36ce5610f4585b0112e7242ad5, type: 3}
-      propertyPath: m_SortingLayerID
-      value: 521662635
-      objectReference: {fileID: 0}
-    - target: {fileID: 8937662049378132653, guid: 17c47c36ce5610f4585b0112e7242ad5, type: 3}
-      propertyPath: m_SortingLayer
-      value: 1
-      objectReference: {fileID: 0}
-    - target: {fileID: 8937662049378132653, guid: 17c47c36ce5610f4585b0112e7242ad5, type: 3}
+    - target: {fileID: 0}
       propertyPath: m_SortingLayerID
       value: 521662635
       objectReference: {fileID: 0}
@@ -9447,22 +9407,6 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 1180419382}
     m_Modifications:
-    - target: {fileID: 270740125267588255, guid: 854ec5b509920364999b8831daffa91b, type: 3}
-      propertyPath: m_SortingLayer
-      value: 1
-      objectReference: {fileID: 0}
-    - target: {fileID: 270740125267588255, guid: 854ec5b509920364999b8831daffa91b, type: 3}
-      propertyPath: m_SortingLayerID
-      value: 521662635
-      objectReference: {fileID: 0}
-    - target: {fileID: 4384387252178731982, guid: 854ec5b509920364999b8831daffa91b, type: 3}
-      propertyPath: m_SortingLayer
-      value: 1
-      objectReference: {fileID: 0}
-    - target: {fileID: 4384387252178731982, guid: 854ec5b509920364999b8831daffa91b, type: 3}
-      propertyPath: m_SortingLayerID
-      value: 521662635
-      objectReference: {fileID: 0}
     - target: {fileID: 5062380827760842871, guid: 854ec5b509920364999b8831daffa91b, type: 3}
       propertyPath: m_LocalPosition.x
       value: -44
@@ -9502,14 +9446,6 @@ PrefabInstance:
     - target: {fileID: 5062380827760842871, guid: 854ec5b509920364999b8831daffa91b, type: 3}
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 6920314645645887264, guid: 854ec5b509920364999b8831daffa91b, type: 3}
-      propertyPath: m_SortingLayer
-      value: 1
-      objectReference: {fileID: 0}
-    - target: {fileID: 6920314645645887264, guid: 854ec5b509920364999b8831daffa91b, type: 3}
-      propertyPath: m_SortingLayerID
-      value: 521662635
       objectReference: {fileID: 0}
     - target: {fileID: 8657117693358287963, guid: 854ec5b509920364999b8831daffa91b, type: 3}
       propertyPath: m_Name
@@ -9665,30 +9601,6 @@ PrefabInstance:
       propertyPath: m_Name
       value: Island_celestial
       objectReference: {fileID: 0}
-    - target: {fileID: 3747070696590809857, guid: 11049ac0d1ad568429c140c0f8f7a353, type: 3}
-      propertyPath: m_SortingLayer
-      value: 1
-      objectReference: {fileID: 0}
-    - target: {fileID: 3747070696590809857, guid: 11049ac0d1ad568429c140c0f8f7a353, type: 3}
-      propertyPath: m_SortingLayerID
-      value: 521662635
-      objectReference: {fileID: 0}
-    - target: {fileID: 3968794169051510464, guid: 11049ac0d1ad568429c140c0f8f7a353, type: 3}
-      propertyPath: m_SortingLayer
-      value: 1
-      objectReference: {fileID: 0}
-    - target: {fileID: 3968794169051510464, guid: 11049ac0d1ad568429c140c0f8f7a353, type: 3}
-      propertyPath: m_SortingLayerID
-      value: 521662635
-      objectReference: {fileID: 0}
-    - target: {fileID: 4927400902744282420, guid: 11049ac0d1ad568429c140c0f8f7a353, type: 3}
-      propertyPath: m_SortingLayer
-      value: 1
-      objectReference: {fileID: 0}
-    - target: {fileID: 4927400902744282420, guid: 11049ac0d1ad568429c140c0f8f7a353, type: 3}
-      propertyPath: m_SortingLayerID
-      value: 521662635
-      objectReference: {fileID: 0}
     - target: {fileID: 8815035815306382821, guid: 11049ac0d1ad568429c140c0f8f7a353, type: 3}
       propertyPath: m_LocalPosition.x
       value: 123
@@ -9748,30 +9660,6 @@ PrefabInstance:
     - target: {fileID: 2027154730433591679, guid: 226a95ca2cc139846bf06a3af1c34bde, type: 3}
       propertyPath: m_Name
       value: Island_mine
-      objectReference: {fileID: 0}
-    - target: {fileID: 2991721725657803761, guid: 226a95ca2cc139846bf06a3af1c34bde, type: 3}
-      propertyPath: m_SortingLayer
-      value: 1
-      objectReference: {fileID: 0}
-    - target: {fileID: 2991721725657803761, guid: 226a95ca2cc139846bf06a3af1c34bde, type: 3}
-      propertyPath: m_SortingLayerID
-      value: 521662635
-      objectReference: {fileID: 0}
-    - target: {fileID: 3378012977705715428, guid: 226a95ca2cc139846bf06a3af1c34bde, type: 3}
-      propertyPath: m_SortingLayer
-      value: 1
-      objectReference: {fileID: 0}
-    - target: {fileID: 3378012977705715428, guid: 226a95ca2cc139846bf06a3af1c34bde, type: 3}
-      propertyPath: m_SortingLayerID
-      value: 521662635
-      objectReference: {fileID: 0}
-    - target: {fileID: 3694226753865621168, guid: 226a95ca2cc139846bf06a3af1c34bde, type: 3}
-      propertyPath: m_SortingLayer
-      value: 1
-      objectReference: {fileID: 0}
-    - target: {fileID: 3694226753865621168, guid: 226a95ca2cc139846bf06a3af1c34bde, type: 3}
-      propertyPath: m_SortingLayerID
-      value: 521662635
       objectReference: {fileID: 0}
     - target: {fileID: 8640352167680437628, guid: 226a95ca2cc139846bf06a3af1c34bde, type: 3}
       propertyPath: m_LocalPosition.x
@@ -9903,14 +9791,6 @@ PrefabInstance:
       propertyPath: m_Name
       value: Island_farm
       objectReference: {fileID: 0}
-    - target: {fileID: 3022194886765307014, guid: 48796b607914a4d4eb76f0d5310b0511, type: 3}
-      propertyPath: m_SortingLayer
-      value: 1
-      objectReference: {fileID: 0}
-    - target: {fileID: 3022194886765307014, guid: 48796b607914a4d4eb76f0d5310b0511, type: 3}
-      propertyPath: m_SortingLayerID
-      value: 521662635
-      objectReference: {fileID: 0}
     - target: {fileID: 5582486206990561965, guid: 48796b607914a4d4eb76f0d5310b0511, type: 3}
       propertyPath: m_LocalPosition.x
       value: -44
@@ -9951,22 +9831,6 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
-    - target: {fileID: 6447834305139998662, guid: 48796b607914a4d4eb76f0d5310b0511, type: 3}
-      propertyPath: m_SortingLayer
-      value: 1
-      objectReference: {fileID: 0}
-    - target: {fileID: 6447834305139998662, guid: 48796b607914a4d4eb76f0d5310b0511, type: 3}
-      propertyPath: m_SortingLayerID
-      value: 521662635
-      objectReference: {fileID: 0}
-    - target: {fileID: 7095683123252975623, guid: 48796b607914a4d4eb76f0d5310b0511, type: 3}
-      propertyPath: m_SortingLayer
-      value: 1
-      objectReference: {fileID: 0}
-    - target: {fileID: 7095683123252975623, guid: 48796b607914a4d4eb76f0d5310b0511, type: 3}
-      propertyPath: m_SortingLayerID
-      value: 521662635
-      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -9983,14 +9847,6 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 1180419382}
     m_Modifications:
-    - target: {fileID: 254193738987666022, guid: b373d0da0e178a5488e7b8e8fe1c4a44, type: 3}
-      propertyPath: m_SortingLayer
-      value: 1
-      objectReference: {fileID: 0}
-    - target: {fileID: 254193738987666022, guid: b373d0da0e178a5488e7b8e8fe1c4a44, type: 3}
-      propertyPath: m_SortingLayerID
-      value: 521662635
-      objectReference: {fileID: 0}
     - target: {fileID: 452808651624003339, guid: b373d0da0e178a5488e7b8e8fe1c4a44, type: 3}
       propertyPath: m_LocalPosition.x
       value: 299
@@ -10034,22 +9890,6 @@ PrefabInstance:
     - target: {fileID: 544718624797617785, guid: b373d0da0e178a5488e7b8e8fe1c4a44, type: 3}
       propertyPath: m_Name
       value: Island_volcano
-      objectReference: {fileID: 0}
-    - target: {fileID: 3444223099722745769, guid: b373d0da0e178a5488e7b8e8fe1c4a44, type: 3}
-      propertyPath: m_SortingLayer
-      value: 1
-      objectReference: {fileID: 0}
-    - target: {fileID: 3444223099722745769, guid: b373d0da0e178a5488e7b8e8fe1c4a44, type: 3}
-      propertyPath: m_SortingLayerID
-      value: 521662635
-      objectReference: {fileID: 0}
-    - target: {fileID: 9005546257127935206, guid: b373d0da0e178a5488e7b8e8fe1c4a44, type: 3}
-      propertyPath: m_SortingLayer
-      value: 1
-      objectReference: {fileID: 0}
-    - target: {fileID: 9005546257127935206, guid: b373d0da0e178a5488e7b8e8fe1c4a44, type: 3}
-      propertyPath: m_SortingLayerID
-      value: 521662635
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []

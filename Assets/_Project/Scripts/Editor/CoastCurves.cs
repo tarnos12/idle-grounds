@@ -1035,14 +1035,15 @@ namespace IdleGrounds.Editor
             foreach (var (c, h) in sideAt) if (tiles.TryGetValue(pieces[h].key, out var t)) sideMap.SetTile(new Vector3Int(c.x, c.y, 0), t);
             lipMap.CompressBounds(); sideMap.CompressBounds();
 
-            var shadow = isl.transform.Find("Shadow");
+            var shadow = isl.transform.Find(IslandCoastBuilder.ShadowRootName);
             if (shadow != null)
             {
                 var oldS = shadow.Find("Side");
                 if (oldS != null) Object.DestroyImmediate(oldS.gameObject);
                 var sRoot = new GameObject("Side").transform;
                 sRoot.SetParent(shadow, false);
-                var tm = Map(sRoot, "CoastSide", 20, WorldBuilder.SkyLayer);
+                var tm = Map(sRoot, "CoastSide", 0, "Default");
+                IslandCoastBuilder.SetShadowSorting(tm.GetComponent<TilemapRenderer>());
                 tm.color = new Color(0f, 0f, 0f, 0.35f);
                 foreach (var (c, h) in sideAt) if (tiles.TryGetValue(pieces[h].key, out var t)) tm.SetTile(new Vector3Int(c.x, c.y, 0), t);
                 tm.CompressBounds();

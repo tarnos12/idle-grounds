@@ -970,11 +970,21 @@ namespace IdleGrounds.Editor
         // beside every W / E step of the coast
         const float ShadowOffset = 6f / 32f;
 
+        /// <summary>Child of an Island that holds every drop-shadow tilemap (Land, Rim, Side/*).</summary>
+        public const string ShadowRootName = "Shadow";
+
+        /// <summary>The one definition of where shadow tilemaps sort: "Sky" (behind all land), above the cloud sea.</summary>
+        public static void SetShadowSorting(TilemapRenderer tr)
+        {
+            tr.sortingLayerName = WorldBuilder.SkyLayer;
+            tr.sortingOrder = 20;
+        }
+
         static void BuildShadow(Island isl, Land land, HashSet<Vector2Int> cliff)
         {
-            var old = isl.transform.Find("Shadow");
+            var old = isl.transform.Find(ShadowRootName);
             if (old != null) Object.DestroyImmediate(old.gameObject);
-            var root = new GameObject("Shadow").transform;
+            var root = new GameObject(ShadowRootName).transform;
             root.SetParent(isl.transform, false);
             root.SetSiblingIndex(0);
             root.localPosition = new Vector3(ShadowOffset, -ShadowOffset, 0f);
@@ -985,8 +995,7 @@ namespace IdleGrounds.Editor
                 go.transform.SetParent(root, false);
                 var tm = go.AddComponent<Tilemap>();
                 var tr = go.AddComponent<TilemapRenderer>();
-                tr.sortingLayerName = WorldBuilder.SkyLayer;
-                tr.sortingOrder = 20;
+                SetShadowSorting(tr);
                 tm.color = shade;
                 return tm;
             }
