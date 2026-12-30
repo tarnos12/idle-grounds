@@ -574,13 +574,18 @@ namespace IdleGrounds.Editor
             EditorSceneManager.MarkSceneDirty(SceneManager.GetActiveScene());
         }
 
-        /// <summary>Tilemaps on Ground; veils + Island labels on Overlay (above locked-Island nodes).</summary>
+        /// <summary>Tilemaps on Ground (the drop shadows stay on Sky); veils + Island labels on Overlay (above locked-Island nodes).</summary>
         public static void ApplyWorldSortingLayers()
         {
             using var edit = IslandPrefabs.Edit();
             foreach (var r in Object.FindObjectsByType<Island>(FindObjectsInactive.Include, FindObjectsSortMode.None))
             {
-                foreach (var tr in r.GetComponentsInChildren<TilemapRenderer>(true)) tr.sortingLayerName = "Ground";
+                var shadow = r.transform.Find(IslandCoastBuilder.ShadowRootName);
+                foreach (var tr in r.GetComponentsInChildren<TilemapRenderer>(true))
+                {
+                    if (shadow != null && tr.transform.IsChildOf(shadow)) IslandCoastBuilder.SetShadowSorting(tr);
+                    else tr.sortingLayerName = "Ground";
+                }
                 if (r.veil != null) { var sr = r.veil.GetComponent<SpriteRenderer>(); if (sr != null) { sr.sortingLayerName = "Overlay"; sr.sortingOrder = 0; } }
                 var label = r.transform.Find("Label");
                 if (label != null) { var mr = label.GetComponent<MeshRenderer>(); if (mr != null) { mr.sortingLayerName = "Overlay"; mr.sortingOrder = 1; } }

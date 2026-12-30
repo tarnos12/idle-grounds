@@ -1885,7 +1885,7 @@ namespace IdleGrounds.Editor
                         if (!s && land.Contains(new Vector2Int(v.x + 1, v.y - 1))) footE.SetTile(p, kit.sideE[k]);
                     }
                 }
-                var shadow = isl.transform.Find("Shadow");
+                var shadow = isl.transform.Find(IslandCoastBuilder.ShadowRootName);
                 if (shadow != null)
                 {
                     var oldS = shadow.Find("Side");
@@ -1899,8 +1899,7 @@ namespace IdleGrounds.Editor
                         go.transform.localPosition = src.transform.localPosition;
                         var tm = go.AddComponent<Tilemap>();
                         var tr = go.AddComponent<TilemapRenderer>();
-                        tr.sortingLayerName = WorldBuilder.SkyLayer;
-                        tr.sortingOrder = 20;
+                        IslandCoastBuilder.SetShadowSorting(tr);
                         tm.color = new Color(0f, 0f, 0f, 0.35f);
                         src.CompressBounds();
                         foreach (var p in src.cellBounds.allPositionsWithin) { var t = src.GetTile(p); if (t != null) tm.SetTile(p, t); }
