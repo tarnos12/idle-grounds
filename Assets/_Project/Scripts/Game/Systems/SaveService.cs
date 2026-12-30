@@ -26,15 +26,15 @@ namespace IdleGrounds.Game
         public static string SavePath => Path.Combine(SaveDir, FileName);
 
         /// <summary>
-        /// Folder of the save file: persistentDataPath, except in the Editor when the env var
-        /// IDLEGROUNDS_SAVE_DIR is set (tools/bg/* set it so the headless background copy never reads or
+        /// Folder of the save file: persistentDataPath, except in the Editor and in desktop builds when the env var
+        /// IDLEGROUNDS_SAVE_DIR is set (tools/bg/* and build smoke tests set it so a test run never reads or
         /// writes the owner's real save, which every copy of the project shares via persistentDataPath).
         /// </summary>
         public static string SaveDir
         {
             get
             {
-#if UNITY_EDITOR
+#if UNITY_EDITOR || UNITY_STANDALONE
                 string d = Environment.GetEnvironmentVariable("IDLEGROUNDS_SAVE_DIR");
                 if (!string.IsNullOrEmpty(d)) return d;
 #endif

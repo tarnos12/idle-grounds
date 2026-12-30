@@ -437,20 +437,21 @@ namespace IdleGrounds.Editor
             return px;
         }
 
-        static void WriteIfChanged(string path, int w, int h, Color32[] px)
+        /// <summary>Writes the PNG when its pixels changed (not imported here: ImportGrid does, once, with the new sprite rects).</summary>
+        static bool WriteIfChanged(string path, int w, int h, Color32[] px)
         {
             if (File.Exists(path))
             {
                 var old = ReadPng(path, out int ow, out int oh);
                 bool same = old != null && ow == w && oh == h;
                 if (same) for (int i = 0; i < px.Length; i++) if (!old[i].Equals(px[i]) && (old[i].a != 0 || px[i].a != 0)) { same = false; break; }
-                if (same) return;
+                if (same) return false;
             }
             var tex = new Texture2D(w, h, TextureFormat.RGBA32, false);
             tex.SetPixels32(px);
             File.WriteAllBytes(path, tex.EncodeToPNG());
             Object.DestroyImmediate(tex);
-            AssetDatabase.ImportAsset(path, ImportAssetOptions.ForceSynchronousImport);
+            return true;
         }
 
         internal sealed class Piece { public string key; public int geo; public Color32[] px; }
@@ -471,7 +472,8 @@ namespace IdleGrounds.Editor
 
         /// <summary>
         /// Writes <paramref name="pieces"/> (all <paramref name="pw"/> x <paramref name="ph"/>) into one atlas PNG
-        /// (<see cref="ArtDir"/>/<paramref name="name"/>.png, sprites named by key, pivot (0.5, <paramref name="pivotY"/>)) and
+        /// (<see cref="ArtDir"/>/<paramref name="name"/>.png, sprites named by key, pivot (0.5, <paramref name="pivotY"/>);
+        /// each piece is trimmed to its visible pixels - its pivot moves along, so it draws in the same place - and packed in rows) and
         /// keeps one tile per piece as a sub-asset of <see cref="TileDir"/>/<paramref name="name"/>.asset (existing tiles are
         /// reused by key, unused ones removed). Pieces with a geo become <see cref="CoastShapeTile"/>s.
         /// </summary>
@@ -480,27 +482,29 @@ namespace IdleGrounds.Editor
             Directory.CreateDirectory(ArtDir);
             Directory.CreateDirectory(TileDir);
             pieces.Sort((x, y) => string.CompareOrdinal(x.key, y.key));
-            // every piece sits in a slot with a 2 px gutter of its own edge pixels (extruded), so the GPU never samples a
-            // neighbouring piece at non-integer zoom (seams / 1-px lines along the tile edges)
+            // every piece keeps a 2 px gutter of what lies around it on its own canvas (edge pixels extruded, or the empty
+            // pixels it was trimmed from), so the GPU never samples a neighbouring piece at non-integer zoom (seams / 1-px
+            // lines along the tile edges)
             const int G = 2;
-            int sw = pw + 2 * G, sh = ph + 2 * G;
-            int n = Mathf.Max(1, pieces.Count);
-            int cols = Mathf.Min(n, Mathf.Max(1, 4096 / sw)), rows = (n + cols - 1) / cols;
-            int W = cols * sw, H = rows * sh;
+            var pivotPx = new Vector2(pw * 0.5f, Mathf.Round(ph * pivotY));
+            var trim = new RectInt[pieces.Count];
+            for (int i = 0; i < trim.Length; i++) trim[i] = Trim(pieces[i].px, pw, ph, pivotPx);
+            var slot = PackRows(trim, G, out int W, out int H);
             var o = new Color32[W * H];
-            var rects = new List<(string name, Rect r)>();
+            var rects = new List<(string name, Rect r, Vector2 pivot)>();
             for (int i = 0; i < pieces.Count; i++)
             {
-                int ox = (i % cols) * sw, oy = (i / cols) * sh;
                 var px = pieces[i].px;
-                for (int y = -G; y < ph + G; y++)
-                    for (int x = -G; x < pw + G; x++)
-                        o[(oy + G + y) * W + ox + G + x] = px[Mathf.Clamp(y, 0, ph - 1) * pw + Mathf.Clamp(x, 0, pw - 1)];
-                rects.Add((pieces[i].key, new Rect(ox + G, oy + G, pw, ph)));
+                var tr = trim[i];
+                for (int y = -G; y < tr.height + G; y++)
+                    for (int x = -G; x < tr.width + G; x++)
+                        o[(slot[i].y + G + y) * W + slot[i].x + G + x] = px[Mathf.Clamp(tr.y + y, 0, ph - 1) * pw + Mathf.Clamp(tr.x + x, 0, pw - 1)];
+                rects.Add((pieces[i].key, new Rect(slot[i].x + G, slot[i].y + G, tr.width, tr.height),
+                    new Vector2((pivotPx.x - tr.x) / tr.width, (pivotPx.y - tr.y) / tr.height)));
             }
             string path = $"{ArtDir}/{name}.png";
-            WriteIfChanged(path, W, H, o);
-            var sprites = ImportGrid(path, rects, pivotY);
+            bool changed = WriteIfChanged(path, W, H, o);
+            var sprites = ImportGrid(path, rects, changed);
 
             string tp = $"{TileDir}/{name}.asset";
             var main = AssetDatabase.LoadMainAssetAtPath(tp) as Tile;
@@ -545,11 +549,118 @@ namespace IdleGrounds.Editor
             return result;
         }
 
-        static Dictionary<string, Sprite> ImportGrid(string path, List<(string name, Rect r)> rects, float pivotY)
+        /// <summary>The visible pixels' box of a piece, grown where needed until pivot = offset / size survives the float round
+        /// trip (Unity stores the pivot as a fraction): the sprite's corners stay on exact 1/32 cells, no hairline seams.</summary>
+        static RectInt Trim(Color32[] px, int pw, int ph, Vector2 pivot)
         {
+            int x0 = pw, y0 = ph, x1 = -1, y1 = -1;
+            for (int y = 0; y < ph; y++)
+                for (int x = 0; x < pw; x++)
+                    if (px[y * pw + x].a != 0) { x0 = Mathf.Min(x0, x); x1 = Mathf.Max(x1, x); y0 = Mathf.Min(y0, y); y1 = Mathf.Max(y1, y); }
+            if (x1 < 0) { x0 = x1 = Mathf.Clamp((int)pivot.x, 0, pw - 1); y0 = y1 = Mathf.Clamp((int)pivot.y, 0, ph - 1); }
+            void Axis(ref int a, ref int b, int size, float p)
+            {
+                bool Exact(int lo, int hi) { float s = hi - lo + 1, f = (p - lo) / s; return f * s == p - lo; }
+                while (!Exact(a, b)) { if (b < size - 1) b++; else if (a > 0) a--; else break; }
+            }
+            Axis(ref x0, ref x1, pw, pivot.x);
+            Axis(ref y0, ref y1, ph, pivot.y);
+            return new RectInt(x0, y0, x1 - x0 + 1, y1 - y0 + 1);
+        }
+
+        /// <summary>Row packing, tallest first, in the atlas width (up to 2048) that wastes least; returns each slot's corner.</summary>
+        static Vector2Int[] PackRows(RectInt[] r, int g, out int W, out int H)
+        {
+            var order = new int[r.Length];
+            for (int i = 0; i < order.Length; i++) order[i] = i;
+            System.Array.Sort(order, (a, b) => r[a].height != r[b].height ? r[b].height.CompareTo(r[a].height)
+                : r[a].width != r[b].width ? r[b].width.CompareTo(r[a].width) : a.CompareTo(b));
+            Vector2Int[] Lay(int w, out int h)
+            {
+                var at = new Vector2Int[r.Length];
+                int x = 0, y = 0, row = 0;
+                foreach (int i in order)
+                {
+                    int sw = r[i].width + 2 * g, sh = r[i].height + 2 * g;
+                    if (x + sw > w) { x = 0; y += row; row = 0; }
+                    at[i] = new Vector2Int(x, y);
+                    x += sw; row = Mathf.Max(row, sh);
+                }
+                h = Mathf.Max(1, y + row);
+                return at;
+            }
+            Vector2Int[] best = null; W = H = 1;
+            for (int w = 256; w <= 2048; w += 4)
+            {
+                var at = Lay(w, out int h);
+                if (h > 2048 && best != null && H <= h) continue;
+                if (best == null || H > 2048 && h < H || (long)w * h < (long)W * H) { best = at; W = w; H = h; }
+            }
+            return best;
+        }
+
+        /// <summary>
+        /// Re-packs the atlases that exist (after a change to the packing above) from their own sprites: same pieces, same tile
+        /// and sprite names, same pixels on screen; Islands and prefabs are not touched.
+        /// </summary>
+        [MenuItem("Idle Grounds/World/Repack Coast Atlases")]
+        public static void RepackAtlases()
+        {
+            long before = 0, after = 0;
+            foreach (var file in Directory.GetFiles(TileDir, "*.asset"))
+            {
+                string name = Path.GetFileNameWithoutExtension(file), path = $"{ArtDir}/{name}.png";
+                var px = ReadPng(path, out int w, out int h);
+                if (px == null) continue;
+                bool wall = name.StartsWith("coast_wall_");
+                int pw = P, ph = wall ? WallH : P;
+                float pivotY = wall ? (WallBase + 16f) / WallH : 0.5f;
+                var geo = new Dictionary<string, int>();
+                foreach (var obj in AssetDatabase.LoadAllAssetsAtPath($"{TileDir}/{name}.asset"))
+                    if (obj is Tile t && t.sprite != null && t.name == t.sprite.name) geo[t.name] = t is CoastShapeTile st ? st.geo : 0;
+                var pieces = new List<Piece>();
+                foreach (var obj in AssetDatabase.LoadAllAssetsAtPath(path))
+                {
+                    if (!(obj is Sprite s) || !geo.TryGetValue(s.name, out int g)) continue;
+                    var r = s.rect;
+                    int ox = Mathf.RoundToInt(pw * 0.5f - s.pivot.x), oy = Mathf.RoundToInt(ph * pivotY - s.pivot.y);      // the sprite's corner on its canvas
+                    var c = new Color32[pw * ph];
+                    for (int y = 0; y < (int)r.height; y++)
+                        for (int x = 0; x < (int)r.width; x++) c[(oy + y) * pw + ox + x] = px[((int)r.y + y) * w + (int)r.x + x];
+                    pieces.Add(new Piece { key = s.name, geo = g, px = c });
+                }
+                if (pieces.Count != geo.Count || pieces.Count == 0) { Debug.LogError($"[IdleGrounds] {name}: {pieces.Count} sprites for {geo.Count} tiles - skipped"); continue; }
+                var tiles = Atlas(name, pw, ph, pivotY, pieces);
+                // check: every sprite shows the same pixels, with its corners on exact 1/32 cells
+                var now = ReadPng(path, out int nw, out int nh);
+                int bad = 0;
+                foreach (var p in pieces)
+                {
+                    var s = tiles.TryGetValue(p.key, out var t) ? t.sprite : null;
+                    if (s == null) { bad++; continue; }
+                    var r = s.rect;
+                    int ox = Mathf.RoundToInt(pw * 0.5f - s.pivot.x), oy = Mathf.RoundToInt(ph * pivotY - s.pivot.y);
+                    var c = new Color32[pw * ph];
+                    for (int y = 0; y < (int)r.height; y++)
+                        for (int x = 0; x < (int)r.width; x++) c[(oy + y) * pw + ox + x] = now[((int)r.y + y) * nw + (int)r.x + x];
+                    bool ok = ContentHash(c) == ContentHash(p.px);
+                    foreach (var v in s.vertices) ok &= v.x * 32f == Mathf.Round(v.x * 32f) && v.y * 32f == Mathf.Round(v.y * 32f);
+                    if (!ok) bad++;
+                }
+                before += (long)w * h * 4; after += (long)nw * nh * 4;
+                if (bad > 0) Debug.LogError($"[IdleGrounds] {name}: {bad} of {pieces.Count} pieces changed");
+                Debug.Log($"[IdleGrounds] {name}: {w}x{h} -> {nw}x{nh}, {pieces.Count} pieces, {bad} changed");
+            }
+            Debug.Log($"[IdleGrounds] coast atlases repacked: {before / 1048576f:0.0} -> {after / 1048576f:0.0} MB in memory");
+        }
+
+        static Dictionary<string, Sprite> ImportGrid(string path, List<(string name, Rect r, Vector2 pivot)> rects, bool changed)
+        {
+            if (AssetImporter.GetAtPath(path) == null) AssetDatabase.ImportAsset(path, ImportAssetOptions.ForceSynchronousImport);
             var imp = (TextureImporter)AssetImporter.GetAtPath(path);
             var map = new Dictionary<string, Sprite>();
             if (imp == null) return map;
+            bool fresh = imp.spriteImportMode != SpriteImportMode.Multiple;      // first import: the sheet mode has to be saved before rects can be set
             imp.textureType = TextureImporterType.Sprite;
             imp.spriteImportMode = SpriteImportMode.Multiple;
             imp.spritePixelsPerUnit = 32;
@@ -564,7 +675,8 @@ namespace IdleGrounds.Editor
             st.spriteMeshType = SpriteMeshType.FullRect;
             st.spriteGenerateFallbackPhysicsShape = false;
             imp.SetTextureSettings(st);
-            if (EditorUtility.IsDirty(imp)) imp.SaveAndReimport();
+            if (fresh) imp.SaveAndReimport();
+            bool dirty = EditorUtility.IsDirty(imp);
             var factory = new SpriteDataProviderFactories();
             factory.Init();
             var provider = factory.GetSpriteEditorDataProviderFromObject(imp);
@@ -572,7 +684,7 @@ namespace IdleGrounds.Editor
             var old = provider.GetSpriteRects() ?? new SpriteRect[0];
             bool same = old.Length == rects.Count;
             for (int i = 0; same && i < rects.Count; i++)
-                same = old[i].name == rects[i].name && old[i].rect == rects[i].r && Mathf.Abs(old[i].pivot.y - pivotY) < 1e-4f && old[i].alignment == SpriteAlignment.Custom;
+                same = old[i].name == rects[i].name && old[i].rect == rects[i].r && old[i].pivot == rects[i].pivot && old[i].alignment == SpriteAlignment.Custom;
             if (!same)
             {
                 var ids = new Dictionary<string, GUID>();
@@ -584,13 +696,15 @@ namespace IdleGrounds.Editor
                         name = rects[i].name,
                         rect = rects[i].r,
                         alignment = SpriteAlignment.Custom,
-                        pivot = new Vector2(0.5f, pivotY),
+                        pivot = rects[i].pivot,
                         spriteID = ids.TryGetValue(rects[i].name, out var id) ? id : GUID.Generate(),
                     };
                 provider.SetSpriteRects(list);
                 provider.Apply();
                 imp.SaveAndReimport();
             }
+            else if (dirty) imp.SaveAndReimport();
+            else if (changed) AssetDatabase.ImportAsset(path, ImportAssetOptions.ForceSynchronousImport);
             foreach (var obj in AssetDatabase.LoadAllAssetsAtPath(path)) if (obj is Sprite s) map[s.name] = s;
             return map;
         }

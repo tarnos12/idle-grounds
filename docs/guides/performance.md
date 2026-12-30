@@ -11,7 +11,7 @@ Keep the game fast, light on memory and small to ship and store. Measure first, 
 - **Architecture helps:** `IdleGrounds.Sim` is pure C#; pooled Node, GroundItem and Wisp views; wisps and ground items are the main object counts. FlowLedger tracks produced / consumed / lost per item (check its cost with 11 Islands).
 - **Size:**
   - `Game.unity` was split in 2026-10-12: 78 MB to 0.4 MB. Each Island's generated hierarchy is now a prefab in `Assets/_Project/Prefabs/Islands/Generated` at 10-12 MB each (11 Islands approximately 120-130 MB total; GitHub's limit is 100 MB **per file**, so each prefab is fine, but the repo grows). Menu `Idle Grounds/World/Save Islands To Prefabs`; builders wrap edits in `using (IslandPrefabs.Edit())`.
-  - Builds (2026-10-09): Windows 152 MB (runs clean), WebGL 21 MB (gzip + decompression fallback). These **predate** the 3/4 look pass and the Island prefabs; both builds need a re-measure (plan M5: rebuild Windows + WebGL).
+  - Builds (2026-12-30): Windows 114 MB (runs clean, muted smoke test), WebGL 31 MB (gzip + decompression fallback; not launched).
 - **WebGL specifics:** single-threaded, no `File.Replace`, saves flushed to IndexedDB (`IdbSync.jslib`); keep GC pressure low, avoid big textures and per-frame allocation.
 - **Save:** autosave every 5 s to `persistentDataPath/idle-grounds-save.json` (corrupt file becomes `.bak`); size grows with requests and Islands.
 - **Frame time:** no hard budget exists yet; treat 16.6 ms (60 fps) as the target on a mid laptop and measure.
@@ -23,6 +23,16 @@ Keep the game fast, light on memory and small to ship and store. Measure first, 
 4. Keep each file < 100 MB and the scene tiny; report repo growth per PR.
 5. Measure on a player build or the Profiler, not the editor overlay.
 6. Report numbers, not feelings; keep the baseline table below current.
+
+## Measuring textures and running a build silently
+- Menu `Idle Grounds/Project/Texture Memory Report` lists every texture the scene loads (`Logs/bg/textures.csv`).
+- Generated Island textures stay uncompressed and pixel-exact; memory is saved by not storing empty pixels: `VeilArt.PackBlocks`
+  (halo ring as 32-px blocks, one sprite), `CoastCurves.Atlas` (pieces trimmed + row-packed), veil masks one channel (Alpha8).
+  Menus `World/Rebuild Veil Halos (from the veil masks)` and `World/Repack Coast Atlases` redo only that step.
+- Player test run: `IdleGrounds.exe -mute -logFile <file>` with `IDLEGROUNDS_SAVE_DIR` set (desktop builds honour it). `-mute` starts no
+  sound and holds the listener at 0; the log line `[Launch] -mute` shows the save folder in use. Unity itself still writes its
+  window size to the registry, and engine analytics files to the real persistentDataPath/Unity folder when the editor has flipped
+  `ProjectSettings/UnityConnectSettings.asset` m_Enabled to 1 (committed value 0: revert it before a build).
 
 ## Checklists
 - **Per gameplay change:** run the fast tests; at a milestone run the UnityOnly alloc tests headlessly; compare Sim.Tick ms and GC.
@@ -37,14 +47,19 @@ Keep the game fast, light on memory and small to ship and store. Measure first, 
 | Game code allocations per frame | about 1 | 2026-10-07 | near 0 |
 | Game.unity | 0.4 MB | 2026-10-12 | < 5 MB |
 | Island prefab (each) | 10-12 MB | 2026-10-12 | report growth |
-| Windows build | 152 MB (old) | 2026-10-09 | re-measure |
-| WebGL build | 21 MB (old) | 2026-10-09 | re-measure |
+| Textures loaded with Game.unity | 203 MB (was 554 MB) | 2026-12-30 | report growth |
+| - veil halos / veil masks | 32.5 / 16.5 MB (were 264 / 66) | 2026-12-30 | |
+| - coast walls / edges / ground | 32 / 26 / 22 MB (were 67 / 50 / 33) | 2026-12-30 | |
+| Windows build on disk | 114 MB (was 117; 668 before LZ4HC) | 2026-12-30 | report growth |
+| WebGL build on disk | 31 MB (was 33) | 2026-12-30 | report growth |
+| Windows player, fresh run, 960x540, 1 min | private 1240 MB (was 1605), GPU 375 MB (was 746) | 2026-12-30 | none set |
+| Windows start to first autosave | 4-5 s | 2026-12-30 | none set |
 | Frame time / FPS | not measured | | 16.6 ms proposed |
 
 ## Open issues
-- Frame-time and memory baselines have never been recorded.
-- Builds predate the 3/4 pass; Island prefab count will grow to 11.
-- No headless Unity profiling path yet (waiting on the background copy).
+- Frame time has never been recorded in a build.
+- Ground tilemaps tie on sorting order (Dressing/Auto_* and Macro = 1, Value and Ground = 0): which one is on top is up to
+  the engine. Play mode shows the overlay above the macro patches; edit-mode renders can flip it.
 - Camera underside limit and per-Island tilemaps under the new layout are unmeasured.
 
 ## Owner feedback that constrains this role

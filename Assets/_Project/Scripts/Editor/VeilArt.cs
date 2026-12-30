@@ -1,6 +1,11 @@
+using System.Collections.Generic;
 using System.IO;
+using IdleGrounds.Game;
+using Unity.Collections;
 using UnityEditor;
 using UnityEngine;
+using UnityEngine.Rendering;
+using UnityEngine.U2D;
 
 namespace IdleGrounds.Editor
 {
@@ -13,7 +18,8 @@ namespace IdleGrounds.Editor
     ///   each copy's own seam always at weight 0 (pixel copies only: no new colours, no filtering).</item>
     /// <item><b>Base</b>: a plain opaque texel so the Island's ground never shows through the fog's holes.</item>
     /// <item><b>Halo</b>: per Island, the fog colour fading 2-3 cells into the sky outside the veil mask in 3 dithered alpha
-    ///   steps, so the veil no longer keeps the Island's outline as a hard edge.</item>
+    ///   steps, so the veil no longer keeps the Island's outline as a hard edge. Only the 32-px blocks that hold fog are
+    ///   stored (the ring is ~12 % of the Island's box): one sprite whose quads put them back in place, same pixels.</item>
     /// </list>
     /// </summary>
     public static class VeilArt
@@ -177,14 +183,136 @@ namespace IdleGrounds.Editor
                     px[y * w + x] = new Color32(fog.r, fog.g, fog.b, a);
                 }
             Directory.CreateDirectory(Dir);
-            string path = $"{Dir}/veil_halo_{key}.png";
-            var tex = new Texture2D(w, h, TextureFormat.RGBA32, false);
-            tex.SetPixels32(px);
-            File.WriteAllBytes(path, tex.EncodeToPNG());
+            return PackBlocks($"{Dir}/veil_halo_{key}", px, w, h, hppu);
+        }
+
+        const int Block = 32, Gutter = 1;
+
+        /// <summary>
+        /// Stores a mostly empty <paramref name="w"/> x <paramref name="h"/> picture as its non-empty 32-px blocks (each with a
+        /// 1-px border of its real neighbours, so point sampling never picks a foreign texel) and returns ONE sprite
+        /// (<paramref name="basePath"/>.asset, centre pivot) whose mesh draws every block where it was. The block corners are
+        /// multiples of 1/ppu around the centre, so neighbouring quads share exact corners.
+        /// </summary>
+        static Sprite PackBlocks(string basePath, Color32[] px, int w, int h, int ppu)
+        {
+            var blocks = new List<Vector2Int>();
+            for (int by = 0; by < h; by += Block)
+                for (int bx = 0; bx < w; bx += Block)
+                {
+                    bool any = false;
+                    for (int y = by; y < Mathf.Min(h, by + Block) && !any; y++)
+                        for (int x = bx; x < Mathf.Min(w, bx + Block) && !any; x++) any = px[y * w + x].a != 0;
+                    if (any) blocks.Add(new Vector2Int(bx, by));
+                }
+            const int S = Block + 2 * Gutter;
+            int cols = Mathf.Max(1, Mathf.CeilToInt(Mathf.Sqrt(blocks.Count))), rows = Mathf.Max(1, (blocks.Count + cols - 1) / cols);
+            int W = cols * S, H = rows * S;
+            var o = new Color32[W * H];
+            var pos = new NativeArray<Vector3>(blocks.Count * 4, Allocator.Temp);
+            var uv = new NativeArray<Vector2>(blocks.Count * 4, Allocator.Temp);
+            var idx = new NativeArray<ushort>(blocks.Count * 6, Allocator.Temp);
+            for (int i = 0; i < blocks.Count; i++)
+            {
+                int bx = blocks[i].x, by = blocks[i].y, ox = (i % cols) * S, oy = (i / cols) * S;
+                for (int y = -Gutter; y < Block + Gutter; y++)
+                    for (int x = -Gutter; x < Block + Gutter; x++)
+                    {
+                        int sx = bx + x, sy = by + y;
+                        if (sx >= 0 && sy >= 0 && sx < w && sy < h) o[(oy + Gutter + y) * W + ox + Gutter + x] = px[sy * w + sx];
+                    }
+                int bw = Mathf.Min(Block, w - bx), bh = Mathf.Min(Block, h - by);
+                for (int c = 0; c < 4; c++)                     // bottom-left, top-left, top-right, bottom-right
+                {
+                    int cx = c >= 2 ? bw : 0, cy = c == 1 || c == 2 ? bh : 0;
+                    pos[i * 4 + c] = new Vector3((bx + cx - w * 0.5f) / ppu, (by + cy - h * 0.5f) / ppu, 0f);
+                    uv[i * 4 + c] = new Vector2((ox + Gutter + cx) / (float)W, (oy + Gutter + cy) / (float)H);
+                }
+                int v = i * 4, k = i * 6;
+                idx[k] = (ushort)v; idx[k + 1] = (ushort)(v + 1); idx[k + 2] = (ushort)(v + 2);
+                idx[k + 3] = (ushort)v; idx[k + 4] = (ushort)(v + 2); idx[k + 5] = (ushort)(v + 3);
+            }
+
+            Directory.CreateDirectory(Dir);
+            string png = basePath + ".png", asset = basePath + ".asset";
+            var tex = new Texture2D(W, H, TextureFormat.RGBA32, false);
+            tex.SetPixels32(o);
+            File.WriteAllBytes(png, tex.EncodeToPNG());
             Object.DestroyImmediate(tex);
-            AssetDatabase.ImportAsset(path, ImportAssetOptions.ForceSynchronousImport);
-            Import(path, true, FilterMode.Point, hppu, TextureWrapMode.Clamp);
-            return AssetDatabase.LoadAssetAtPath<Sprite>(path);
+            AssetDatabase.ImportAsset(png, ImportAssetOptions.ForceSynchronousImport);
+            Import(png, true, FilterMode.Point, ppu, TextureWrapMode.Clamp);
+            var atlas = AssetDatabase.LoadAssetAtPath<Texture2D>(png);
+
+            // the sprite's own rect decides its culling bounds: this ppu makes it at least as large as the drawn picture
+            float boundsPpu = Mathf.Min(W * (float)ppu / w, H * (float)ppu / h);
+            var sp = Sprite.Create(atlas, new Rect(0, 0, W, H), new Vector2(0.5f, 0.5f), boundsPpu, 0, SpriteMeshType.FullRect, Vector4.zero, false);
+            sp.SetVertexCount(pos.Length);
+            sp.SetVertexAttribute(VertexAttribute.Position, pos);
+            sp.SetVertexAttribute(VertexAttribute.TexCoord0, uv);
+            sp.SetIndices(idx);
+            pos.Dispose(); uv.Dispose(); idx.Dispose();
+            sp.name = Path.GetFileName(basePath);
+            var old = AssetDatabase.LoadAssetAtPath<Sprite>(asset);
+            if (old != null) { EditorUtility.CopySerialized(sp, old); EditorUtility.SetDirty(old); Object.DestroyImmediate(sp); }
+            else AssetDatabase.CreateAsset(sp, asset);
+            AssetDatabase.SaveAssets();
+            return AssetDatabase.LoadAssetAtPath<Sprite>(asset);
+        }
+
+        /// <summary>
+        /// Rebuilds only the halos from the stored veil masks (the 8-bit mask keeps the halo's 0.75 threshold exactly: the
+        /// blurred coverage is in steps of 1/81), and re-imports the masks in their one-channel format. Coasts, walls and
+        /// dressing are not touched.
+        /// </summary>
+        [MenuItem("Idle Grounds/World/Rebuild Veil Halos (from the veil masks)")]
+        public static void RebuildHalos()
+        {
+            foreach (var guid in AssetDatabase.FindAssets("t:Prefab", new[] { IslandPrefabs.Dir }))
+            {
+                string path = AssetDatabase.GUIDToAssetPath(guid);
+                var root = PrefabUtility.LoadPrefabContents(path);
+                try
+                {
+                    var isl = root.GetComponent<Island>();
+                    var haloT = isl != null && isl.veil != null ? isl.veil.transform.Find("Halo") : null;
+                    if (haloT == null) { Debug.LogError("[IdleGrounds] No veil halo in " + path); continue; }
+                    string maskPath = $"{IslandArtBuilder.MaskDir}/veil_mask_{isl.islandKey}.png";
+                    ImportMask(maskPath, 8);
+                    var px = CoastCurves.ReadPng(maskPath, out int w, out int h);
+                    var mask = new float[w, h];
+                    for (int y = 0; y < h; y++) for (int x = 0; x < w; x++) mask[x, y] = px[y * w + x].a / 255f;
+                    var r = haloT.GetComponent<SpriteRenderer>();
+                    r.sprite = Halo(isl.islandKey, mask, 8, 16);
+                    PrefabUtility.SaveAsPrefabAsset(root, path);
+                    var t = r.sprite.texture;
+                    Debug.Log($"[IdleGrounds] veil halo {isl.islandKey}: {w * 2}x{h * 2} -> {t.width}x{t.height}, bounds {r.sprite.bounds.size}, {r.sprite.vertices.Length / 4} blocks");
+                }
+                finally { PrefabUtility.UnloadPrefabContents(root); }
+            }
+        }
+
+        /// <summary>Veil mask import: the SpriteMask only reads alpha, so one 8-bit channel holds the same values as RGBA32.</summary>
+        public static void ImportMask(string path, int mppu)
+        {
+            var imp = (TextureImporter)AssetImporter.GetAtPath(path);
+            imp.textureType = TextureImporterType.Sprite;
+            imp.spriteImportMode = SpriteImportMode.Single;
+            imp.spritePixelsPerUnit = mppu;
+            imp.filterMode = FilterMode.Bilinear;
+            imp.textureCompression = TextureImporterCompression.Uncompressed;
+            var ps = imp.GetDefaultPlatformTextureSettings();
+            ps.format = TextureImporterFormat.Alpha8;
+            imp.SetPlatformTextureSettings(ps);
+            imp.mipmapEnabled = false;
+            imp.alphaIsTransparency = true;
+            imp.wrapMode = TextureWrapMode.Clamp;
+            var st = new TextureImporterSettings();
+            imp.ReadTextureSettings(st);
+            st.spriteMeshType = SpriteMeshType.FullRect;
+            st.spriteAlignment = (int)SpriteAlignment.Center;
+            st.spritePivot = new Vector2(0.5f, 0.5f);
+            imp.SetTextureSettings(st);
+            if (EditorUtility.IsDirty(imp)) imp.SaveAndReimport();
         }
     }
 }

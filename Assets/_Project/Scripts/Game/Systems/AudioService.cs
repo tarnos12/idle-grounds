@@ -9,6 +9,7 @@ namespace IdleGrounds.Game
     /// <see cref="SfxLibrary"/>. Plays every <c>Sim.Events.SoundRequested</c> (unless the sim is muted)
     /// plus UI sounds via <see cref="Play"/>
     /// ("pickup", "error", "click"). Mute is persisted in PlayerPrefs "ig_muted" (default unmuted).
+    /// A player started with <c>-mute</c> (<see cref="LaunchOptions"/>) never starts a clip, whatever the setting.
     /// Harvest gets the JS pitch jitter (620 ± 60 Hz → pitch ±9.7 %).
     /// </summary>
     public class AudioService : MonoBehaviour
@@ -71,7 +72,7 @@ namespace IdleGrounds.Game
 
         public void PlayInternal(string name)
         {
-            if (Muted || library == null || string.IsNullOrEmpty(name)) return;
+            if (LaunchOptions.Mute || Muted || library == null || string.IsNullOrEmpty(name)) return;
             var e = library.Find(name);
             if (e == null || e.clip == null) return;
             var src = pool[next];

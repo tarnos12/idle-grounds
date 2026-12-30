@@ -183,7 +183,7 @@ namespace IdleGrounds.Editor
             if (spec.mode == "edit")
             {
                 int n = 0;
-                try { foreach (var s in spec.shots) { if (CaptureShot(spec, s, outDir, false)) n++; } }
+                try { foreach (var s in spec.shots) { ShowVeils(spec, s); if (CaptureShot(spec, s, outDir, false)) n++; } }
                 catch (Exception e) { Debug.LogException(e); }
                 if (n == spec.shots.Length) Exit(0, n + " screenshot(s) -> " + outDir);
                 else Exit(1, (spec.shots.Length - n) + " of " + spec.shots.Length + " screenshot(s) failed");
@@ -292,6 +292,13 @@ namespace IdleGrounds.Editor
 
         static void CountRender(ScriptableRenderContext ctx, Camera c) { if (c == GameCamera()) loopRenders++; }
 
+        static void ShowVeils(ShotSpec spec, Shot shot)
+        {
+            bool hide = shot.veils == "off" || (shot.veils != "on" && spec.hideVeils);
+            foreach (var isl in UnityEngine.Object.FindObjectsByType<IdleGrounds.Game.Island>(FindObjectsSortMode.None))
+                if (isl.veil != null) isl.veil.SetActive(!hide && !isl.unlocked);
+        }
+
         static void BeginLoopCapture(ShotSpec spec, Shot shot)
         {
             var cam = GameCamera();
@@ -304,9 +311,7 @@ namespace IdleGrounds.Editor
             }
             cam.targetTexture = loopRT;
             cam.aspect = w / (float)h;
-            bool hide = shot.veils == "off" || (shot.veils != "on" && spec.hideVeils);
-            foreach (var isl in UnityEngine.Object.FindObjectsByType<IdleGrounds.Game.Island>(FindObjectsSortMode.None))
-                if (isl.veil != null) isl.veil.SetActive(!hide && !isl.unlocked);
+            ShowVeils(spec, shot);
             if (spec.ui)
             {
                 // re-attach every shot: a camera-space canvas only refits to the camera when it is (re)assigned
