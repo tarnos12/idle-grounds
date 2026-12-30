@@ -1,6 +1,6 @@
 {
   "title": "Idle Grounds: plan",
-  "updated": "2026-12-29 23:46",
+  "updated": "2026-12-30 00:29",
   "source": "Source of truth: docs/Design/plan.json, edited with tools/plan/set-task.cjs.",
   "statusMeaning": {
     "task": {
@@ -715,10 +715,9 @@
         {
           "title": "Island drop shadows darken the 7 built Islands",
           "detail": "Shadow tilemaps are drawn on the Ground layer over the land instead of on Sky below it (since 2026-12-24/25), so the grass is about 20% too dark. Fix ApplyWorldSortingLayers, the scene overrides and the prefabs, and add a guard test.",
-          "status": "in-progress",
+          "status": "done",
           "size": "S",
-          "owner": "Claude",
-          "now": "Putting the shadows back below the land"
+          "owner": "Claude"
         }
       ]
     },
