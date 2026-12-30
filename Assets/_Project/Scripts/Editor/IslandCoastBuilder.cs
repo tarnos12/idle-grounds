@@ -1170,22 +1170,7 @@ namespace IdleGrounds.Editor
             File.WriteAllBytes(path, tex.EncodeToPNG());
             Object.DestroyImmediate(tex);
             AssetDatabase.ImportAsset(path, ImportAssetOptions.ForceSynchronousImport);
-            var imp = (TextureImporter)AssetImporter.GetAtPath(path);
-            imp.textureType = TextureImporterType.Sprite;
-            imp.spriteImportMode = SpriteImportMode.Single;
-            imp.spritePixelsPerUnit = mppu;
-            imp.filterMode = FilterMode.Bilinear;
-            imp.textureCompression = TextureImporterCompression.Uncompressed;
-            imp.mipmapEnabled = false;
-            imp.alphaIsTransparency = true;
-            imp.wrapMode = TextureWrapMode.Clamp;
-            var st = new TextureImporterSettings();
-            imp.ReadTextureSettings(st);
-            st.spriteMeshType = SpriteMeshType.FullRect;
-            st.spriteAlignment = (int)SpriteAlignment.Center;
-            st.spritePivot = new Vector2(0.5f, 0.5f);
-            imp.SetTextureSettings(st);
-            imp.SaveAndReimport();
+            VeilArt.ImportMask(path, mppu);
             var maskSprite = AssetDatabase.LoadAssetAtPath<Sprite>(path);
 
             // the Veil object (created by WorldBuilder) now spans the whole landmass bounding box

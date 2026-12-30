@@ -72,7 +72,8 @@ export_env() {
 }
 
 # run_unity <label> [--graphics] [--timeout SEC] -- <unity args...>
-#   Runs Unity.exe -batchmode [-nographics] -projectPath <bg> -logFile <log> <args>, streams the
+#   -mute = the game's own silent switch (LaunchOptions): Play mode in the background copy never makes a sound.
+#   Runs Unity.exe -batchmode [-nographics] -mute -projectPath <bg> -logFile <log> <args>, streams the
 #   interesting log lines, prints a summary.  Sets UNITY_CODE, UNITY_LOG, UNITY_SECS, UNITY_COMPILE_ERRORS.
 run_unity() {
   local label="$1"; shift
@@ -93,7 +94,7 @@ run_unity() {
   local ng=(-nographics); [ "$graphics" = 1 ] && ng=()
   info "unity: $label  (project $(winpath "$BG"), log $(winpath "$UNITY_LOG"))"
   local t0; t0=$(date +%s)
-  MSYS2_ARG_CONV_EXCL="*" timeout --kill-after=30 "$tmo" "$unity" -batchmode "${ng[@]}" -projectPath "$(winpath "$BG")" -logFile "$(winpath "$UNITY_LOG")" "$@" &
+  MSYS2_ARG_CONV_EXCL="*" timeout --kill-after=30 "$tmo" "$unity" -batchmode "${ng[@]}" -mute -projectPath "$(winpath "$BG")" -logFile "$(winpath "$UNITY_LOG")" "$@" &
   local pid=$!
   # stream the useful lines while Unity runs
   tail -n +1 -F --pid=$pid "$UNITY_LOG" 2>/dev/null | grep --line-buffered -E \
@@ -121,7 +122,8 @@ count_exceptions() {
 # Files the editor rewrites just by opening the project (dynamic TMP atlas, VS config). They are
 # not real changes: sync discards them, publish-back never commits them, menu/shot diffs ignore them.
 CHURN_TRACKED=("Assets/TextMesh Pro/Resources/Fonts & Materials/LiberationSans SDF - Fallback.asset"
-               "ProjectSettings/ShaderGraphSettings.asset")
+               "ProjectSettings/ShaderGraphSettings.asset"
+               "ProjectSettings/UnityConnectSettings.asset")
 CHURN_UNTRACKED=(".vsconfig")
 
 restore_churn() {
