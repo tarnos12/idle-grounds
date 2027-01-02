@@ -1,17 +1,16 @@
 # Idle Grounds: plan
 
-Updated 2027-01-02 06:15. Source of truth: docs/Design/plan.json, edited with tools/plan/set-task.cjs. Do not edit PLAN.md by hand: edit plan.json and run `node tools/plan/build-plan.cjs`.
+Updated 2027-01-02 06:47. Source of truth: docs/Design/plan.json, edited with tools/plan/set-task.cjs. Do not edit PLAN.md by hand: edit plan.json and run `node tools/plan/build-plan.cjs`.
 
-**100 of 112 tasks done**, 5 in progress, 0 to do, 1 blocked, 4 waiting.
+**101 of 112 tasks done**, 4 in progress, 0 to do, 1 blocked, 4 waiting.
 
 ## Being worked on now
 
 - **M3** Designer team visual pass: find and fix what makes the game look off: Batch A done; waiting for your answers (batch B) and sending the art request (batch C)
 - **M3** Art redo: dragon_stir@64, icicle underside, snowfall loop (Creatures-64-007 / Islands-066 / FX-009 rejections): Islands-070 accepted in game 2026-10-27 (v6.32)
 - **M3** Art redo: icicle underside (Islands-066 / -068 rejections; dragon_stir + snowfall passed in v6.26): Islands-070 accepted in game 2026-10-27 (v6.32)
-- **M3** Smaller Islands: Chosen: 61x61 (from 93x93). Building save support and the single size setting first
+- **M3** Smaller Islands: Save support done; switching the game rules to 61x61, then rebuilding the Islands
 - **M3** Look fixes on our side: world: Fixing green blobs, prop tint, bush rows and patch layers
-- **M3** Look fixes on our side: UI icons: Fixing raw icon text in the Request panels
 - **M7** Owner tests APK round 2: APK round 2 on Drive
 
 | # | Milestone | Gate | Status | Tasks done |
@@ -19,7 +18,7 @@ Updated 2027-01-02 06:15. Source of truth: docs/Design/plan.json, edited with to
 | M1 | Unity port of the browser game |  | Done | 2 / 2 |
 | M2 | Balance and onboarding |  | Done | 5 / 5 |
 | M2b | Island requesters replace ascension (ADR 0007, accepted) |  | Waiting | 7 / 8 |
-| M3 | 3/4 world look (ADR 0005) |  | In progress | 76 / 83 |
+| M3 | 3/4 world look (ADR 0005) |  | In progress | 77 / 83 |
 | M4 | Art coverage |  | Later | 2 / 4 |
 | M5 | Builds and tech health |  | Waiting | 3 / 3 |
 | M6 | Agent team and background copy |  | In progress | 2 / 2 |
@@ -160,7 +159,7 @@ Give every Island the agreed 3/4 look: cliff walls, side faces, hanging undersid
 | In progress | Smaller Islands **(NOW)** | Owner 2027-01-02: "reduce island sizes, they are too big from what I Could tell". Every Island is a 93x93 build grid plus coast. Measure how much is really used, choose a smaller size, then shrink grid, coast, bridges, nodes and old saves safely. | Claude |
 | Waiting | Better art for everything that looks bad | Owner 2027-01-02: "Ask cahtgpt to generate better art for things that look bad". Look at every Island, building, prop, NPC and icon in game, rank the worst, and request replacements from ChatGPT in ART-SPEC on Drive. | Claude |
 | In progress | Look fixes on our side: world **(NOW)** | From the art audit: lime-green blobs on Thunder + Tribulation, recoloured props and cliffs, straight dotted bush rows, ground patches cut off in a straight line / tied layers, mossy roots under Celestial. | Claude |
-| In progress | Look fixes on our side: UI icons **(NOW)** | From the art audit: raw sprite text in Request panels (12 items missing from the text atlas), emoji still used for items in text, Stats/Demolish icons not wired, stretched frame textures, lotus pads not showing. | Claude |
+| Done | Look fixes on our side: UI icons | From the art audit: raw sprite text in Request panels (12 items missing from the text atlas), emoji still used for items in text, Stats/Demolish icons not wired, stretched frame textures, lotus pads not showing. | Claude |
 | Later | Curved edges for patches and ponds | Overlay and pond edges are stair-stepped (Ravine, Lotus, Tribulation, Center meadow). Use the curved coast method and sample the new seamless ground textures by world position (ART-SPEC §3.11 contract). | Claude |
 
 ## M4: Art coverage. Later

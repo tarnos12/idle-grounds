@@ -2217,7 +2217,7 @@ The game UI is Unity uGUI. Provide **9-slice** sprites with the stated insets (L
 | `ui_panel_scroll_64x64.png` | **Scroll panel**: aged rice-paper parchment with rolled wooden rod ends top and bottom, soft vignette; for story modals, help, welcome | 64×64 | 20,20,18,18 | P3 | requested |
 | `ui_panel_jade_64x64.png` | **Jade-framed panel**: dark ink-lacquer centre (P02), 3-px jade frame (P09/P10/P11) with gold (P24) corner studs; main modal box | 64×64 | 16,16,16,16 | P3 | requested |
 | `ui_panel_dark_32x32.png` | Plain dark panel: P02 fill, 1-px P04 border, rounded 2-px corners; for strips and minor popups | 32×32 | 8,8,8,8 | P3 | requested |
-| `ui_bottombar_bg_64x48.png` | **Bottom-bar background**: lacquered wood/ink strip with a thin gold top line and tiny cloud-scroll pattern; stretches horizontally | 64×48 | 12,12,10,0 | P3 | requested |
+| `ui_bottombar_bg_64x48.png` | **Bottom-bar background**: lacquered wood/ink strip with a thin gold top line and tiny cloud-scroll pattern; stretches horizontally | 64×48 | 19,36,10,0 | P3 | requested |
 | `ui_questpanel_frame_64x64.png` | **Quest panel frame**: scroll-ish, parchment-dark panel with a cinnabar seal-stamp corner | 64×64 | 20,20,20,20 | P3 | requested |
 | `ui_tooltip_frame_24x24.png` | **Tooltip frame**: near-black P01 box, 1-px P04 border, small cinnabar corner mark | 24×24 | 8,8,8,8 | P3 | requested |
 | `ui_handchip_frame_24x24.png` | Hand-chip frame (follows cursor): dark rounded box with a thin gold border | 24×24 | 8,8,8,8 | P3 | requested |
