@@ -105,7 +105,7 @@ namespace IdleGrounds.Game
             panel.SetActive(true);
             if (anchor != null) anchor.Bind(area, b.id);
             var def = runner.Config.Building(b.type);
-            icon.sprite = sprites.Building(b.type);
+            icon.sprite = sprites.BuildingSmall(b.type);
             titleText.text = def != null ? def.name : b.type;
             Refresh();
         }

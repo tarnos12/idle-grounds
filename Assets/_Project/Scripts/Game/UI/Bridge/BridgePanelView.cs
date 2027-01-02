@@ -70,7 +70,7 @@ namespace IdleGrounds.Game
             panel.SetActive(true);
             if (anchor != null) anchor.Bind(area, b.id);
             var def = runner.Config.Building(b.type);
-            if (icon != null) icon.sprite = sprites.Building(b.type);
+            if (icon != null) icon.sprite = sprites.BuildingSmall(b.type);
             ViewKit.SetText(titleText, (def != null ? def.name : "Spirit Bridge") + " - " + IslandName(area));
             Refresh();
         }

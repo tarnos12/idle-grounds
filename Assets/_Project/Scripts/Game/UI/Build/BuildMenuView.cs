@@ -200,7 +200,7 @@ namespace IdleGrounds.Game
             bool isNew = locked == null && Sim.Buildings.IsBuildingNew(d.key);
             bool afford = locked == null && Sim.Hand.CanAfford(d.cost);
             bool target = locked == null && targets.Contains(d.key);
-            c.Bind(this, d, sprites.Building(d.key), sprites, isNew, afford, locked,
+            c.Bind(this, d, sprites.BuildingSmall(d.key), sprites, isNew, afford, locked,
                 d.name + " - " + Role(d) + (target ? GoalSuffix : ""), target);
         }
 

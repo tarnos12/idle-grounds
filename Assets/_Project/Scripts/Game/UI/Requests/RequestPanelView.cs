@@ -131,7 +131,7 @@ namespace IdleGrounds.Game
                 if (r.icon != null)
                 {
                     Sprite ic = null;
-                    if (q.reward.reveal.Count > 0) ic = sprites.Building(q.reward.reveal[0]);
+                    if (q.reward.reveal.Count > 0) ic = sprites.BuildingSmall(q.reward.reveal[0]);
                     ic ??= sprites.Ui(done ? "ui_request_done" : "ui_request");
                     r.icon.sprite = ic; r.icon.enabled = ic != null;
                     r.icon.color = done ? new Color(1f, 1f, 1f, 0.5f) : Color.white;
