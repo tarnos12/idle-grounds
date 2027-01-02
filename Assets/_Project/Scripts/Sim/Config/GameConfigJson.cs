@@ -24,6 +24,7 @@ namespace IdleGrounds.Sim
             {
                 cfg.grid.cell = Int(grid, "cell", 32);
                 cfg.grid.cells = Int(grid, "cells", 93);
+                cfg.grid.nodeScale = Int(grid, "nodeScale", 0);
                 cfg.grid.margin = Int(grid, "margin", 10);
                 cfg.grid.gap = Int(grid, "gap", 5);
                 var bs = Obj(grid, "building");

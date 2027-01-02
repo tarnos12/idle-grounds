@@ -71,8 +71,13 @@ namespace IdleGrounds.Sim
             return _rects = list;
         }
 
-        /// <summary>A fresh zone definition for <see cref="ZoneKey"/>.</summary>
-        public static ZoneDef Zone() => new ZoneDef { key = ZoneKey, rects = new List<ZoneRect>(Rects()) };
+        /// <summary>A fresh zone definition for <see cref="ZoneKey"/> on a grid of <paramref name="cells"/> cells: the pond keeps its size
+        /// and sits on the grid's middle cell (ADR 0008; 93 cells = <see cref="CentreRow"/>, <see cref="CentreCol"/>).</summary>
+        public static ZoneDef Zone(int cells = 2 * CentreRow + 1)
+        {
+            int d = cells / 2 - CentreRow;
+            return new ZoneDef { key = ZoneKey, rects = Rects().ConvertAll(r => new ZoneRect(r.r0 + d, r.c0 + d, r.r1 + d, r.c1 + d)) };
+        }
 
         // ---- value noise (identical to the editor's IslandDressingBuilder.Hash / Noise) ----
 

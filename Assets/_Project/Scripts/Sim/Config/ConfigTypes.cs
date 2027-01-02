@@ -78,6 +78,8 @@ namespace IdleGrounds.Sim
     {
         public int cell = 32;
         public int cells = 93;
+        /// <summary>Multiplier of every <c>scaleWithArea</c> spawner target (GRID.nodeScale, ADR 0008); 0 = the old formula round((cells / 24)²).</summary>
+        public int nodeScale = 0;
         public int margin = 10;
         public int gap = 5;
         public int buildingW = 3;

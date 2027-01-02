@@ -18,9 +18,10 @@ namespace IdleGrounds.Sim
         GameState S => _ctx.State;
         IRng Rng => _ctx.Rng;
 
-        /// <summary>`areaScale()` engine.js:519 = max(1, round((N/24)²)) — 15 for N=93.</summary>
+        /// <summary>GRID.nodeScale when set, else `areaScale()` engine.js:519 = max(1, round((N/24)²)) — 15 for N=93.</summary>
         public int AreaScale()
         {
+            if (Cfg.grid.nodeScale > 0) return Cfg.grid.nodeScale;
             double v = Math.Pow(Cfg.grid.cells / 24.0, 2);
             return Math.Max(1, (int)Math.Floor(v + 0.5));   // JS Math.round
         }

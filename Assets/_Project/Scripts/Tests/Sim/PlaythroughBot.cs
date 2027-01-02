@@ -1280,12 +1280,15 @@ namespace IdleGrounds.Sim.Tests
             res.v = ghost.built ? ghost : null;
         }
 
+        /// <summary>Free cells the bot keeps around every building (1 = tight; 3 = a player who builds loosely).</summary>
+        public int Lane = 1;
+
         (int r, int c)? FindSpot(string area, string type, int ar, int ac)
         {
             int N = Sim.Ctx.N;
             if (ar < 0)
             {
-                if (area == C) { ar = 30; ac = 32; }
+                if (area == C) { ar = 30 * N / 93; ac = 32 * N / 93; }   // the same relative corner of the Altar clearing at every grid size
                 else { ar = N - 12; ac = N / 2; }
             }
             var (w, h) = Cfg.BuildingSize(type);
@@ -1297,8 +1300,8 @@ namespace IdleGrounds.Sim.Tests
                         int r = ar + dr, c = ac + dc;
                         if (r < 0 || c < 0 || r + h > N || c + w > N) continue;
                         if (Sim.PlaceReason(area, type, r, c) != null) continue;
-                        // keep a one-cell lane around everything so later racks / footprints fit
-                        if (!Clear(area, r - 1, c - 1, w + 2, h + 2)) continue;
+                        // keep a lane around everything so later racks / footprints fit
+                        if (!Clear(area, r - Lane, c - Lane, w + 2 * Lane, h + 2 * Lane)) continue;
                         return (r, c);
                     }
             return null;
@@ -1387,7 +1390,7 @@ namespace IdleGrounds.Sim.Tests
         (double x, double y) DumpSpot(string area)
         {
             int N = Sim.Ctx.N, cell = Sim.Ctx.Cell;
-            int r0 = area == C ? 40 : N - 6, c0 = area == C ? 30 : N / 2;
+            int r0 = area == C ? 40 * N / 93 : N - 6, c0 = area == C ? 30 * N / 93 : N / 2;
             for (int rad = 0; rad < N; rad++)
                 for (int dr = -rad; dr <= rad; dr++)
                     for (int dc = -rad; dc <= rad; dc++)
