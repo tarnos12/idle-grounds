@@ -813,7 +813,8 @@ namespace IdleGrounds.Editor
             var lava = IslandArtBuilder.Frames(IncomingIslands + "island_underside_lavadrip_3q_128x160_4f.png");
             if (lava.Length == 0) lava = IslandArtBuilder.Frames(IncomingIslands + "island_underside_lavadrip_128x160_4f.png");
             var puffs = IslandArtBuilder.Frames(CloudPuffs);
-            var tint = Color.Lerp(Color.white, WorldBuilder.UndersideTint(isl.islandKey), 0.3f);
+            var tint = IslandTextures.Underside(isl.islandKey, Color.Lerp(Color.white, WorldBuilder.UndersideTint(isl.islandKey), 0.3f));
+            float hangUp = IslandTextures.HangUp(isl.islandKey);
             var rng = new System.Random(KeySeed(isl.islandKey) ^ (isl.coastSeed * 7919) ^ 0x2545F49);
             float R(float a, float b) => a + (float)rng.NextDouble() * (b - a);
             const string Sky = WorldBuilder.SkyLayer;
@@ -907,7 +908,7 @@ namespace IdleGrounds.Editor
                     // with the 3/4 cliff wall: the art's first opaque row sits WallTuck cells under the rim cell's top,
                     // i.e. a few px above the wall's solid bottom (the wall fades out over its last ~0.9 cell)
                     float margin = HasWall ? IslandDressingBuilder.OpaqueTopMargin(sp) / 32f : 0f;
-                    float yTop = HasWall ? top + 1f - WallTuck - dropBelowRim * 0.35f + margin      // small jitter: the flat top cut stays hidden
+                    float yTop = HasWall ? top + 1f - WallTuck + hangUp - dropBelowRim * 0.35f + margin      // small jitter: the flat top cut stays hidden
                                          : top + 0.5f - dropBelowRim;                        // tucked half a cell under the rim (hidden behind the ground)
                     var pos = new Vector3(Snap(cx - bnd.center.x), Snap(yTop - bnd.max.y), 0f);
                     var sr = WorldBuilder.Deco(root, "Piece" + pieceN++, sp, pos, 1f, Color.Lerp(tint, Color.black, dark), order, Sky);
@@ -943,7 +944,7 @@ namespace IdleGrounds.Editor
                         int i = Mathf.Clamp(Mathf.FloorToInt(x) - land.x0, 0, w - 1);
                         if (f[i] < 0.8f || h[i] - minH > 6) continue;
                         Sprite sp = volcano && lava.Length > 0 ? lava[rng.Next(lava.Length)] : spike;
-                        if (Hang(sp, x, 4.5f, 34, R(0.15f, 0.25f))) got++;
+                        if (Hang(sp, x, hangUp > 0f ? 2f : 4.5f, 34, R(0.15f, 0.25f))) got++;
                     }
                 }
                 // second, deeper row under the southernmost stretch: behind the first row -> an inverted-cone taper
@@ -1288,6 +1289,7 @@ namespace IdleGrounds.Editor
 
         static void BuildMarginDecor(Island isl, Transform root)
         {
+            if (IslandProps.BuildMargin(isl, root, KeySeed(isl.islandKey))) return;      // §3.11.5: the Island's own large / medium / small scenery
             ArtIntake.LoadIncoming(out var frames);
             var decor = IslandDecor.For(isl.islandKey);
             Sprite[] Art(string key) => !string.IsNullOrEmpty(key) && frames.TryGetValue(key, out var f) && f != null && f.Length > 0 ? f : null;

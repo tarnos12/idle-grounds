@@ -279,6 +279,7 @@ namespace IdleGrounds.Editor
         const string CloudPuffPath = "Assets/_Project/Art/Incoming/sky/sky_cloudpuff_3q_128x64_3f.png";
         const string IncSky = "Assets/_Project/Art/Incoming/sky/";
         const string IncIslands = "Assets/_Project/Art/Incoming/islands/";
+        const string SeaBasePath = IncSky + "sky_sea_base_1024x1024.png", SeaWispsPath = IncSky + "sky_sea_wisps_1024x1024.png";
         /// <summary>sky_depth_512x512 as the deepest layer (heavily tinted toward the depth colour).</summary>
         public static bool UseSkyDepthTexture = false;
 
@@ -341,9 +342,19 @@ namespace IdleGrounds.Editor
             Color Abyss(float toAbyss, float alpha) { var c = Color.Lerp(Color.white, AbyssCentre, toAbyss); c.a = alpha; return c; }
             if (UseSkyDepthTexture)
                 TileLayer(root, "DepthTexture", IncSky + "sky_depth_512x512.png", -96, 0.04f, 2, new Vector2(0.02f, 0f), cam, Abyss(0.85f, 0.35f));
+            // §3.11.6: one calm opaque sea + thin wisps drifting over it, no tint, instead of the three cloud layers and the loose puffs
+            bool calmSea = File.Exists(SeaBasePath);
+            if (calmSea)
+            {
+                TileLayer(root, "SeaBase", SeaBasePath, -90, 0.12f, 2, new Vector2(0.10f, 0.02f), cam, Color.white);
+                TileLayer(root, "SeaWisps", SeaWispsPath, -74, 0.28f, 2, new Vector2(0.28f, 0.04f), cam, Color.white);
+            }
+            else
+            {
             TileLayer(root, "CloudSeaFar", IncSky + "sky_cloudsea_far_512x512.png", -90, 0.10f, 1, new Vector2(0.10f, 0.02f), cam, Abyss(0.80f, 0.38f));
             TileLayer(root, "CloudSeaMid", IncSky + "sky_cloudsea_mid_512x512.png", -74, 0.22f, 2, new Vector2(0.22f, 0.03f), cam, Abyss(0.62f, 0.50f));
             TileLayer(root, "CloudSeaNear", IncSky + "sky_cloudsea_near_512x256.png", -58, 0.45f, 2, new Vector2(0.55f, 0.05f), cam, Abyss(0.35f, 0.35f));
+            }
 
             var puffs = IslandArtBuilder.Frames(CloudPuffPath);
             // (sky_sunbeam light shafts were tried: on the dark abyss they read as grey smears, so they are left out)
@@ -398,7 +409,7 @@ namespace IdleGrounds.Editor
                 ("Mid", 10, 1, 0.28f, 0.25f, 0.42f, 0.75f, -70),
                 ("Near", 6, 2, 0.48f, 0.45f, 0.32f, 0.70f, -56),
             };
-            if (puffs.Length > 0)
+            if (puffs.Length > 0 && !calmSea)
                 foreach (var L in layers)
                 {
                     var tint = Abyss(L.toAbyss, L.alpha);

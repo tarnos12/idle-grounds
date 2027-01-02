@@ -838,6 +838,7 @@ namespace IdleGrounds.Editor
             if (frames.Count == 0) return cells;
             int nv = frames.Count;
             int seed = (int)(Hash(biome.Length, biome[0], 517) & 0xFFFF);
+            var texture = IslandTextures.Cliff.Load(biome, seed);      // §3.11: one seamless cliff picture instead of the 32-px frames
 
             // south-facing segments, left -> right, keyed by their global left end point
             var segs = new List<(Vector2Int c, Vector2 a, Vector2 b, Vector2 n)>();
@@ -935,6 +936,7 @@ namespace IdleGrounds.Editor
             bool crust = gt != st;
             Color32 Sample(int ch, float u, int tf, int dither)
             {
+                if (texture != null) return texture.Sample(ch, u, tf);
                 var c = Raw(ch, u, tf, dither, out bool cap);
                 return cap && crust ? Crust(c) : c;
             }
@@ -1017,6 +1019,8 @@ namespace IdleGrounds.Editor
             // N / W / E coast, frame 1 = the south rim laid over the wall top) replaces the recoloured lip when present
             var prof = ReadPng($"{Inc}island_{biome}_coast_edge_profile_32x8_2f.png", out int pfw, out int pfh);
             if (prof != null && (pfh != 8 || pfw < 64)) prof = null;
+            var rock = IslandTextures.Cliff.Load(biome, (int)(Hash(biome.Length, biome[0], 517) & 0xFFFF));      // §3.11: W / E faces from the cliff picture
+            if (IslandTextures.Has(biome)) { lip = null; prof = null; }      // §3.11: the ground texture brings its own lip (IslandTextures.BuildGround)
             // Islands-052: narrow W / E faces (11 px, W-A E-A W-B E-B) used where the face is drawn 11 px or narrower
             var sideN = ReadPng($"{Inc}island_{biome}_sidewall_round_32x32_4f.png", out int nw, out int nh);
             if (sideN != null && (nh != 32 || nw < 128)) sideN = null;
@@ -1097,7 +1101,7 @@ namespace IdleGrounds.Editor
                             }
                         }
                         // ---- side face (sky pixels only)
-                        if ((side != null || auto != null) && !land)
+                        if ((side != null || auto != null || rock != null) && !land)
                         {
                             int dl = 0, dr = 0;
                             for (int d = 1; d <= SideWidth && (dl == 0 || dr == 0); d++)
@@ -1116,7 +1120,8 @@ namespace IdleGrounds.Editor
                             int h = dd - 1;
                             if (h >= wpx) continue;
                             Color32 cc;
-                            if (sideN != null && wpx <= NarrowWidth)
+                            if (rock != null) { cc = rock.Side(east, h, gy); if (h == wpx - 1) cc = new Color32((byte)(cc.r / 2), (byte)(cc.g / 2), (byte)(cc.b / 2), 255); }
+                            else if (sideN != null && wpx <= NarrowWidth)
                             {
                                 // narrow face: the 11-px frames (grass column 17 on W, 14 on E), compressed to wpx
                                 int s = wpx <= 1 ? 0 : Mathf.RoundToInt(h * (NarrowWidth - 1f) / (wpx - 1));

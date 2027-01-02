@@ -1,0 +1,9 @@
+Center scenery pilot for Idle Grounds v6.56 §3.11.5. Three category sheets with 3, 4 and 6 variants.
+
+Import three horizontal strips with Point filter, 64 PPU and grid slicing at the frame dimensions in each filename. Pivot each frame at bottom center. Indices go left to right in the brief’s stated order.
+
+Technical checks: see VALIDATION.json.
+
+Transparency and palette were normalized at final pixel size. Decorative glow is limited to colors inside the lantern artwork. Unity Play check pending.
+
+Reviewed for packaging; in-game review pending.

@@ -790,6 +790,8 @@ namespace IdleGrounds.Editor
             return s.Length >= 2 ? Tiles("EdgeLipDiag_" + biome, s) : null;
         }
 
+        internal static Tile[] SpriteTiles(string name, Sprite[] sprites) => Tiles(name, sprites);
+
         static Tile[] Tiles(string name, Sprite[] sprites)
         {
             var list = new Tile[sprites.Length];
@@ -1614,6 +1616,7 @@ namespace IdleGrounds.Editor
                 AutoTileBuilder.BuildDisplay(root, biome, "water", water);
                 foreach (var v in water) busy.Add(v);
             }
+            if (IslandTextures.Has(biome)) return true;      // §3.11: the patch texture replaces the overlay sheet
             string overlay = null;
             foreach (var t in terrains) if (AutoTileBuilder.IsOverlay(t)) { overlay = t; break; }
             if (overlay == null) return false;
@@ -1697,7 +1700,11 @@ namespace IdleGrounds.Editor
             foreach (var v in land) { xMin = Mathf.Min(xMin, v.x); xMax = Mathf.Max(xMax, v.x); yMin = Mathf.Min(yMin, v.y); yMax = Mathf.Max(yMax, v.y); }
 
             var busy = new HashSet<Vector2Int>();          // cells covered by paths / plaza / patches / water (no scatter)
-            bool autoOverlay = BuildAutoTiles(root, key, def, cfg, land, Interior, busy, seed);
+            bool textured = IslandTextures.Has(key);       // §3.11: floor and patches from seamless textures, the old fill tilemaps are not drawn
+            if (isl.tilemap != null) isl.tilemap.GetComponent<TilemapRenderer>().enabled = !textured;
+            isl.coast.GetComponent<TilemapRenderer>().enabled = !textured;
+            if (textured) IslandTextures.BuildGround(root, isl, (p, n, o) => NewMap(p, n, o, Vector3.zero), seed);
+            bool autoOverlay = BuildAutoTiles(root, key, def, cfg, land, Interior, busy, seed) || textured;
             var cornerRects = new List<IdleGrounds.Sim.ZoneRect>();
             if (def != null && cfg != null && key == "center")
                 foreach (var z in def.noBuild) if (z == "corners") cornerRects.AddRange(cfg.ZoneRects(z));
@@ -1758,7 +1765,7 @@ namespace IdleGrounds.Editor
             //      instead of reading as one flat stamp. Equal light and dark coverage: the Island's mean brightness stays.
             //      Translucent tints keep the fill's own texture and colours underneath.
             {
-                var value = NewMap(root, "Value", GroundOrder.Value, Vector3.zero);
+                var value = NewMap(root, "Value", textured ? GroundOrder.Macro : GroundOrder.Value, Vector3.zero);
                 var vrng = new System.Random(seed ^ 0x5A17);
                 var vplaced = new List<Vector2>();
                 Color baseC = kit.fillBase;
@@ -1820,9 +1827,21 @@ namespace IdleGrounds.Editor
             var patchA = (Tilemap)null;
             var patchB = (Tilemap)null;
             var fieldBase = (Tilemap)null;
+            var texField = (Tilemap)null;
+            var fieldPieces = new IslandTextures.Pieces("tex_field_" + key);
             if (def != null && cfg != null)
                 foreach (var gen in def.generators)
                 {
+                    if (IslandTextures.HasField(gen.item))      // §3.11.4: one natural area of the field's own texture
+                    {
+                        if (texField == null) texField = NewMap(root, "TexField", GroundOrder.FieldBase, Vector3.zero);
+                        foreach (var r in cfg.ZoneRects(gen.zone))
+                        {
+                            IslandTextures.BuildField(texField, fieldPieces, gen.item, r.r0, r.c0, r.r1, r.c1, seed + r.r0 * 31 + r.c0);
+                            for (int row = r.r0 - 1; row <= r.r1 + 1; row++) for (int col = r.c0 - 1; col <= r.c1 + 1; col++) { var cell = C(row, col); busy.Add(new Vector2Int(cell.x, cell.y)); }
+                        }
+                        continue;
+                    }
                     var pt = gen.item != null ? PatchTiles(gen.item) : null;
                     if (pt == null) continue;
                     if (patchA == null)
@@ -1862,6 +1881,8 @@ namespace IdleGrounds.Editor
                     }
                 }
 
+            fieldPieces.Lay();
+
             // ---- Fishing pond
             if (kit.pond != null)
             {
@@ -1894,7 +1915,9 @@ namespace IdleGrounds.Editor
             }
 
             // ---- sparse scatter (+ denser pebbles / tufts in the wild corners)
-            if (kit.scatter.Length > 0)
+            if (IslandProps.Has(key) && textured)
+                IslandProps.BuildFloor(key, NewMap(root, "Scatter", GroundOrder.Scatter, Vector3.zero), busy, seed);
+            else if (kit.scatter.Length > 0)
             {
                 var scatter = NewMap(root, "Scatter", GroundOrder.Scatter, Vector3.zero);
                 float[] weights = { 0.42f, 0.30f, 0.10f, 0.18f };
