@@ -28,7 +28,7 @@ central hub, and wisp routes that cross the border.
 - A Spirit Bridge costs wood 10 + stone 10. It appears in the build menu once
   the player has unlocked a second Island.
 - Island silhouettes are irregular and **purely visual**: each Island's
-  painted landmass is larger than its square 93×93 playable area, with a
+  painted landmass is larger than its square playable area (61×61 cells since ADR 0008, was 93×93), with a
   hand-painted coast extending 8–30 cells beyond it (bold lobes, bays and islets). The simulation grid stays
   square, so there is no shape mask in the sim.
 - A locked Island shows its veil plus an unlock sign at its edge.

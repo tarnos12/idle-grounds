@@ -42,7 +42,7 @@ namespace IdleGrounds.Editor
     {
         public const int P = 32;
         const int Quantum = 2;                  // crossing positions snap to 2 px
-        const int BlurR = 4, BlurPasses = 3;    // ~4.5-cell Gaussian: corners become arcs of 4-8+ cells
+        const int BlurR = 3, BlurPasses = 3;    // ~3.5-cell Gaussian: corners become arcs of 4-6+ cells (ADR 0008: 4 on the 93-cell Islands)
         const float SquareMargin = 2f;          // the field stays land up to 2 cells around the play square (rounded)
         const int SideWidth = 18;               // delivered W / E face width (px; Islands-038 widened 11 -> 18)
         /// <summary>Biomes whose curved coast takes its W / E faces from the delivered §3.10 side sheet (the Ravine has none).</summary>

@@ -81,7 +81,7 @@ namespace IdleGrounds.Sim
         /// (<c>Island.Cells</c>, the editor builders). GRID.cells in game-data.json must say the same (ConfigLoaderTests and
         /// GameDatabaseTests check it); the Sim itself reads the loaded <see cref="cells"/>.
         /// </summary>
-        public const int ShippedCells = 93;
+        public const int ShippedCells = 61;
         public int cell = 32;
         public int cells = ShippedCells;
         /// <summary>Multiplier of every <c>scaleWithArea</c> spawner target (GRID.nodeScale, ADR 0008); 0 = the old formula round((cells / 24)²).</summary>
@@ -486,7 +486,7 @@ namespace IdleGrounds.Sim
         public string building = "sky_shrine";
         public string area = "center";
         /// <summary>Island-local top-left cell of the 5×5 footprint.</summary>
-        public int col = 44, row = 1;
+        public int col = 28, row = 1;
     }
 
     /// <summary>Scalar DATA constants + the engine.js constants table (engine-systems §0).</summary>

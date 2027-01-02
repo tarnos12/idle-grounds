@@ -7,7 +7,7 @@ A cultivation-themed sandbox idle game: the player gathers physical items by han
 ### World
 
 **Island**:
-One of the eleven 93×93-cell floating landmasses of the world (Center, Farm, Mine, Fishing, Volcano, Spirit Grove, Lotus Marsh, Thunder Crag, Azure Beast Ravine, Tribulation Peak, Celestial Peak), separated by open sky.
+One of the eleven 61×61-cell floating landmasses of the world (Center, Farm, Mine, Fishing, Volcano, Spirit Grove, Lotus Marsh, Thunder Crag, Azure Beast Ravine, Tribulation Peak, Celestial Peak), separated by open sky.
 _Avoid_: Region, area, map, level
 
 **Zone**:

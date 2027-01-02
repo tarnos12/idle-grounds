@@ -87,7 +87,7 @@ namespace IdleGrounds.Sim.Tests
             Assert.AreEqual(("Azure Wolf", 12, 2), (ravine.enemies.name, ravine.enemies.hp, ravine.enemies.cap));
             CollectionAssert.AreEqual(new[] { "beast_bone", "beast_core" }, ravine.enemies.drops.Select(x => x.item).ToArray());
             Assert.AreEqual(("thunder", 9), (cfg.Region("tribulation").pathFrom, cfg.Region("tribulation").tributeOrder));
-            Assert.AreEqual(("sky_shrine", "center", 44, 1), (cfg.balance.shrine.building, cfg.balance.shrine.area, cfg.balance.shrine.col, cfg.balance.shrine.row));
+            Assert.AreEqual(("sky_shrine", "center", 28, 1), (cfg.balance.shrine.building, cfg.balance.shrine.area, cfg.balance.shrine.col, cfg.balance.shrine.row));
             Assert.AreEqual(ShrineDef.PathFromShrine, cfg.Region("celestial").pathFrom);
             CollectionAssert.AreEqual(new[] { "centre" }, cfg.Region("mine").noBuild);
             Assert.AreEqual(3, cfg.Region("fishing").surfaceWindow);
@@ -158,10 +158,10 @@ namespace IdleGrounds.Sim.Tests
             var cfg = SimTestUtil.LoadConfig();
             var expect = new Dictionary<string, string>
             {
-                { "cornerTL", "0..24,0..24" }, { "cornerTR", "0..24,68..92" }, { "cornerBL", "68..92,0..24" },
-                { "cornerBR", "68..92,68..92" }, { "centre", "25..67,25..67" }, { "midTop", "0..24,25..67" },
-                { "midLeft", "25..67,0..24" }, { "clayField", "76..84,76..84" }, { "quarryField", "76..84,8..16" },
-                { "springField", "8..16,8..16" }, { "woodField", "12..20,40..48" }, { "sandField", "42..50,14..22" },
+                { "cornerTL", "0..12,0..12" }, { "cornerTR", "0..12,48..60" }, { "cornerBL", "48..60,0..12" },
+                { "cornerBR", "48..60,48..60" }, { "centre", "13..47,13..47" }, { "midTop", "0..15,20..40" },
+                { "midLeft", "23..37,0..12" }, { "clayField", "50..58,50..58" }, { "quarryField", "50..58,2..10" },
+                { "springField", "2..10,2..10" }, { "woodField", "7..15,26..34" }, { "sandField", "26..34,2..10" },
             };
             foreach (var kv in expect)
             {
@@ -170,7 +170,7 @@ namespace IdleGrounds.Sim.Tests
                 Assert.AreEqual(kv.Value, rects[0].ToString(), kv.Key);
             }
             var corners = cfg.ZoneRects("corners").Select(r => r.ToString()).ToArray();
-            CollectionAssert.AreEqual(new[] { "0..24,0..24", "0..24,68..92", "68..92,0..24", "68..92,68..92" }, corners);
+            CollectionAssert.AreEqual(new[] { "0..12,0..12", "0..12,48..60", "48..60,0..12", "48..60,48..60" }, corners);
         }
 
         /// <summary>Where the shipped layout puts things: the one table of literal cells (other tests derive theirs from the config).</summary>
@@ -181,16 +181,16 @@ namespace IdleGrounds.Sim.Tests
             (int, int) B(string area, string type) { var b = sim.State.Area(area).buildings.First(x => x.type == type); return (b.row, b.col); }
             (int, int) N(string area, string kind) { var n = sim.State.Area(area).nodes.First(x => x.kind == kind); return (n.row, n.col); }
             (int, int) I(string key) { var r = sim.Config.Region(key); return (r.islandCol, r.islandRow); }
-            Assert.AreEqual(93, sim.Ctx.N);
-            Assert.AreEqual(15, sim.Nodes.AreaScale(), "node count factor of the big fields");
-            Assert.AreEqual((44, 44), B("center", "center"));
-            Assert.AreEqual((10, 10), B("center", "dragon"));
-            Assert.AreEqual((1, 44), B("center", "sky_shrine"));
-            Assert.AreEqual((79, 11), N("center", "quarry"));
-            Assert.AreEqual((10, 44), N("center", "spirittree"));
-            Assert.AreEqual((11, 11), N("fishing", "spring"));
-            Assert.AreEqual((45, 45), N("tribulation", "peachtree"));
-            Assert.AreEqual(((123, 0), (249, 4), (125, -128)), (I("center"), I("mine"), I("celestial")));
+            Assert.AreEqual(61, sim.Ctx.N);
+            Assert.AreEqual(9, sim.Nodes.AreaScale(), "node count factor of the big fields");
+            Assert.AreEqual((28, 28), B("center", "center"));
+            Assert.AreEqual((4, 4), B("center", "dragon"));
+            Assert.AreEqual((1, 28), B("center", "sky_shrine"));
+            Assert.AreEqual((53, 5), N("center", "quarry"));
+            Assert.AreEqual((11, 28), N("center", "spirittree"));
+            Assert.AreEqual((5, 5), N("fishing", "spring"));
+            Assert.AreEqual((29, 29), N("tribulation", "peachtree"));
+            Assert.AreEqual(((123, 0), (234, 0), (123, -118)), (I("center"), I("mine"), I("celestial")));
         }
 
         [Test]

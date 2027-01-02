@@ -47,7 +47,7 @@ Keep the game fast, light on memory and small to ship and store. Measure first, 
 | Game code allocations per frame | about 1 | 2026-10-07 | near 0 |
 | Game.unity | 0.4 MB | 2026-10-12 | < 5 MB |
 | Island prefab (each) | 10-12 MB | 2026-10-12 | report growth |
-| Textures loaded with Game.unity | 203 MB (was 554 MB) | 2026-12-30 | report growth |
+| Textures loaded with Game.unity | 167 MB with the v6.57 world art (203 MB before the 61-cell Islands; 226 MB with that art at 93 cells) | 2027-01-02 | report growth |
 | - veil halos / veil masks | 32.5 / 16.5 MB (were 264 / 66) | 2026-12-30 | |
 | - coast walls / edges / ground | 32 / 26 / 22 MB (were 67 / 50 / 33) | 2026-12-30 | |
 | Windows build on disk | 114 MB (was 117; 668 before LZ4HC) | 2026-12-30 | report growth |

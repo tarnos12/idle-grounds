@@ -28,7 +28,6 @@ namespace IdleGrounds.Editor
         struct IslandSpec
         {
             public string key, label;
-            public int col, row;          // fallback default offset (cells) when the config has none
             public string ground;
             public string tint;           // underside rock tint
             public bool unlocked;
@@ -38,10 +37,19 @@ namespace IdleGrounds.Editor
         /// <summary>A zone's rectangle from game-data.json (the one source of the layout).</summary>
         static CellRect ZoneRectOf(string zone)
         {
-            var z = (zoneConfig ??= Sim.GameConfigJson.Load(File.ReadAllText(DataImporter.JsonPath)).Build()).ZoneRects(zone)[0];
+            var z = Data.ZoneRects(zone)[0];
             return new CellRect(z.r0, z.c0, z.r1, z.c1);
         }
-        static Sim.GameConfig zoneConfig;     // reloaded with every script reload
+
+        /// <summary>Scene position of an Island from WORLD.islands in game-data.json (cells; rows grow south).</summary>
+        public static Vector3 PositionOf(string key)
+        {
+            var r = Data.Region(key);
+            return new Vector3(r.islandCol, -r.islandRow, 0f);
+        }
+
+        static Sim.GameConfig Data => data ??= Sim.GameConfigJson.Load(File.ReadAllText(DataImporter.JsonPath)).Build();
+        static Sim.GameConfig data;     // reloaded with every script reload
 
         struct CoastKeep
         {
@@ -60,30 +68,30 @@ namespace IdleGrounds.Editor
 
         static readonly IslandSpec[] Specs =
         {
-            new IslandSpec { key = "farm", label = "Farm", col = 0, row = 6, ground = "#3a3318", tint = "#8a7550", zones = new[] {
+            new IslandSpec { key = "farm", label = "Farm", ground = "#3a3318", tint = "#8a7550", zones = new[] {
                 ("centre", "noBuild/spawner"), ("midLeft", "noBuild"), ("sandField", "generator:sand") } },
-            new IslandSpec { key = "center", label = "Center", col = 123, row = 0, ground = "#25351f", tint = "#8a7a66", unlocked = true, zones = new[] {
+            new IslandSpec { key = "center", label = "Center", ground = "#25351f", tint = "#8a7a66", unlocked = true, zones = new[] {
                 ("cornerTL", "noBuild"), ("cornerTR", "noBuild/enemy:Fox Spirit"), ("cornerBL", "noBuild/fixture:quarry"),
                 ("cornerBR", "noBuild"), ("midTop", "noBuild/fixture:spirittree"), ("centre", "spawner:bush"),
                 ("clayField", "generator:clay"), ("quarryField", "generator:stone"), ("woodField", "generator:wood") } },
-            new IslandSpec { key = "mine", label = "Mine", col = 249, row = 4, ground = "#2c2c33", tint = "#6d6d78", zones = new[] {
+            new IslandSpec { key = "mine", label = "Mine", ground = "#2c2c33", tint = "#6d6d78", zones = new[] {
                 ("centre", "noBuild/spawner") } },
-            new IslandSpec { key = "grove", label = "Spirit Grove", col = 8, row = 131, ground = "#1e3a2b", tint = "#5f6650", zones = new[] {
+            new IslandSpec { key = "grove", label = "Spirit Grove", ground = "#1e3a2b", tint = "#5f6650", zones = new[] {
                 ("centre", "noBuild/spawner") } },
-            new IslandSpec { key = "fishing", label = "Fishing", col = 125, row = 126, ground = "#16323b", tint = "#5d7480", zones = new[] {
+            new IslandSpec { key = "fishing", label = "Fishing", ground = "#16323b", tint = "#5d7480", zones = new[] {
                 ("centre", "noBuild/spawner"), ("cornerTL", "fixture:spring"), ("springField", "generator:water") } },
-            new IslandSpec { key = "volcano", label = "Volcano", col = 252, row = 122, ground = "#3a1c17", tint = "#4a3438", zones = new[] {
+            new IslandSpec { key = "volcano", label = "Volcano", ground = "#3a1c17", tint = "#4a3438", zones = new[] {
                 ("centre", "noBuild/spawner") } },
-            new IslandSpec { key = "celestial", label = "Celestial Peak", col = 127, row = 252, ground = "#231d40", tint = "#c9c4e6", zones = new[] {
+            new IslandSpec { key = "celestial", label = "Celestial Peak", ground = "#231d40", tint = "#c9c4e6", zones = new[] {
                 ("centre", "noBuild/spawner") } },
-            // ADR 0007 Phase 4 (positions from WORLD.islands; ground = the AT1 auto-tile sheets, IslandDressingBuilder)
-            new IslandSpec { key = "lotus", label = "Lotus Marsh", col = 4, row = 258, ground = "#4f7a3a", tint = "#465c46", zones = new[] {
+            // ADR 0007 Phase 4 (ground = the AT1 auto-tile sheets, IslandDressingBuilder)
+            new IslandSpec { key = "lotus", label = "Lotus Marsh", ground = "#4f7a3a", tint = "#465c46", zones = new[] {
                 ("centre", "noBuild/spawner") } },
-            new IslandSpec { key = "thunder", label = "Thunder Crag", col = 250, row = 256, ground = "#4a5468", tint = "#42485c", zones = new[] {
+            new IslandSpec { key = "thunder", label = "Thunder Crag", ground = "#4a5468", tint = "#42485c", zones = new[] {
                 ("centre", "noBuild/spawner") } },
-            new IslandSpec { key = "ravine", label = "Azure Beast Ravine", col = 378, row = 126, ground = "#557a3a", tint = "#6a5a44", zones = new[] {
+            new IslandSpec { key = "ravine", label = "Azure Beast Ravine", ground = "#557a3a", tint = "#6a5a44", zones = new[] {
                 ("centre", "noBuild/spawner/enemy:Azure Wolf") } },
-            new IslandSpec { key = "tribulation", label = "Tribulation Peak", col = 127, row = 252, ground = "#a9b8a8", tint = "#547462", zones = new[] {
+            new IslandSpec { key = "tribulation", label = "Tribulation Peak", ground = "#a9b8a8", tint = "#547462", zones = new[] {
                 ("centre", "noBuild/spawner") } },
         };
 
@@ -106,14 +114,10 @@ namespace IdleGrounds.Editor
                 if (!string.IsNullOrEmpty(isl.islandKey) && isl.name == "Island_" + isl.islandKey) { have.Add(isl.islandKey); any = isl; }
             if (any == null) { Debug.LogError("[IdleGrounds] BuildMissing: no Islands in the scene - run Build Islands."); return made; }
             var parent = any.transform.parent;
-            var db = AssetDatabase.LoadAssetAtPath<GameDatabase>(DatabasePath);
-            var cfg = db != null ? db.BuildConfig() : null;
             foreach (var s in Specs)
             {
                 if (have.Contains(s.key)) continue;
-                var def = cfg?.Region(s.key);
-                var pos = def != null ? new Vector3(def.islandCol, -def.islandRow, 0f) : new Vector3(s.col, -s.row, 0f);
-                BuildIsland(s, parent, pos, null);
+                BuildIsland(s, parent, PositionOf(s.key), null);
                 made.Add(s.key);
             }
             CoreLoopBuilder.ApplyWorldSortingLayers();
@@ -150,8 +154,6 @@ namespace IdleGrounds.Editor
             var existing = GameObject.Find("World");
             if (existing != null) Object.DestroyImmediate(existing);
 
-            var db = AssetDatabase.LoadAssetAtPath<GameDatabase>(DatabasePath);
-            var cfg = db != null ? db.BuildConfig() : null;
 
             var world = new GameObject("World");
             var grid = new GameObject("Grid");
@@ -161,9 +163,7 @@ namespace IdleGrounds.Editor
 
             foreach (var s in Specs)
             {
-                var def = cfg?.Region(s.key);
-                Vector3 pos = keep.TryGetValue(s.key, out var kp) ? kp
-                    : def != null ? new Vector3(def.islandCol, -def.islandRow, 0f) : new Vector3(s.col, -s.row, 0f);
+                Vector3 pos = keep.TryGetValue(s.key, out var kp) ? kp : PositionOf(s.key);
                 BuildIsland(s, grid.transform, pos, keepCoasts.TryGetValue(s.key, out var kc) ? kc : (CoastKeep?)null);
             }
             CoreLoopBuilder.EnsureSortingLayers();
@@ -233,18 +233,13 @@ namespace IdleGrounds.Editor
             // playable ground. Painted by IslandCoastBuilder; kept as authored scene data on rebuilds.
             var coast = IslandCoastBuilder.EnsureCoastTilemap(island);
 
-            // Ground tilemap: the 93x93 playable area, centre-fill Rule Tile only (the coast blob draws the edges).
+            // Ground tilemap: the playable square, centre-fill Rule Tile only (the coast blob draws the edges).
             var tmGo = new GameObject("Ground");
             tmGo.transform.SetParent(go.transform, false);
             var tilemap = tmGo.AddComponent<Tilemap>();
             var tr = tmGo.AddComponent<TilemapRenderer>();
             tr.sortingOrder = GroundOrder.Ground;
-            TileBase tile = AssetDatabase.LoadAssetAtPath<TileBase>(IslandArtBuilder.GroundTilePath(s.key));
-            if (tile == null) tile = AssetDatabase.LoadAssetAtPath<Tile>($"{TileDir}/Ground_{s.key}.asset");
-            var tiles = new TileBase[n * n];
-            for (int i = 0; i < tiles.Length; i++) tiles[i] = tile;
-            // Cell (col,row) -> tilemap cell (col, -row-1).
-            tilemap.SetTilesBlock(new BoundsInt(0, -n, 0, n, n, 1), tiles);
+            FillGround(tilemap, s.key);
             island.tilemap = tilemap;
 
             if (keepCoast != null)
@@ -295,6 +290,49 @@ namespace IdleGrounds.Editor
             t.rectTransform.sizeDelta = new Vector2(30f, 2f);
             t.GetComponent<MeshRenderer>().sortingOrder = 101;
             t.ForceMeshUpdate();
+        }
+
+        /// <summary>Fills the playable square (and nothing else) with the Island's ground tile.</summary>
+        static void FillGround(Tilemap tilemap, string key)
+        {
+            int n = Island.Cells;
+            TileBase tile = AssetDatabase.LoadAssetAtPath<TileBase>(IslandArtBuilder.GroundTilePath(key));
+            if (tile == null) tile = AssetDatabase.LoadAssetAtPath<Tile>($"{TileDir}/Ground_{key}.asset");
+            var tiles = new TileBase[n * n];
+            for (int i = 0; i < tiles.Length; i++) tiles[i] = tile;
+            tilemap.ClearAllTiles();
+            // Cell (col,row) -> tilemap cell (col, -row-1).
+            tilemap.SetTilesBlock(new BoundsInt(0, -n, 0, n, n, 1), tiles);
+            tilemap.CompressBounds();
+        }
+
+        /// <summary>
+        /// Brings every Island in the scene to the size and layout of game-data.json (ADR 0008): playable ground, zone markers,
+        /// label, the coast re-cut from its own seed (same silhouette, hand edits are lost), all that hangs off it, zone
+        /// overlays, world positions. Run it after GRID.cells, ZONES or WORLD.islands change.
+        /// </summary>
+        [MenuItem("Idle Grounds/World/Rebuild All Islands For The Grid Size (overwrites coasts)")]
+        public static void RebuildForGridSize()
+        {
+            var db = AssetDatabase.LoadAssetAtPath<GameDatabase>(DatabasePath);
+            using (IslandPrefabs.Edit())
+            {
+                foreach (var isl in Object.FindObjectsByType<Island>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+                {
+                    if (string.IsNullOrEmpty(isl.islandKey) || isl.name != "Island_" + isl.islandKey) continue;
+                    FillGround(isl.tilemap, isl.islandKey);
+                    foreach (var zm in isl.GetComponentsInChildren<ZoneMarker>(true)) { zm.rects.Clear(); zm.rects.Add(ZoneRectOf(zm.zoneName)); }
+                    var label = isl.transform.Find("Label");
+                    if (label != null) label.localPosition = new Vector3(Island.Cells * 0.5f, 1.1f, 0f);
+                    IslandCoastBuilder.PaintCoast(isl, isl.coastSeed);
+                    IslandCoastBuilder.RebuildDerived(isl);
+                }
+                BuildZoneOverlays(db);
+                CoreLoopBuilder.ApplyWorldSortingLayers();
+                IslandCoastBuilder.PlaceIslands();
+            }
+            UnityEditor.SceneManagement.EditorSceneManager.MarkSceneDirty(SceneManager.GetActiveScene());
+            Debug.Log("[IdleGrounds] Islands rebuilt at " + Island.Cells + " x " + Island.Cells + " cells.");
         }
 
         // ---- in-game zone overlays (ui.js drawRegionGround U:767) ----
@@ -389,7 +427,7 @@ namespace IdleGrounds.Editor
             e.Set(w, h, ViewKit.U(1f), edge, true);                         // setLineDash([4, 4]), 1 px
         }
 
-        /// <summary>drawRegionVeil: 64 px 🔒 at the region centre (child of the 93-unit veil quad).</summary>
+        /// <summary>drawRegionVeil: 64 px 🔒 at the region centre (child of the veil).</summary>
         static void BuildVeilLock(Transform veil)
         {
             var old = veil.Find("Lock");

@@ -392,14 +392,14 @@ namespace IdleGrounds.Sim
             var kiln = P("kiln", altar, 11, 4);
             var array = P("infusion_array", altar, 11, 10);
             var shJade = P("storehouse", quarry, -2, 15, "jade_shard");
-            var shBamboo = P("storehouse", wood, 10, 0, "bamboo");
+            var shBamboo = P("storehouse", wood, 9, 0, "bamboo");
             var shStone = P("storehouse", quarry, 3, 15, "stone");
             var gsStone = P("gathering_stone", quarry, 0, 1);
-            var gsWood = P("gathering_stone", wood, 0, 0);
+            var gsWood = P("gathering_stone", wood, 5, 0);     // south of the Spirit Tree, which stands in the field
             var gsClay = P("gathering_stone", clay, 0, 0);
             var gsFox = P("gathering_stone", fox, 0, 0);
             var sealStone = P("warding_seal", quarry, -6, 10, "stone");
-            var sealWood = P("warding_seal", wood, 14, 0, "wood");
+            var sealWood = P("warding_seal", wood, 13, 0, "wood");
             void L(Building lb, Building from, Building to)
             {
                 if (lb != null && from != null && to != null) lb.links.Add(new Link { from = from.id, to = to.id });
@@ -407,7 +407,7 @@ namespace IdleGrounds.Sim
             var lanQ = P("wisp_lantern", quarry, -4, 8);
             L(lanQ, gsStone, sealStone); L(lanQ, sealStone, array); L(lanQ, gsStone, shJade);
             L(lanQ, gsStone, shStone);
-            var lanT = P("wisp_lantern", wood, 6, 0);
+            var lanT = P("wisp_lantern", wood, 7, 0);
             L(lanT, gsWood, sealWood);
             L(lanT, sealWood, bench); L(lanT, sealWood, mill); L(lanT, sealWood, kiln);
             L(lanT, gsWood, shBamboo); L(lanT, shBamboo, mill);
@@ -423,7 +423,7 @@ namespace IdleGrounds.Sim
             int CELL = _ctx.Cell;
             void Seed(string item, int n, (int r, int c) at, int dr, int dc) { _ctx.Ground.DropGround(A, item, n, (at.c + dc + 0.5) * CELL, (at.r + dr + 0.5) * CELL); _ctx.Flow.Produce(item, n); }
             Seed("stone", 8, quarry, 0, 2); Seed("jade_shard", 2, quarry, -1, 3);
-            Seed("wood", 8, wood, -1, 1); Seed("bamboo", 2, wood, 0, 2);
+            Seed("wood", 8, wood, 5, 1); Seed("bamboo", 2, wood, 5, 2);
             Seed("clay", 6, clay, 0, 0); Seed("spirit_essence", 4, fox, 0, 2);
             S.starterPlaced = true;
             return true;

@@ -66,22 +66,22 @@ namespace IdleGrounds.Sim.Tests
         {
             var sim = M3Util.NoSpawnCenter(out _, veteran: false);
             var c = sim.State.Area("center");
-            // golden: node old-game/js (center spawners removed so placement is deterministic)
+            // golden: node old-game/js, moved with its landmarks onto the 61-cell Island (ADR 0008)
             var golden = new (string type, int r, int c, string item, string links)[]
             {
-                ("center", 44, 44, null, ""), ("dragon", 10, 10, null, ""),
-                ("workbench", 55, 36, null, ""), ("paper_mill", 55, 42, null, ""), ("kiln", 55, 48, null, ""),
-                ("infusion_array", 55, 54, null, ""),
-                ("storehouse", 78, 27, "jade_shard", ""), ("storehouse", 26, 44, "bamboo", ""), ("storehouse", 83, 27, "stone", ""),
-                ("gathering_stone", 80, 13, null, ""), ("gathering_stone", 16, 44, null, ""), ("gathering_stone", 80, 80, null, ""),
-                ("gathering_stone", 12, 80, null, ""),
-                ("warding_seal", 74, 22, "stone", ""), ("warding_seal", 30, 44, "wood", ""),
-                ("wisp_lantern", 76, 20, null, "10>14 14>6 10>7 10>9"),
-                ("wisp_lantern", 22, 44, null, "11>15 15>3 15>4 15>5 11>8 8>4"),
-                ("wisp_lantern", 52, 58, null, "12>5 13>6"),
-                ("gathering_stone", 61, 43, null, ""), ("gathering_stone", 61, 55, null, ""),
-                ("storehouse", 63, 36, "plank", ""), ("storehouse", 63, 45, "brick", ""), ("storehouse", 63, 57, "spirit_stone", ""),
-                ("wisp_lantern", 62, 51, null, "19>21 19>22 20>23"),
+                ("center", 28, 28, null, ""), ("dragon", 4, 4, null, ""),
+                ("workbench", 39, 20, null, ""), ("paper_mill", 39, 26, null, ""), ("kiln", 39, 32, null, ""),
+                ("infusion_array", 39, 38, null, ""),
+                ("storehouse", 52, 21, "jade_shard", ""), ("storehouse", 20, 30, "bamboo", ""), ("storehouse", 57, 21, "stone", ""),
+                ("gathering_stone", 54, 7, null, ""), ("gathering_stone", 16, 30, null, ""), ("gathering_stone", 54, 54, null, ""),
+                ("gathering_stone", 6, 54, null, ""),
+                ("warding_seal", 48, 16, "stone", ""), ("warding_seal", 24, 30, "wood", ""),
+                ("wisp_lantern", 50, 14, null, "10>14 14>6 10>7 10>9"),
+                ("wisp_lantern", 18, 30, null, "11>15 15>3 15>4 15>5 11>8 8>4"),
+                ("wisp_lantern", 36, 42, null, "12>5 13>6"),
+                ("gathering_stone", 45, 27, null, ""), ("gathering_stone", 45, 39, null, ""),
+                ("storehouse", 47, 20, "plank", ""), ("storehouse", 47, 29, "brick", ""), ("storehouse", 47, 41, "spirit_stone", ""),
+                ("wisp_lantern", 46, 35, null, "19>21 19>22 20>23"),
             };
             // ADR 0007: the Shrine, then the Center's requester NPC, go in after the starters
             Assert.AreEqual("npc_lin", c.buildings[c.buildings.Count - 1].type, "ADR 0007 §4: Steward Lin after the Shrine");
@@ -98,6 +98,9 @@ namespace IdleGrounds.Sim.Tests
                 Assert.AreEqual(i >= 2, b.starter);
                 Assert.AreEqual(g.item != null, b.locked);
                 if (b.type == "gathering_stone") Assert.IsNotNull(b.inv);
+                var (w, h) = sim.Config.BuildingSize(b.type);
+                Assert.IsFalse(c.nodes.Any(n => n.row < b.row + h && b.row < n.row + n.size && n.col < b.col + w && b.col < n.col + n.size), b.type + " does not stand in a tree or rock");
+                Assert.IsFalse(c.buildings.Any(o => { var (ow, oh) = sim.Config.BuildingSize(o.type); return o != b && o.row < b.row + h && b.row < o.row + oh && o.col < b.col + w && b.col < o.col + ow; }), b.type + " stands free");
             }
             Assert.IsTrue(sim.State.starterPlaced);
             Assert.AreEqual(0, sim.State.stats.linksAdded);

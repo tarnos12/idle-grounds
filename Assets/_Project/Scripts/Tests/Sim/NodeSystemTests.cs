@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.Linq;
 using IdleGrounds.Sim;
 using NUnit.Framework;
@@ -24,7 +25,7 @@ namespace IdleGrounds.Sim.Tests
             var spring = SimTestUtil.FirstOfKind(sim.State.Area("fishing"), "spring");
             Assert.AreEqual(sim.Config.MidOf("cornerTL", 2), (spring.row, spring.col));
             int corner = sim.Config.Rect("cornerBL").r1 - sim.Config.Rect("cornerBL").r0 + 1;
-            Assert.Greater(c.nodes.Count(n => n.deco), 2 * corner, "a ring round each southern corner");
+            Assert.Greater(c.nodes.Count(n => n.deco), 2 * corner, "groves round each southern corner");
             Assert.AreEqual(10, SimTestUtil.CountSpawner(c, "bush"));
             Assert.AreEqual(8, SimTestUtil.CountSpawner(sim.State.Area("farm"), "crop"));
             Assert.AreEqual(5, SimTestUtil.CountSpawner(sim.State.Area("farm"), "cotton"));
@@ -53,16 +54,36 @@ namespace IdleGrounds.Sim.Tests
                     Assert.GreaterOrEqual(System.Math.Sqrt(System.Math.Pow(bushes[i].row - bushes[j].row, 2) + System.Math.Pow(bushes[i].col - bushes[j].col, 2)), 6);
         }
 
-        /// <summary>The zone decor rings (PlaceDecoRing, sprite "🌲") exist on Center only, so NodeView never draws the green
-        /// deco_tree on snowy Fishing (ART-SPEC §3.9.8 step D, integrator note 3). If another Island ever gets rings, the view
+        /// <summary>The groves round the work fields (PlaceDecoGroves, sprite "🌲") exist on Center only, so NodeView never draws the green
+        /// deco_tree on snowy Fishing (ART-SPEC §3.9.8 step D, integrator note 3). If another Island ever gets groves, the view
         /// needs the island-decor.json tree swap too (the edge ring already has it).</summary>
         [Test]
-        public void DecoRings_Exist_On_Center_Only()
+        public void DecoGroves_Exist_On_Center_Only()
         {
             var sim = SimTestUtil.NewSim(out _);
             Assert.Greater(sim.State.Area("center").nodes.Count(n => n.deco && n.kind == "deco"), 2 * (sim.Config.Rect("cornerBL").r1 - sim.Config.Rect("cornerBL").r0 + 1));
             foreach (var a in sim.State.areas)
-                if (a.key != "center") Assert.AreEqual(0, a.nodes.Count(n => n.kind == "deco"), a.key + " has no decor rings");
+                if (a.key != "center") Assert.AreEqual(0, a.nodes.Count(n => n.kind == "deco"), a.key + " has no groves");
+        }
+
+        /// <summary>Groves, not fences: no straight row of trees, none on a work field, and a way in from the middle.</summary>
+        [Test]
+        public void DecoGroves_AreLoose_AndLeaveTheFieldsOpen()
+        {
+            var sim = SimTestUtil.NewSim(out _);
+            var trees = sim.State.Area("center").nodes.Where(n => n.kind == "deco").ToList();
+            var at = new HashSet<(int, int)>(trees.Select(n => (n.row, n.col)));
+            foreach (var (r, c) in at)
+                foreach (var (dr, dc) in new[] { (0, 1), (1, 0), (1, 1), (1, -1) })
+                    Assert.IsFalse(at.Contains((r + dr, c + dc)) && at.Contains((r + 2 * dr, c + 2 * dc)) && at.Contains((r + 3 * dr, c + 3 * dc)), $"a row of four at {r},{c}");
+            foreach (var zone in new[] { "quarryField", "clayField" })
+            {
+                var f = sim.Config.Rect(zone);
+                Assert.IsFalse(trees.Any(n => n.row >= f.r0 - 1 && n.row <= f.r1 + 1 && n.col >= f.c0 - 1 && n.col <= f.c1 + 1), zone + " stays clear");
+            }
+            // same groves in every game
+            var again = SimTestUtil.NewSim(out _, 999).State.Area("center").nodes.Where(n => n.kind == "deco").Select(n => (n.row, n.col));
+            CollectionAssert.AreEqual(trees.Select(n => (n.row, n.col)), again);
         }
 
         [Test]
