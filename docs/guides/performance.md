@@ -58,8 +58,7 @@ Keep the game fast, light on memory and small to ship and store. Measure first, 
 
 ## Open issues
 - Frame time has never been recorded in a build.
-- Ground tilemaps tie on sorting order (Dressing/Auto_* and Macro = 1, Value and Ground = 0): which one is on top is up to
-  the engine. Play mode shows the overlay above the macro patches; edit-mode renders can flip it.
+- Ground tilemap orders are set in one place, `Scripts/Editor/GroundOrder.cs`; `IslandGroundTests` fails when two overlapping ones tie.
 - Camera underside limit and per-Island tilemaps under the new layout are unmeasured.
 
 ## Owner feedback that constrains this role
