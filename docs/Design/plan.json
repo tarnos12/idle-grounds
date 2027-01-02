@@ -1,6 +1,6 @@
 {
   "title": "Idle Grounds: plan",
-  "updated": "2027-01-02 06:15",
+  "updated": "2027-01-02 06:42",
   "source": "Source of truth: docs/Design/plan.json, edited with tools/plan/set-task.cjs.",
   "statusMeaning": {
     "task": {
@@ -743,10 +743,9 @@
         {
           "title": "Look fixes on our side: UI icons",
           "detail": "From the art audit: raw sprite text in Request panels (12 items missing from the text atlas), emoji still used for items in text, Stats/Demolish icons not wired, stretched frame textures, lotus pads not showing.",
-          "status": "in-progress",
+          "status": "done",
           "size": "M",
-          "owner": "Claude",
-          "now": "Fixing raw icon text in the Request panels"
+          "owner": "Claude"
         },
         {
           "title": "Curved edges for patches and ponds",
