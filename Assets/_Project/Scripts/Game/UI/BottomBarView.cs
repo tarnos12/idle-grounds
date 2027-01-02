@@ -210,6 +210,13 @@ namespace IdleGrounds.Game
             if (motion != null) EnsureIcon(motion, UiIcons.Get(Juice.ReduceMotion ? UiIcons.MotionCalm : UiIcons.Motion));
         }
 
+        /// <summary>Delivered icon of an action button (the scene holds an emoji placeholder), or null to keep what is there.</summary>
+        Sprite ActionArt(string button)
+        {
+            string key = button == "StatsButton" ? "ui_stats" : button == "DemolishButton" ? "ui_demolish" : null;
+            return key == null ? null : runner.Database.UiSprite(key);
+        }
+
         /// <summary>Desktop: icon-only square buttons with tooltips, Help and Reset hidden (they are in the menu). Phone: the
         /// same icons with a label each (MobileLayer hides the rest and sizes the bar for fingers).</summary>
         void ApplyStyle(bool mobile)
@@ -229,7 +236,7 @@ namespace IdleGrounds.Game
             {
                 var b = transform.Find(n);
                 if (b == null) continue;
-                EnsureIcon(b, null);
+                EnsureIcon(b, ActionArt(n));
                 var lbl = b.Find("Label");
                 if (lbl != null) lbl.gameObject.SetActive(mobile);
                 var h = b.GetComponent<HorizontalLayoutGroup>();
