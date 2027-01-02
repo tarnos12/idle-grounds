@@ -412,8 +412,10 @@ namespace IdleGrounds.PlayMode.Tests
             S.quest.idx = Sim.Config.quests.Count;
             S.dragon.stage = 4;
             var isl = GameRunner.Instance.IslandObject(Center);
-            var flT = isl.transform.Find(DecorCover.DressingRoot + "/Flowers");
-            Assert.IsNotNull(flT, "Center Island has a Flowers dressing tilemap");
+            // an Island with its own ground texture (ART-SPEC 3.11) keeps its floor plants in Scatter and has no Flowers map
+            string layer = isl.transform.Find(DecorCover.DressingRoot + "/Flowers") != null ? "/Flowers" : "/Scatter";
+            var flT = isl.transform.Find(DecorCover.DressingRoot + layer);
+            Assert.IsNotNull(flT, "Center Island has a dressing tilemap with flowers");
             var fl = flT.GetComponent<UnityEngine.Tilemaps.Tilemap>();
             const string type = "jade_carver";
             Assert.IsTrue(FlowerSpot(fl, isl, type, out var cell, out int row, out int col), "a flower tile with room for a " + type);
@@ -436,7 +438,7 @@ namespace IdleGrounds.PlayMode.Tests
             yield return LoadGame();
             Assert.IsFalse(GameRunner.Instance.FreshRun, "reload should read the save");
             isl = GameRunner.Instance.IslandObject(Center);
-            fl = isl.transform.Find(DecorCover.DressingRoot + "/Flowers").GetComponent<UnityEngine.Tilemaps.Tilemap>();
+            fl = isl.transform.Find(DecorCover.DressingRoot + layer).GetComponent<UnityEngine.Tilemaps.Tilemap>();
             Assert.IsNull(fl.GetTile(cell), "flower hidden under a building loaded from the save");
             var bvs = Object.FindFirstObjectByType<BuildingViewSync>();
             Assert.Greater(bvs.Decor.HiddenTiles, 0);

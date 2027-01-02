@@ -26,7 +26,7 @@ namespace IdleGrounds.Editor
         public static bool Has(string biome) => File.Exists(Sheet(biome, 0)) || File.Exists(Sheet(biome, 1)) && File.Exists(Sheet(biome, 2));
 
         /// <summary>Margin cells per scene.</summary>
-        const int CellsPerScene = 48;
+        const int CellsPerScene = 60;      // 48 on the 93-cell Islands: their wider coasts carried more
         /// <summary>Half width of the strip kept free of large and medium pieces in the middle of each side (Sky Paths land there).</summary>
         const float PathStrip = 3f;
 
@@ -161,6 +161,8 @@ namespace IdleGrounds.Editor
                 // the foot needs firm ground around it, the picture stays off the play square
                 float side = k.w * 0.5f * 0.85f;
                 if (!Ground(at.x - side, at.x + side, at.y - 0.6f, at.y + 0.5f * k.radius) || !ClearOfSquare(at, k.w, k.h, n)) return false;
+                // on a narrow coast a tall piece also needs land behind it, else its crown hangs over the sky
+                if (size < 2 && !Ground(at.x - k.w * 0.4f, at.x + k.w * 0.4f, at.y, at.y + k.h * 0.85f)) return false;
                 if (size < 2 && (Mathf.Abs(at.x - n * 0.5f) < PathStrip + k.w * 0.5f || Mathf.Abs(at.y + n * 0.5f) < PathStrip + k.h * 0.5f)) return false;
                 foreach (var q in placed)
                 {

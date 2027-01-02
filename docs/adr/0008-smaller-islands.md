@@ -220,6 +220,8 @@ Steps 4 to 7 must reach `master` together: Sim and art disagree in between.
   12 cells long, ground patches thin out toward the coast instead of stopping at a fixed distance.
 - The tree rings round the Center's two work fields are loose groves now (`NodeSystem.PlaceDecoGroves`), with their own random
   stream. Saves from the 93-cell game get them too.
+- Margin scenery (`IslandProps`): one scene per 60 margin cells (was 48), and tall pieces only where there is land behind them.
+- The veil's smoothed lower edge tapers off beside bays and islets; it used to leave straight strips of fog there.
 - World/Rebuild All Islands For The Grid Size does the whole job again after a data change.
 
 ## Risks
