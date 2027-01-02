@@ -10,7 +10,7 @@ Updated 2027-01-02 07:21. Source of truth: docs/Design/plan.json, edited with to
 - **M3** Art redo: dragon_stir@64, icicle underside, snowfall loop (Creatures-64-007 / Islands-066 / FX-009 rejections): Islands-070 accepted in game 2026-10-27 (v6.32)
 - **M3** Art redo: icicle underside (Islands-066 / -068 rejections; dragon_stir + snowfall passed in v6.26): Islands-070 accepted in game 2026-10-27 (v6.32)
 - **M3** Smaller Islands: Rules at 61x61 are done; now rebuilding all 11 Islands to match
-- **M3** Better art for everything that looks bad: ChatGPT delivered the first batch: checking ground, cliffs, props, sky, furnace, icons and portraits in game
+- **M3** Better art for everything that looks bad: Mine + Center ground, cliffs, props, fields and sky accepted; they appear when the smaller Islands are rebuilt. Icons still being checked; the other 9 Islands are requested
 - **M7** Owner tests APK round 2: APK round 2 on Drive
 
 | # | Milestone | Gate | Status | Tasks done |
