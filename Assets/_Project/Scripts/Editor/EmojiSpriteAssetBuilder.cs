@@ -91,6 +91,7 @@ namespace IdleGrounds.Editor
             }
             AssetDatabase.SaveAssets();
             Debug.Log($"EmojiSpriteAssetBuilder: {sa.spriteCharacterTable.Count} sprites -> {AssetPath}; default sprite asset set");
+            ItemSpriteAssetBuilder.Build();      // item art takes over as the default, with this asset as its fallback
         }
 
         [Serializable] class Wrapper { public Entry[] items; }

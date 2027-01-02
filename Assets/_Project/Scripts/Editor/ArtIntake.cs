@@ -68,7 +68,7 @@ namespace IdleGrounds.Editor
                 "ui_btn_normal", "ui_btn_hover", "ui_btn_pressed", "ui_btn_disabled",
                 "ui_btn_primary_normal", "ui_btn_primary_hover", "ui_btn_primary_pressed", "ui_btn_primary_disabled",
                 "ui_btn_toggle_on", "ui_btn_toggle_danger");
-            Add(12, 12, 10, 0, "ui_bottombar_bg");
+            Add(19, 36, 10, 0, "ui_bottombar_bg");     // the stretched centre is columns 19..27, which are identical: no smear
             Add(20, 20, 20, 20, "ui_questpanel_frame");
             Add(10, 10, 10, 10, "ui_card_normal", "ui_card_target", "ui_card_affordable", "ui_card_dim");
             Add(3, 3, 3, 3, "ui_progress_track", "ui_progress_fill_gold", "ui_progress_fill_green", "ui_progress_fill_red", "ui_scrollbar");
@@ -455,6 +455,7 @@ namespace IdleGrounds.Editor
                 Debug.LogWarning($"ArtIntake: '{key}' has no wiring target yet (kept in Art/Incoming; unknown or not-yet-consumed key).");
             }
 
+            ItemSpriteAssetBuilder.Build();      // inline text icons follow the item art
             AssetDatabase.SaveAssets();
             int hi = 0; foreach (var d in densityMap.Values) if (d == ArtKeys.HighDensity) hi++;
             Debug.Log($"ArtIntake: {wired} assignment(s) changed, {replaced} placeholder file(s) replaced, {warnings} unwired key(s) of {map.Count} delivered ({hi} at 64 px per cell).");
