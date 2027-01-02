@@ -169,11 +169,10 @@
       "tasks": [
         {
           "title": "South cliff walls, side faces, grass lips",
-          "detail": "Islands show a 3-tile cliff on the south edge and a narrow earth face on the west/east edges, so they read as floating rock seen from above.",
-          "status": "in-progress",
+          "detail": "Islands show a 3-tile cliff on the south edge and a narrow earth face on the west/east edges, so they read as floating rock seen from above. CLOSED 2027-01-02, not finished as written: replaced by the new art request (ART-SPEC v6.56 §3.11.10).",
+          "status": "done",
           "size": "L",
-          "owner": "Claude",
-          "now": "art loop: integrating deliveries as they arrive"
+          "owner": "Claude"
         },
         {
           "title": "Integrate vertical side walls (v2, with variants)",
@@ -191,11 +190,10 @@
         },
         {
           "title": "Fishing ground patches (3rd version)",
-          "detail": "Calm cool-grey shingle patches for the Fishing island; earlier two were rejected.",
-          "status": "blocked",
+          "detail": "Calm cool-grey shingle patches for the Fishing island; earlier two were rejected. CLOSED 2027-01-02, not finished as written: replaced by the new art request (ART-SPEC v6.56 §3.11.10).",
+          "status": "done",
           "size": "S",
-          "owner": "Claude",
-          "blockedBy": "Snow macro rejected again 2026-10-26 (Islands-055: frame 0 dark hole with white rim, patches a full step dark); redo of frames 0+2 requested in ART-SPEC v6.15 (Islands-058), old macro kept"
+          "owner": "Claude"
         },
         {
           "title": "Rebuild the sky with the kept background islands",
@@ -206,11 +204,10 @@
         },
         {
           "title": "Cliff wall seam and stripe fix",
-          "detail": "The artist's cliff tiles still have transparent seams and a light-to-dark stripe per tile; patched in code for now.",
-          "status": "blocked",
+          "detail": "The artist's cliff tiles still have transparent seams and a light-to-dark stripe per tile; patched in code for now. CLOSED 2027-01-02, not finished as written: replaced by the new art request (ART-SPEC v6.56 §3.11.10).",
+          "status": "done",
           "size": "S",
-          "owner": "Artist",
-          "blockedBy": "Waiting for the artist's corrected cliff walls (ART-SPEC delivery log)"
+          "owner": "Artist"
         },
         {
           "title": "Smooth stepped and long-straight coasts",
@@ -257,11 +254,10 @@
         },
         {
           "title": "Visual pass batch C: new art (77 files)",
-          "detail": "Ground fills, macro patches, veil mist v2, shadows, rack/bridge, icons, item drops; 45 files can start now, 32 wait on your answers.",
-          "status": "waiting",
+          "detail": "Ground fills, macro patches, veil mist v2, shadows, rack/bridge, icons, item drops; 45 files can start now, 32 wait on your answers. CLOSED 2027-01-02, not finished as written: replaced by the new art request (ART-SPEC v6.56 §3.11.10).",
+          "status": "done",
           "size": "L",
-          "owner": "Artist",
-          "blockedBy": "Art request goes to Drive with the batch A results; the round cliff walls of C1 arrived early (Islands-040) and were rejected in Play on 2026-10-21"
+          "owner": "Artist"
         },
         {
           "title": "Review round cliff walls Islands-051 (7 biomes)",
@@ -279,19 +275,17 @@
         },
         {
           "title": "Building art redo: reference sheet for all 26 buildings",
-          "detail": "Owner signed off the 64 px pilot 2026-10-24 (rollout). First batch: pilot fixes (Workbench front view + loop, Kiln idle mouth + smoke, Paper Mill base + fuller loop) and B1 Sky-Bridge Shrine; then NPCs, other buildings, nodes, trees/props, creatures.",
-          "status": "waiting",
+          "detail": "Owner signed off the 64 px pilot 2026-10-24 (rollout). First batch: pilot fixes (Workbench front view + loop, Kiln idle mouth + smoke, Paper Mill base + fuller loop) and B1 Sky-Bridge Shrine; then NPCs, other buildings, nodes, trees/props, creatures. CLOSED 2027-01-02, not finished as written: replaced by the new art request (ART-SPEC v6.56 §3.11.10).",
+          "status": "done",
           "size": "L",
-          "owner": "Claude",
-          "blockedBy": "64 px rollout: B2 + B3 sets 1-5 stills reviewed 2026-10-27 (8 of 12 B3 sets 2-5 accepted); all moving-part layers await the owner (Hub question layers_finish); next artist work: Buildings-64-012 (Cauldron, Pill Furnace, Jade Carver repairs + Forge redraw), dragon_stir resend, then Algae Farm and Herb Garden stills"
+          "owner": "Claude"
         },
         {
           "title": "Snowy northern Fishing island",
-          "detail": "Owner pick vp_fishing: snow props and ice at the pond edge, on purpose. Needs an art request (art director) and integration once delivered.",
-          "status": "waiting",
+          "detail": "Owner pick vp_fishing: snow props and ice at the pond edge, on purpose. Needs an art request (art director) and integration once delivered. CLOSED 2027-01-02, not finished as written: replaced by the new art request (ART-SPEC v6.56 §3.11.10).",
+          "status": "done",
           "size": "M",
-          "owner": "Claude",
-          "blockedBy": "P3 reviewed 2026-10-27 (v6.24): ice-fishing hole accepted and wired (3 holes on the pond shelf); icicle underside and snowfall rejected (artist redo, hooks in the game); waiting for the artist"
+          "owner": "Claude"
         },
         {
           "title": "UI QA: batch B review",
@@ -449,11 +443,10 @@
         },
         {
           "title": "Art redo: Lotus Marsh + Thunder Crag fills, macros, side walls (Islands-059/060 rejections)",
-          "detail": "Artist redo requested in ART-SPEC v6.18 (§3.7 rows): island_<lotus|thunder>_ground_fill (no mark repeated on an even spacing), _macro (irregular multi-colour outlines), _sidewall + _sidewall_variants (18 px Islands-038 format). Then the in-game art reviewer checks them on a preview Island.",
-          "status": "blocked",
+          "detail": "Artist redo requested in ART-SPEC v6.18 (§3.7 rows): island_<lotus|thunder>_ground_fill (no mark repeated on an even spacing), _macro (irregular multi-colour outlines), _sidewall + _sidewall_variants (18 px Islands-038 format). Then the in-game art reviewer checks them on a preview Island. CLOSED 2027-01-02, not finished as written: replaced by the new art request (ART-SPEC v6.56 §3.11.10).",
+          "status": "done",
           "size": "S",
-          "owner": "Claude",
-          "blockedBy": "Islands-061/062 (3rd versions) reviewed 2026-10-27: Lotus fill validated; Lotus/Thunder macro + side walls and the Thunder fill rejected a 3rd time (ART-SPEC v6.19). No 4th round is requested: the orchestrator decides the route (e.g. owner question, a different brief, or drawing these 7 files in-house)."
+          "owner": "Claude"
         },
         {
           "title": "Review biome tileset redo Islands-061 (Lotus) + Islands-062 (Thunder) + Islands-063 (Azure Beast Ravine)",
@@ -500,11 +493,10 @@
         },
         {
           "title": "Route for Lotus/Thunder macro, side walls and Thunder fill (rejected 3x, Islands-061/062)",
-          "detail": "7 files rejected a 3rd time on 2026-10-27 (ART-SPEC v6.19 §3.7 rows: island_<lotus|thunder>_macro_96x96_4f, _sidewall_32x32_4f, _sidewall_variants_32x32_8f, island_thunder_ground_fill_32x32_3f). The art loop stops here; the orchestrator picks the next route (owner question in the Hub, new brief, or in-house edit). Files in docs/art/rejected/*_v3_REJECTED.png; evidence docs/art/reference/biome-lotus-061.jpg, biome-thunder-062.jpg.",
-          "status": "waiting",
+          "detail": "7 files rejected a 3rd time on 2026-10-27 (ART-SPEC v6.19 §3.7 rows: island_<lotus|thunder>_macro_96x96_4f, _sidewall_32x32_4f, _sidewall_variants_32x32_8f, island_thunder_ground_fill_32x32_3f). The art loop stops here; the orchestrator picks the next route (owner question in the Hub, new brief, or in-house edit). Files in docs/art/rejected/*_v3_REJECTED.png; evidence docs/art/reference/biome-lotus-061.jpg, biome-thunder-062.jpg. CLOSED 2027-01-02, not finished as written: replaced by the new art request (ART-SPEC v6.56 §3.11.10).",
+          "status": "done",
           "size": "S",
-          "owner": "Claude",
-          "blockedBy": "Waiting on the orchestrator decision (3rd rejection rule)."
+          "owner": "Claude"
         },
         {
           "title": "Art redo: Azure Beast Ravine fill, macro, side walls (Islands-063 rejections)",
@@ -736,10 +728,33 @@
         {
           "title": "Better art for everything that looks bad",
           "detail": "Owner 2027-01-02: \"Ask cahtgpt to generate better art for things that look bad\". Look at every Island, building, prop, NPC and icon in game, rank the worst, and request replacements from ChatGPT in ART-SPEC on Drive.",
-          "status": "in-progress",
+          "status": "waiting",
           "size": "L",
           "owner": "Claude",
-          "now": "Looking through the whole game and ranking the worst art"
+          "blockedBy": "ChatGPT: first batch on Drive (Immortal Furnace, Mine + Center ground/cliffs/props, fields, sky, 14 icons, 5 portraits); the other 9 Islands follow after the first two are approved in game"
+        },
+        {
+          "title": "Look fixes on our side: world",
+          "detail": "From the art audit: lime-green blobs on Thunder + Tribulation, recoloured props and cliffs, straight dotted bush rows, ground patches cut off in a straight line / tied layers, mossy roots under Celestial.",
+          "status": "in-progress",
+          "size": "M",
+          "owner": "Claude",
+          "now": "Fixing green blobs, prop tint, bush rows and patch layers"
+        },
+        {
+          "title": "Look fixes on our side: UI icons",
+          "detail": "From the art audit: raw sprite text in Request panels (12 items missing from the text atlas), emoji still used for items in text, Stats/Demolish icons not wired, stretched frame textures, lotus pads not showing.",
+          "status": "in-progress",
+          "size": "M",
+          "owner": "Claude",
+          "now": "Fixing raw icon text in the Request panels"
+        },
+        {
+          "title": "Curved edges for patches and ponds",
+          "detail": "Overlay and pond edges are stair-stepped (Ravine, Lotus, Tribulation, Center meadow). Use the curved coast method and sample the new seamless ground textures by world position (ART-SPEC §3.11 contract).",
+          "status": "later",
+          "size": "M",
+          "owner": "Claude"
         }
       ]
     },
