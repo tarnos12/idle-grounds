@@ -13,15 +13,18 @@ namespace IdleGrounds.Editor
     {
         public const string Path = IslandArtBuilder.IslandDir + "/island-decor.json";
 
-        /// <summary>trees / props: edge-ring decor (IslandCoastBuilder.BuildBoundary); lip: the Island's own W / E / N edge lip
+        /// <summary>trees / props: coast-margin decor (IslandCoastBuilder.BuildBoundary; trees default to deco_tree, noTrees = none,
+        /// treeFrames = the variants used, all when empty); cover: the small pieces of its clusters, frames of the Island's own flower /
+        /// scatter strips as "flowers:0,1,2" (never a frame that looks like one of its resource nodes); lip: the Island's own W / E / N edge lip
         /// (frames as island_edge_lip, used as drawn instead of the recoloured shared lip; IslandDressingBuilder.EdgeLipTiles);
         /// floes: loose ice floes stamped on the pond water (IslandDressingBuilder.EnsurePond); bigProps: 2-cell-wide props mixed into
-        /// the edge ring (IslandCoastBuilder.BuildBoundary); swaps: this Island's own art for a shared node / fixture key
+        /// the prop spots (IslandCoastBuilder.BuildBoundary); swaps: this Island's own art for a shared node / fixture key
         /// (ArtIntake.Integrate, e.g. fix_spring -> fix_spring_snow; the "_flow" loop of the swapped key comes with it);
         /// iceHoles: 2-frame ice-fishing hole sprites laid on the pond ice shelf (IslandDressingBuilder, FrameFlicker); underside: the
-        /// Island's own hanging piece instead of vines / roots (IslandCoastBuilder.BuildUnderside); snowfall: fx key of the overlay
+        /// Island's own hanging piece instead of vines / roots, hanging: which shared plants may hang there ("roots", "vines"; none when
+        /// empty: bare rock) (IslandCoastBuilder.BuildUnderside); snowfall: fx key of the overlay
         /// (SnowfallOverlay, hidden under Motion: calm).</summary>
-        [System.Serializable] public class Entry { public string island; public string trees; public string props; public string bigProps; public string lip; public string floes; public string iceHoles; public string underside; public string snowfall; public KeySwap[] swaps; }
+        [System.Serializable] public class Entry { public string island; public string trees; public bool noTrees; public int[] treeFrames; public string[] cover; public string[] hanging; public string props; public string bigProps; public string lip; public string floes; public string iceHoles; public string underside; public string snowfall; public KeySwap[] swaps; }
         [System.Serializable] public class KeySwap { public string key; public string with; }
         [System.Serializable] class FileData { public Entry[] islands; }
 

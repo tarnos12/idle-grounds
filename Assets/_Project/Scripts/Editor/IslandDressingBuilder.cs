@@ -13,14 +13,14 @@ namespace IdleGrounds.Editor
 {
     /// <summary>
     /// ADR 0005 "islands are dressed, not flat": paints each Island's <c>Dressing</c> child - a handful of overlay
-    /// Tilemaps on the Ground sorting layer between the ground fill (0) and the zone tints (10+):
+    /// Tilemaps on the Ground sorting layer between the ground fill and the zone tints (10+), one <see cref="GroundOrder"/> each:
     /// <list type="bullet">
-    /// <item>Macro (1): large organic light / dark ground patches (generated 160/256 px blob decals, one tile cell each,
+    /// <item>Macro: large organic light / dark ground patches (generated 160/256 px blob decals, one tile cell each,
     ///   tinted per biome from the delivered fill palette) - the stand-in for ART-SPEC §3.6 <c>island_&lt;biome&gt;_macro</c>.</item>
-    /// <item>PatchA/PatchB (2/3): <c>zone_&lt;item&gt;_patch</c> blotches over the generator fields (second layer offset half a cell).</item>
-    /// <item>Water (3): Fishing pond (generated from <c>island_fishing_water</c> frames, animated).</item>
-    /// <item>Path / Plaza (4/5): Center flagstone plaza around the Altar + paths to the work fields.</item>
-    /// <item>Scatter (6): sparse <c>island_&lt;biome&gt;_scatter</c> decorations; Glow (7): volcano lava cracks / celestial twinkle.</item>
+    /// <item>PatchA/PatchB: <c>zone_&lt;item&gt;_patch</c> blotches over the generator fields (second layer offset half a cell).</item>
+    /// <item>Water: Fishing pond (generated from <c>island_fishing_water</c> frames, animated).</item>
+    /// <item>Path / Plaza: Center flagstone plaza around the Altar + paths to the work fields.</item>
+    /// <item>Scatter: sparse <c>island_&lt;biome&gt;_scatter</c> decorations; Glow: volcano lava cracks / celestial twinkle.</item>
     /// </list>
     /// Deterministic (seeded by the Island key), tile cells only (scene size), integer pixel scale. Called from
     /// <see cref="IslandCoastBuilder.RebuildDerived"/> and the menu below.
@@ -824,10 +824,28 @@ namespace IdleGrounds.Editor
             return t;
         }
 
-        /// <summary>Mean colour of the delivered fill (opaque pixels).</summary>
+        /// <summary>
+        /// The pixels the Island's floor is really drawn with (the same choice as IslandArtBuilder.EnsureFillVariety): fills F0-F2
+        /// of the auto-tile ground sheet (its bottom row), else the delivered ground_fill strip. Null when neither exists.
+        /// </summary>
+        static Color32[] FillPixels(string biome)
+        {
+            foreach (var t in AutoTileBuilder.Terrains(biome))
+            {
+                if (t != "ground") continue;
+                var sheet = ReadPng(AutoTileBuilder.SheetPath(biome, "ground"), out int w, out int h);      // rows bottom-up
+                if (sheet == null || w != 128 || h != 160) break;
+                var px = new Color32[96 * 32];
+                for (int y = 0; y < 32; y++) System.Array.Copy(sheet, y * w, px, y * 96, 96);
+                return px;
+            }
+            return ReadPng($"{Inc}island_{biome}_ground_fill_32x32_3f.png", out _, out _);
+        }
+
+        /// <summary>Mean colour of the Island's floor (opaque pixels).</summary>
         static Color FillBase(string biome)
         {
-            var px = ReadPng($"{Inc}island_{biome}_ground_fill_32x32_3f.png", out _, out _);
+            var px = FillPixels(biome);
             if (px == null) return new Color(0.5f, 0.7f, 0.3f, 1f);
             float r = 0f, g = 0f, b = 0f; int n = 0;
             foreach (var c in px) if (c.a > 200) { r += c.r; g += c.g; b += c.b; n++; }
@@ -842,7 +860,8 @@ namespace IdleGrounds.Editor
         /// </summary>
         static void FillTones(string biome, out Color light, out Color dark, out bool textured)
         {
-            var px = ReadPng($"{Inc}island_{biome}_ground_fill_32x32_3f.png", out _, out _);
+            var px = FillPixels(biome);
+            if (px == null) Debug.LogError("[IdleGrounds] No ground fill art for " + biome + ": its ground patches get a default green.");
             var count = new Dictionary<Color32, int>();
             int total = 0;
             if (px != null) foreach (var c in px) if (c.a > 200) { count.TryGetValue(c, out var v); count[c] = v + 1; total++; }
@@ -1252,7 +1271,7 @@ namespace IdleGrounds.Editor
                 var off = new Vector2(Mathf.Cos(a) * hx * rad, Mathf.Sin(a) * hy * rad) * 0.93f / 32f;
                 var pos = pondCentre + off;
                 pos = new Vector2(Mathf.Round(pos.x * 32f) / 32f, Mathf.Round(pos.y * 32f) / 32f);
-                var sr = WorldBuilder.Deco(holes, "IceHole" + i, fr[0], new Vector3(pos.x, pos.y, 0f), 1f, Color.white, 4, Layer);
+                var sr = WorldBuilder.Deco(holes, "IceHole" + i, fr[0], new Vector3(pos.x, pos.y, 0f), 1f, Color.white, GroundOrder.IceHoles, Layer);
                 sr.flipX = i == 1;
                 var ff = sr.gameObject.AddComponent<FrameFlicker>();
                 ff.rest = fr[0]; ff.flicked = fr[1]; ff.period = 6.5f + i * 1.7f; ff.flick = 0.45f; ff.phase = i * 2.9f;
@@ -1541,7 +1560,25 @@ namespace IdleGrounds.Editor
             return r;
         }
 
-        const float MeadowAlpha = 0.55f;
+        /// <summary>How strongly an overlay covers the floor: the sheets are two or more palette steps (Ravine, Tribulation: another
+        /// hue) off it and read as camouflage at far zoom, so the floor shows through.</summary>
+        static float OverlayAlpha(string biome) =>
+            biome == "tribulation" || biome == "ravine" ? 0.45f : biome == "lotus" || biome == "center" ? 0.55f : 0.7f;
+
+        /// <summary>Patch noise (0-1): three octaves, each turned to its own angle. Octaves on one lattice line up and gave the
+        /// patches long straight N-S / E-W sides.</summary>
+        static float OverlayNoise(float x, float y, int seed)
+        {
+            float Turned(float deg, float size, int s)
+            {
+                float a = deg * Mathf.Deg2Rad, c = Mathf.Cos(a), n = Mathf.Sin(a);
+                return Noise((x * c - y * n) / size, (x * n + y * c) / size, s);
+            }
+            return 0.52f * Turned(27f, 12f, seed) + 0.3f * Turned(63f, 6.5f, seed + 31) + 0.18f * Turned(-20f, 3.2f, seed + 62);
+        }
+
+        /// <summary>Cells past the play square over which its scatter / glow density falls off.</summary>
+        const float EdgeFade = 9f;
 
         /// <summary>
         /// ART-SPEC §3.10.3 auto tiles (ADR 0007 Phase 4 Islands): the biome's water sheet on its Region's water zone (Lotus Marsh)
@@ -1595,15 +1632,16 @@ namespace IdleGrounds.Editor
                             if (water.Contains(new Vector2Int(x + dx, y + dy))) ok = false;
                     if (!ok) continue;
                     allowed.Add(new Vector2Int(x, y));
-                    if (Fbm(x / 10f, y / 10f, seed + 311) > 0.56f) cells.Add(new Vector2Int(x, y));
+                    // stop at an uneven distance from the coast, so no patch runs along it on a ruler line
+                    int inset = 2 + (int)(Noise(x / 5f, y / 5f, seed + 347) * 6f);
+                    for (int d = -inset; d <= inset && ok; d++) ok = land.Contains(new Vector2Int(x + d, y)) && land.Contains(new Vector2Int(x, y + d));
+                    if (ok && OverlayNoise(x, y, seed + 311) > 0.55f) cells.Add(new Vector2Int(x, y));
                 }
-            SmoothMask(cells, 3);
+            SmoothMask(cells, 2);
             cells.IntersectWith(allowed);
             cells = DropSmall(cells, 40);
             var overlayMap = AutoTileBuilder.BuildDisplay(root, biome, overlay, cells);
-            // AT2: the Center meadow is two palette steps off the lawn and read as camouflage at far zoom (like the old macro
-            // patches before MacroStrength); let the lawn show through
-            if (overlayMap != null && overlay == "meadow") overlayMap.color = new Color(1f, 1f, 1f, MeadowAlpha);
+            if (overlayMap != null) overlayMap.color = new Color(1f, 1f, 1f, OverlayAlpha(biome));
             return true;
         }
 
@@ -1621,7 +1659,11 @@ namespace IdleGrounds.Editor
             // VP-14: hashed fill variants on the coast + play-area ground tiles; re-run the tile rules so the tilemaps'
             // stored sprites follow
             IslandArtBuilder.EnsureFillVariety(key);
-            if (isl.tilemap != null) isl.tilemap.RefreshAllTiles();
+            if (isl.tilemap != null)
+            {
+                isl.tilemap.RefreshAllTiles();
+                isl.tilemap.GetComponent<TilemapRenderer>().sortingOrder = GroundOrder.Ground;
+            }
             isl.coast.RefreshAllTiles();
             var rng = new System.Random(seed);
 
@@ -1651,7 +1693,6 @@ namespace IdleGrounds.Editor
                 for (int dy = -1; dy <= 1; dy++) for (int dx = -1; dx <= 1; dx++) if (!land.Contains(new Vector2Int(x + dx, y + dy))) return false;
                 return true;
             }
-            bool InSquare(int x, int y) => x >= 0 && x < Cells && y <= -1 && y >= -Cells;
             int xMin = int.MaxValue, xMax = int.MinValue, yMin = int.MaxValue, yMax = int.MinValue;
             foreach (var v in land) { xMin = Mathf.Min(xMin, v.x); xMax = Mathf.Max(xMax, v.x); yMin = Mathf.Min(yMin, v.y); yMax = Mathf.Max(yMax, v.y); }
 
@@ -1668,11 +1709,23 @@ namespace IdleGrounds.Editor
             }
 
             // ---- macro light / dark patches (big blob decals, one tile cell each)
-            var macro = NewMap(root, "Macro", 1, Vector3.zero);
+            Tilemap macro = null;                          // created with the first patch: no empty tilemap on an Island with an overlay
+            void PlaceMacro(int x, int y, TileBase t, bool fx, bool fy, Color? c = null)
+            {
+                if (macro == null) macro = NewMap(root, "Macro", GroundOrder.Macro, Vector3.zero);
+                Place(macro, new Vector3Int(x, y, 0), t, fx, fy, c);
+            }
             var placed = new List<(Vector2 p, float r, bool lightTone)>();
             Color tintL = kit.light / MacroBase, tintD = kit.dark / MacroBase;
             tintL.a = kit.light.a; tintD.a = kit.dark.a;
             // distance (cells) from the play square's centre, normalised: 0 = build zone, ~1 = square edge, > 1 = coast margin
+            // 1 on the play square, falling to 0 over the next EdgeFade cells (with a noisy front): decor thins out past the square
+            // instead of stopping on a straight line
+            float Inside(int x, int y)
+            {
+                float past = Mathf.Max(Mathf.Max(-x, x - Cells + 1), Mathf.Max(y + 1, -y - Cells));
+                return Mathf.Clamp01(1f - (past + (Noise(x / 4f, y / 4f, seed + 401) - 0.5f) * EdgeFade) / EdgeFade);
+            }
             float Outer(int x, int y) => Mathf.Max(Mathf.Abs(x + 0.5f - Cells * 0.5f), Mathf.Abs(y + 0.5f + Cells * 0.5f)) / (Cells * 0.5f);
             if (kit.macroArt != null && !autoOverlay)      // §3.10.3: no macro decals on an Island with an overlay sheet
             {
@@ -1696,7 +1749,7 @@ namespace IdleGrounds.Editor
                     foreach (var q in placed) if ((q.p - new Vector2(x, y)).sqrMagnitude < 4.0f * 4.0f) { ok = false; break; }
                     if (!ok) continue;
                     placed.Add((new Vector2(x, y), 1.5f, true));
-                    Place(macro, new Vector3Int(x, y, 0), kit.macroArt[rng.Next(kit.macroArt.Length)], rng.NextDouble() < 0.5, rng.NextDouble() < 0.5);
+                    PlaceMacro(x, y, kit.macroArt[rng.Next(kit.macroArt.Length)], rng.NextDouble() < 0.5, rng.NextDouble() < 0.5);
                 }
             }
 
@@ -1705,7 +1758,7 @@ namespace IdleGrounds.Editor
             //      instead of reading as one flat stamp. Equal light and dark coverage: the Island's mean brightness stays.
             //      Translucent tints keep the fill's own texture and colours underneath.
             {
-                var value = NewMap(root, "Value", 0, Vector3.zero);
+                var value = NewMap(root, "Value", GroundOrder.Value, Vector3.zero);
                 var vrng = new System.Random(seed ^ 0x5A17);
                 var vplaced = new List<Vector2>();
                 Color baseC = kit.fillBase;
@@ -1735,7 +1788,7 @@ namespace IdleGrounds.Editor
                 }
             }
             const int step = 5;
-            for (int gy = yMin; gy <= yMax && kit.macroArt == null; gy += step)
+            for (int gy = yMin; gy <= yMax && kit.macroArt == null && !autoOverlay; gy += step)
                 for (int gx = xMin; gx <= xMax; gx += step)
                 {
                     int x = gx + rng.Next(-2, 3), y = gy + rng.Next(-2, 3);
@@ -1760,7 +1813,7 @@ namespace IdleGrounds.Editor
                     if (!ok) continue;
                     placed.Add((new Vector2(x, y), rad, lightTone));
                     var tiles = big ? kit.macroBig : kit.macroSmall;
-                    Place(macro, new Vector3Int(x, y, 0), tiles[rng.Next(tiles.Length)], rng.NextDouble() < 0.5, rng.NextDouble() < 0.5, lightTone ? tintL : tintD);
+                    PlaceMacro(x, y, tiles[rng.Next(tiles.Length)], rng.NextDouble() < 0.5, rng.NextDouble() < 0.5, lightTone ? tintL : tintD);
                 }
 
             // ---- generator fields: a worn-earth base (big tinted blob decals) + the delivered patch blotches on top
@@ -1774,9 +1827,9 @@ namespace IdleGrounds.Editor
                     if (pt == null) continue;
                     if (patchA == null)
                     {
-                        fieldBase = NewMap(root, "FieldBase", 2, Vector3.zero);
-                        patchA = NewMap(root, "PatchA", 3, Vector3.zero);
-                        patchB = NewMap(root, "PatchB", 3, new Vector3(0.5f, -0.5f, 0f));
+                        fieldBase = NewMap(root, "FieldBase", GroundOrder.FieldBase, Vector3.zero);
+                        patchA = NewMap(root, "PatchA", GroundOrder.PatchA, Vector3.zero);
+                        patchB = NewMap(root, "PatchB", GroundOrder.PatchB, new Vector3(0.5f, -0.5f, 0f));
                     }
                     bool sparse = gen.item == "wood" || gen.item == "clay";      // these blotches read as clumps: keep them scattered on the earth
                     Color earth = FieldEarth(gen.item, kit) / MacroBase;
@@ -1812,7 +1865,7 @@ namespace IdleGrounds.Editor
             // ---- Fishing pond
             if (kit.pond != null)
             {
-                var water = NewMap(root, "Water", 3, Vector3.zero);
+                var water = NewMap(root, "Water", GroundOrder.Water, Vector3.zero);
                 water.animationFrameRate = 1f;
                 const int pr = IdleGrounds.Sim.PondShape.CentreRow, pc = IdleGrounds.Sim.PondShape.CentreCol;
                 water.SetTile(C(pr, pc), kit.pond);
@@ -1834,19 +1887,22 @@ namespace IdleGrounds.Editor
             var pathTufts = new List<Vector2Int>();      // grass growing between the stones (scatter clover on path cells)
             var stepStones = new List<Vector2Int>();     // where a path runs out: a few loose stones (scatter pebbles)
             if (key == "center" && kit.path.Length >= 15)
+            {
                 BuildCenterPath(root, seed, busy, pathTufts, stepStones);
+                var pathMap = root.Find("Path");
+                if (pathMap != null) pathMap.GetComponent<TilemapRenderer>().sortingOrder = GroundOrder.Path;
+            }
 
             // ---- sparse scatter (+ denser pebbles / tufts in the wild corners)
             if (kit.scatter.Length > 0)
             {
-                var scatter = NewMap(root, "Scatter", 6, Vector3.zero);
+                var scatter = NewMap(root, "Scatter", GroundOrder.Scatter, Vector3.zero);
                 float[] weights = { 0.42f, 0.30f, 0.10f, 0.18f };
                 for (int y = yMin; y <= yMax; y++)
                     for (int x = xMin; x <= xMax; x++)
                     {
                         if (!Interior(x, y) || busy.Contains(new Vector2Int(x, y))) continue;
-                        bool sq = InSquare(x, y);
-                        double p = InCorner(x, y) ? 0.035 : sq ? 0.018 : 0.006;
+                        double p = InCorner(x, y) ? 0.035 : Mathf.Lerp(0.006f, 0.018f, Inside(x, y));
                         if (Hash(x, y, seed + 77) >= p) continue;
                         float h = Hash(x, y, seed + 78), acc = 0f;
                         int f = 0;
@@ -1857,13 +1913,13 @@ namespace IdleGrounds.Editor
                 // denser flower / tuft clusters (ART-SPEC §3.6 *_flowers), sparse, never on a scatter cell
                 if (kit.flowers != null)
                 {
-                    var flowers = NewMap(root, "Flowers", 6, Vector3.zero);
+                    var flowers = NewMap(root, "Flowers", GroundOrder.Flowers, Vector3.zero);
                     for (int y = yMin; y <= yMax; y++)
                         for (int x = xMin; x <= xMax; x++)
                         {
                             if (!Interior(x, y) || busy.Contains(new Vector2Int(x, y)) || scatter.HasTile(new Vector3Int(x, y, 0))) continue;
                             float cl = Fbm(x / 9f, y / 9f, seed + 55);                 // clustered: meadows of flowers, not confetti
-                            double p = (InCorner(x, y) ? 0.02 : InSquare(x, y) ? 0.007 : 0.005) * (cl > 0.58f ? 2.5 : cl < 0.45f ? 0.1 : 0.8) * (kit.busy ? 0.3 : 1.0);
+                            double p = (InCorner(x, y) ? 0.02 : Mathf.Lerp(0.005f, 0.007f, Inside(x, y))) * (cl > 0.58f ? 2.5 : cl < 0.45f ? 0.1 : 0.8) * (kit.busy ? 0.3 : 1.0);
                             if (Hash(x, y, seed + 66) >= p) continue;
                             Place(flowers, new Vector3Int(x, y, 0), kit.flowers[(int)(Hash(x, y, seed + 67) * kit.flowers.Length) % kit.flowers.Length], Hash(x, y, seed + 68) < 0.5f, false);
                         }
@@ -1875,12 +1931,12 @@ namespace IdleGrounds.Editor
             // ---- volcano lava cracks / celestial twinkle (animated, staggered start frames)
             if (kit.glow != null)
             {
-                var glow = NewMap(root, "Glow", 7, Vector3.zero);
+                var glow = NewMap(root, "Glow", GroundOrder.Glow, Vector3.zero);
                 glow.animationFrameRate = 1f;
-                for (int y = -Cells; y <= -1; y++)
-                    for (int x = 0; x < Cells; x++)
+                for (int y = yMin; y <= yMax; y++)
+                    for (int x = xMin; x <= xMax; x++)
                     {
-                        if (busy.Contains(new Vector2Int(x, y)) || Hash(x, y, seed + 91) >= 0.035f) continue;
+                        if (!Interior(x, y) || busy.Contains(new Vector2Int(x, y)) || Hash(x, y, seed + 91) >= 0.035f * Inside(x, y)) continue;
                         glow.SetTile(new Vector3Int(x, y, 0), kit.glow[(int)(Hash(x, y, seed + 92) * 4) & 3]);
                     }
             }
