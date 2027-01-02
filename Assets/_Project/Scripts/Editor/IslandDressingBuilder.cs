@@ -45,6 +45,26 @@ namespace IdleGrounds.Editor
             Debug.Log("[IdleGrounds] Island dressing rebuilt for " + n + " Islands.");
         }
 
+        /// <summary>
+        /// Re-draws only the Center's stone plaza and paths inside its prefab, in place (object ids and Game.unity stay as they
+        /// are; a full rebuild gives new ids to every Island). Use after changing the paving textures or their colour map.
+        /// </summary>
+        [MenuItem("Idle Grounds/World/Rebuild Center Path")]
+        public static void RebuildCenterPathMenu()
+        {
+            string prefab = IslandPrefabs.PathFor("center");
+            var go = PrefabUtility.LoadPrefabContents(prefab);
+            try
+            {
+                var root = go.transform.Find(RootName);
+                if (root == null) { Debug.LogError("[IdleGrounds] No " + RootName + " in " + prefab); return; }
+                BuildCenterPath(root, KeySeed("center"), new HashSet<Vector2Int>(), new List<Vector2Int>(), new List<Vector2Int>());
+                PrefabUtility.SaveAsPrefabAsset(go, prefab);
+            }
+            finally { PrefabUtility.UnloadPrefabContents(go); }
+            Debug.Log("[IdleGrounds] Center path rebuilt.");
+        }
+
         public static int BuildAll()
         {
             using var edit = IslandPrefabs.Edit();
@@ -1265,7 +1285,89 @@ namespace IdleGrounds.Editor
         }
 
         /// <summary>
-        /// VP-17: the Center plaza + paths as curves (see the call site). Geometry in Island cells, x = col, y = row (down).
+        /// ART-SPEC §3.10.8: a seamless stone paving texture, sampled by world pixel and recoloured to warm stone (the
+        /// <see cref="EnsureWarmStone"/> map plus the lower-right shadow colour). <see cref="offset"/> gives, per texture pixel,
+        /// the px vector (y down) from the middle of the stone it belongs to (joint pixels go to the nearest stone).
+        /// </summary>
+        class Paving
+        {
+            public const int Size = 128;
+            Color32[] px;
+            public Vector2[] offset;
+
+            static int Wrap(int v) => v & (Size - 1);
+            static int At(int gx, int gy) => Wrap(-gy - 1) * Size + Wrap(gx);       // gy grows south, texture rows grow north
+            public Color32 Sample(int gx, int gy) => px[At(gx, gy)];
+            public Vector2 Offset(int gx, int gy) => offset[At(gx, gy)];
+
+            public static Paving Load(string path)
+            {
+                var src = ReadPng(path, out int w, out int h);
+                if (src == null || w != Size || h != Size) return null;
+                var stone = new Color32(0xa6, 0xa5, 0x80, 255);
+                Color32 Mul(float k) => new Color32((byte)Mathf.Clamp(stone.r * k, 0, 255), (byte)Mathf.Clamp(stone.g * k, 0, 255), (byte)Mathf.Clamp(stone.b * k, 0, 255), 255);
+                var moss = new Color32(0x5c, 0x69, 0x3c, 255);     // joints: dark moss, ties the stone to the lawn
+                var p = new Paving { px = new Color32[Size * Size] };
+                var joint = new bool[Size * Size];          // indexed with y down, as the world is
+                for (int y = 0; y < Size; y++)
+                    for (int x = 0; x < Size; x++)
+                    {
+                        var c = src[At(x, y)];
+                        joint[y * Size + x] = c.r == 0x7a && c.g == 0x80 && c.b == 0x9a;
+                        p.px[At(x, y)] = joint[y * Size + x] ? moss : c.r == 0xe8 ? Mul(1.2f) : c.r == 0x4a ? Mul(0.68f) : stone;
+                    }
+                p.offset = StoneOffsets(joint);
+                return p;
+            }
+
+            /// <summary>Per pixel (y down): vector from the centre of its stone (4-connected non-joint pixels, wrapping).</summary>
+            static Vector2[] StoneOffsets(bool[] joint)
+            {
+                var rel = new Vector2Int[Size * Size];      // unwrapped position relative to the stone's first pixel
+                var id = new int[Size * Size];              // 0 = not yet assigned
+                var centre = new List<Vector2> { Vector2.zero };
+                var steps = new[] { Vector2Int.right, Vector2Int.left, Vector2Int.up, Vector2Int.down };
+                var q = new Queue<int>();
+                var all = new List<int>();
+                for (int start = 0; start < joint.Length; start++)
+                {
+                    if (joint[start] || id[start] != 0) continue;
+                    int n = centre.Count;
+                    var sum = Vector2.zero; int count = 0;
+                    id[start] = n; q.Enqueue(start);
+                    while (q.Count > 0)
+                    {
+                        int i = q.Dequeue();
+                        sum += rel[i]; count++; all.Add(i);
+                        foreach (var d in steps)
+                        {
+                            int j = Wrap(i / Size + d.y) * Size + Wrap(i % Size + d.x);
+                            if (joint[j] || id[j] != 0) continue;
+                            id[j] = n; rel[j] = rel[i] + d; q.Enqueue(j);
+                        }
+                    }
+                    centre.Add(sum / count);
+                }
+                foreach (int i in all) q.Enqueue(i);        // grow every stone into the joints around it
+                while (q.Count > 0)
+                {
+                    int i = q.Dequeue();
+                    foreach (var d in steps)
+                    {
+                        int j = Wrap(i / Size + d.y) * Size + Wrap(i % Size + d.x);
+                        if (id[j] != 0) continue;
+                        id[j] = id[i]; rel[j] = rel[i] + d; q.Enqueue(j);
+                    }
+                }
+                var o = new Vector2[Size * Size];
+                for (int i = 0; i < o.Length; i++) o[i] = (Vector2)rel[i] - centre[id[i]];
+                return o;
+            }
+        }
+
+        /// <summary>
+        /// VP-17: the Center plaza + paths as curves (see the call site), stone pixels from the seamless paving textures
+        /// (the 32 px warm cobble frames are the fallback when a texture is missing). Geometry in Island cells, x = col, y = row (down).
         /// Fills <paramref name="busy"/> (no scatter on stone), <paramref name="tufts"/> (clover between stones) and
         /// <paramref name="steps"/> (loose stones past each path end).
         /// </summary>
@@ -1274,6 +1376,8 @@ namespace IdleGrounds.Editor
             var src = ReadPng($"{ArtDir}/dress_center_path_warm_32x32_15f.png", out int sw, out int sh);
             if (src == null || sh != 32) return;
             const int P = 32;
+            var pathStone = Paving.Load(Inc + "island_center_paving_path_128x128.png");
+            var plazaStone = Paving.Load(Inc + "island_center_paving_plaza_128x128.png");
             var plazaC = new Vector2(46.5f, 46.5f);
             const float PlazaR = 4.55f;
             // spurs: quadratic Beziers from the plaza toward the work areas (end points as before), bent by a seeded side offset
@@ -1307,13 +1411,19 @@ namespace IdleGrounds.Editor
             Spur(new Vector2(30.5f, 61.5f), -2.6f, 2);     // south-west, toward the quarry field
             Spur(new Vector2(62.5f, 61.5f), 2.4f, 3);      // south-east, toward the clay field
 
+            // > 0 inside the plaza's (slightly wavy) disc, in cells
+            float InPlaza(Vector2 q)
+            {
+                var d = q - plazaC;
+                float ang = Mathf.Atan2(d.y, d.x);
+                return PlazaR * (1f + 0.035f * Mathf.Sin(3f * ang + 1.1f) + 0.025f * Mathf.Sin(5f * ang + 4.2f)) - d.magnitude;
+            }
+
             // signed distance (cells, > 0 inside) of an Island point (x = col, y = row) to the stone
             float Inside(float x, float y)
             {
                 var q = new Vector2(x, y);
-                var d0 = q - plazaC;
-                float ang = Mathf.Atan2(d0.y, d0.x);
-                float best = PlazaR * (1f + 0.035f * Mathf.Sin(3f * ang + 1.1f) + 0.025f * Mathf.Sin(5f * ang + 4.2f)) - d0.magnitude;
+                float best = InPlaza(q);
                 foreach (var (pts, hw) in spurs)
                     for (int i = 0; i < pts.Length - 1; i++)
                     {
@@ -1348,6 +1458,11 @@ namespace IdleGrounds.Editor
                             bool south = s < 1.5f && Inside(fx, fy + 1f / P) <= 0f;
                             if (!south && s < 1.8f && Hash(gx, gy, seed + 71) > s / 1.8f * 0.75f + 0.15f) continue;     // frayed rim
                             var c = src[ly * sw + frame * P + lx];
+                            // a whole flagstone belongs to the plaza when its middle does, so the spurs meet it along a joint
+                            var slab = plazaStone != null
+                                && InPlaza(new Vector2((gx + 0.5f) / P, (gy + 0.5f) / P) - plazaStone.Offset(gx, gy) / P) > 0f;
+                            if (slab) c = plazaStone.Sample(gx, gy);
+                            else if (pathStone != null) c = pathStone.Sample(gx, gy);
                             if (c.a == 0) continue;
                             if (south) c = dark;
                             if (px == null) px = new Color32[P * P];
@@ -1364,7 +1479,9 @@ namespace IdleGrounds.Editor
                     at.Add((cell, h));
                 }
             var tiles = CoastCurves.Atlas("dress_path_center", P, P, 0.5f, new List<CoastCurves.Piece>(pieces.Values));
-            var pathMap = NewMap(root, "Path", 4, Vector3.zero);
+            var old = root.Find("Path");
+            var pathMap = old != null ? old.GetComponent<Tilemap>() : NewMap(root, "Path", 4, Vector3.zero);
+            pathMap.ClearAllTiles();
             foreach (var (c, h) in at) if (tiles.TryGetValue(pieces[h].key, out var t)) pathMap.SetTile(c, t);
             foreach (var v in steps) busy.Add(v);
             foreach (var v in tufts) busy.Add(v);

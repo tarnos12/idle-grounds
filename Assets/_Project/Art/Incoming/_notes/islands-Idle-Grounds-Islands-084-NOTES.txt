@@ -1,0 +1,25 @@
+Idle Grounds | Islands 084 | Center seamless paving
+ART-SPEC v6.55, section 3.10.8, 30 December 2026
+
+island_center_paving_path_128x128.png — irregular cobbles
+island_center_paving_plaza_128x128.png — larger flagstones
+
+Both are opaque RGBA8 PNGs, 128 x 128, with no padding or kerb. Each is a
+single repeat texture. Use point sampling and repeat wrap. Sample by world
+pixel position, with x and y modulo 128. Use the plaza texture inside the
+plaza radius and the path texture on the spurs. The game supplies the
+curved mask, rim and shadow line, and can apply its warm-stone colour map.
+
+Palette in validation order: stone B7BCCD, joint 7A809A, upper-left
+highlight E8ECF3, lower-right shadow 4A5068. PROMPTS.json contains the
+ImageGen prompts. Stone centers from the generated images were extracted
+and used to build an irregular periodic layout. Pixel finishing applied
+the exact palette and edge shading. Approximate area-equivalent stone
+diameters including joints are 10.6 px for the path and 14.3 px for the
+plaza. Individual irregular stones vary. The final 3 x 3 repeats were
+visually inspected. Validation records opacity, color shares, straight
+mortar runs and horizontal and vertical wrap measurements.
+
+In-game review at 1x and 2x is pending. These textures supersede the path
+and plaza in Islands 083. Center ground, meadow and side faces are omitted
+because they are already accepted.

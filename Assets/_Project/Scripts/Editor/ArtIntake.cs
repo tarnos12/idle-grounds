@@ -405,7 +405,7 @@ namespace IdleGrounds.Editor
             foreach (var k in new[] { "island_lotus_water", "island_ravine_glowvine", "island_thunder_spark", "island_tribulation_runes" })
                 used.Add(k);
             foreach (var biome in AllBiomes) used.Add("island_" + biome + "_ground_blob");
-            foreach (var k in new[] { "island_center_path", "island_center_plaza", "island_fishing_water", "island_volcano_lavacrack",
+            foreach (var k in new[] { "island_center_path", "island_center_plaza", "island_center_paving_path", "island_center_paving_plaza", "island_fishing_water", "island_volcano_lavacrack",
                 "island_celestial_twinkle", "zone_wood_patch", "zone_stone_patch", "zone_clay_patch", "zone_sand_patch", "zone_water_patch" })
                 used.Add(k);
             used.Add("bld_dragon");     // compatibility key, superseded by dragon_sleeping
