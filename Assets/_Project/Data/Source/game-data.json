@@ -230,7 +230,7 @@
         },
         {
           "kind": "spirittree",
-          "zone": "midTop",
+          "zone": "treeSpot",
           "size": 4,
           "interaction": "quarry",
           "swingMs": 350,
@@ -1085,7 +1085,8 @@
   },
   "GRID": {
     "cell": 32,
-    "cells": 93,
+    "cells": 61,
+    "nodeScale": 9,
     "margin": 10,
     "gap": 5,
     "building": {
@@ -1098,164 +1099,172 @@
       {
         "r0": 0,
         "c0": 0,
-        "r1": 24,
-        "c1": 24
+        "r1": 12,
+        "c1": 12
       },
       {
         "r0": 0,
-        "c0": 68,
-        "r1": 24,
-        "c1": 92
+        "c0": 48,
+        "r1": 12,
+        "c1": 60
       },
       {
-        "r0": 68,
+        "r0": 48,
         "c0": 0,
-        "r1": 92,
-        "c1": 24
+        "r1": 60,
+        "c1": 12
       },
       {
-        "r0": 68,
-        "c0": 68,
-        "r1": 92,
-        "c1": 92
+        "r0": 48,
+        "c0": 48,
+        "r1": 60,
+        "c1": 60
       }
     ],
     "cornerTL": [
       {
         "r0": 0,
         "c0": 0,
-        "r1": 24,
-        "c1": 24
+        "r1": 12,
+        "c1": 12
       }
     ],
     "cornerTR": [
       {
         "r0": 0,
-        "c0": 68,
-        "r1": 24,
-        "c1": 92
+        "c0": 48,
+        "r1": 12,
+        "c1": 60
       }
     ],
     "cornerBL": [
       {
-        "r0": 68,
+        "r0": 48,
         "c0": 0,
-        "r1": 92,
-        "c1": 24
+        "r1": 60,
+        "c1": 12
       }
     ],
     "cornerBR": [
       {
-        "r0": 68,
-        "c0": 68,
-        "r1": 92,
-        "c1": 92
+        "r0": 48,
+        "c0": 48,
+        "r1": 60,
+        "c1": 60
       }
     ],
     "centre": [
       {
-        "r0": 25,
-        "c0": 25,
-        "r1": 67,
-        "c1": 67
+        "r0": 13,
+        "c0": 13,
+        "r1": 47,
+        "c1": 47
       }
     ],
     "midTop": [
       {
         "r0": 0,
-        "c0": 25,
-        "r1": 24,
-        "c1": 67
+        "c0": 20,
+        "r1": 15,
+        "c1": 40
       }
     ],
     "midLeft": [
       {
-        "r0": 25,
+        "r0": 23,
         "c0": 0,
-        "r1": 67,
-        "c1": 24
+        "r1": 37,
+        "c1": 12
       }
     ],
     "clayField": [
       {
-        "r0": 76,
-        "c0": 76,
-        "r1": 84,
-        "c1": 84
+        "r0": 50,
+        "c0": 50,
+        "r1": 58,
+        "c1": 58
       }
     ],
     "quarryField": [
       {
-        "r0": 76,
-        "c0": 8,
-        "r1": 84,
-        "c1": 16
+        "r0": 50,
+        "c0": 2,
+        "r1": 58,
+        "c1": 10
       }
     ],
     "springField": [
       {
-        "r0": 8,
-        "c0": 8,
-        "r1": 16,
-        "c1": 16
+        "r0": 2,
+        "c0": 2,
+        "r1": 10,
+        "c1": 10
       }
     ],
     "woodField": [
       {
-        "r0": 12,
-        "c0": 40,
-        "r1": 20,
-        "c1": 48
+        "r0": 7,
+        "c0": 26,
+        "r1": 15,
+        "c1": 34
       }
     ],
     "sandField": [
       {
-        "r0": 42,
-        "c0": 14,
-        "r1": 50,
-        "c1": 22
+        "r0": 26,
+        "c0": 2,
+        "r1": 34,
+        "c1": 10
+      }
+    ],
+    "treeSpot": [
+      {
+        "r0": 11,
+        "c0": 28,
+        "r1": 14,
+        "c1": 31
       }
     ],
     "marsh": [
       {
-        "r0": 34,
-        "c0": 30,
-        "r1": 58,
-        "c1": 62
+        "r0": 20,
+        "c0": 17,
+        "r1": 40,
+        "c1": 43
       }
     ],
     "marshShore": [
       {
-        "r0": 25,
-        "c0": 25,
-        "r1": 33,
-        "c1": 67
+        "r0": 13,
+        "c0": 13,
+        "r1": 19,
+        "c1": 47
       },
       {
-        "r0": 59,
-        "c0": 25,
-        "r1": 67,
-        "c1": 67
+        "r0": 41,
+        "c0": 13,
+        "r1": 47,
+        "c1": 47
       },
       {
-        "r0": 34,
-        "c0": 25,
-        "r1": 58,
-        "c1": 29
+        "r0": 20,
+        "c0": 13,
+        "r1": 40,
+        "c1": 16
       },
       {
-        "r0": 34,
-        "c0": 63,
-        "r1": 58,
-        "c1": 67
+        "r0": 20,
+        "c0": 44,
+        "r1": 40,
+        "c1": 47
       }
     ],
     "peakHeart": [
       {
-        "r0": 44,
-        "c0": 44,
-        "r1": 48,
-        "c1": 48
+        "r0": 28,
+        "c0": 28,
+        "r1": 32,
+        "c1": 32
       }
     ]
   },
@@ -2588,48 +2597,48 @@
     "rows": 4,
     "islands": {
       "farm": {
-        "col": 0,
-        "row": 6
+        "col": 9,
+        "row": 0
       },
       "center": {
         "col": 123,
         "row": 0
       },
       "mine": {
-        "col": 249,
-        "row": 4
+        "col": 234,
+        "row": 0
       },
       "grove": {
-        "col": 8,
-        "row": 131
+        "col": 9,
+        "row": 117
       },
       "fishing": {
-        "col": 125,
-        "row": 126
+        "col": 123,
+        "row": 117
       },
       "volcano": {
-        "col": 252,
-        "row": 122
+        "col": 234,
+        "row": 117
       },
       "celestial": {
-        "col": 125,
-        "row": -128
+        "col": 123,
+        "row": -112
       },
       "lotus": {
-        "col": 4,
-        "row": 258
+        "col": 9,
+        "row": 236
       },
       "tribulation": {
-        "col": 127,
-        "row": 252
+        "col": 123,
+        "row": 236
       },
       "thunder": {
-        "col": 250,
-        "row": 256
+        "col": 234,
+        "row": 236
       },
       "ravine": {
-        "col": 378,
-        "row": 126
+        "col": 342,
+        "row": 117
       }
     }
   },
@@ -2637,7 +2646,7 @@
     "building": "sky_shrine",
     "anchor": {
       "area": "center",
-      "x": 44,
+      "x": 28,
       "y": 1
     },
     "order": [
@@ -2762,8 +2771,8 @@
       "area": "center",
       "building": "npc_lin",
       "anchor": {
-        "x": 36,
-        "y": 28
+        "x": 22,
+        "y": 18
       },
       "line": "The sect grows only as fast as its stores. Bring what you can spare.",
       "requests": [
@@ -2822,8 +2831,8 @@
       "area": "mine",
       "building": "npc_kang",
       "anchor": {
-        "x": 30,
-        "y": 12
+        "x": 17,
+        "y": 6
       },
       "line": "The deep veins sing, if you can hear them.",
       "requests": [
@@ -2877,8 +2886,8 @@
       "area": "fishing",
       "building": "npc_jiang",
       "anchor": {
-        "x": 40,
-        "y": 20
+        "x": 25,
+        "y": 10
       },
       "line": "Patience catches more than any net.",
       "requests": [
@@ -2938,8 +2947,8 @@
       "area": "farm",
       "building": "npc_tian",
       "anchor": {
-        "x": 45,
-        "y": 20
+        "x": 29,
+        "y": 10
       },
       "line": "Every grain remembers the hand that sowed it.",
       "requests": [
@@ -2997,8 +3006,8 @@
       "area": "grove",
       "building": "npc_qingyun",
       "anchor": {
-        "x": 45,
-        "y": 20
+        "x": 29,
+        "y": 10
       },
       "line": "Herbs and stillness. Bring me either.",
       "requests": [
@@ -3052,8 +3061,8 @@
       "area": "volcano",
       "building": "npc_ouyang",
       "anchor": {
-        "x": 45,
-        "y": 20
+        "x": 29,
+        "y": 10
       },
       "line": "Fire obeys those who feed it well.",
       "requests": [
@@ -3110,8 +3119,8 @@
       "area": "lotus",
       "building": "npc_he",
       "anchor": {
-        "x": 45,
-        "y": 20
+        "x": 29,
+        "y": 10
       },
       "line": "The lotus opens only for patient hands.",
       "requests": [
@@ -3170,8 +3179,8 @@
       "area": "thunder",
       "building": "npc_lei",
       "anchor": {
-        "x": 45,
-        "y": 20
+        "x": 29,
+        "y": 10
       },
       "line": "Lightning is only patience, released all at once.",
       "requests": [
@@ -3228,8 +3237,8 @@
       "area": "ravine",
       "building": "npc_yao",
       "anchor": {
-        "x": 45,
-        "y": 72
+        "x": 29,
+        "y": 50
       },
       "line": "A wolf fed is a wolf befriended. Mostly.",
       "requests": [
@@ -3286,8 +3295,8 @@
       "area": "tribulation",
       "building": "npc_mo",
       "anchor": {
-        "x": 45,
-        "y": 72
+        "x": 29,
+        "y": 50
       },
       "line": "Every heaven tests you once. Be ready twice.",
       "requests": [
@@ -3345,8 +3354,8 @@
       "area": "celestial",
       "building": "npc_xuan",
       "anchor": {
-        "x": 45,
-        "y": 70
+        "x": 29,
+        "y": 49
       },
       "line": "The stars keep their own accounts. Help me read them.",
       "requests": [

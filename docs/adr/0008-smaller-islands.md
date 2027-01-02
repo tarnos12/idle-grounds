@@ -118,8 +118,13 @@ at boot, so the real game's Islands are 167-176 cells apart horizontally and 221
 
 - **Pacing:** 1-3 % faster with main-path play. The Mine gap is the thinnest at 8.6 min (floor 8).
 - **Hauls, measured:** quarry to Altar 48 to 34 cells (9.0 to 6.4 s); Fishing bridge 221 to 117 cells (20.8 to 11.0 s).
-- **Bridges, estimated:** one bridge moves about 2.9 items/s today, limited by its 60 in-flight places, and about 5/s
-  at 61. If that is too strong, the balance designer lowers `bridge.speed`.
+- **Bridges, measured** (one busy Fishing to Center pair): 2.80 items/s in the real 93 scene (221 rows), 4.83/s at 61
+  (117 rows). The documented design value is 4.8/s (`balance.md`), and the bot's pacing was tuned at it: the old
+  `WORLD.islands` had the two Islands 126 rows apart (4.82/s) while the scene had them 221 apart. So `bridge.speed` stays
+  340 and the shorter layout restores the design value. Players will see bridges move about 1.7x more than before.
+- **Bot at 61, measured** (final data, human pace, seeds 777, 1-5): ending 3:06-3:11, no stuck or broken runs, Island gaps
+  8.6-26.4 min. Lowest gap per seed: 777 8.6, 1 8.7, 2 8.7, 3 8.8, 4 8.7, 5 8.6 (always the Mine). The next thinnest is
+  Tribulation at 8.9-9.1.
 
 ## Saves: nothing the player owns may be lost
 
@@ -192,11 +197,11 @@ they follow from the starter cells or the v1 migration, not obviously from a lit
 1. **Merge this branch.** No behaviour change at 93. Start after any Center path work has landed.
 2. *(done)* **Tests first:** replace fixed coordinates with ones derived from the config. Gate green at 93.
 3. *(done)* **Saves, still at 93:** schema 6, parked list and its retry, notice, v5 file backed up before the first v6 write.
-4. **Switch the Sim data to 61** (tables above), defaults, starter network. Gate with `--all` green.
+4. *(done, `bg/size2b`; not to be merged without 5 to 7)* **Switch the Sim data to 61** (tables above), defaults, starter network. Gate with `--all` green.
 5. **Coasts and prefabs:** scale the coast generator, place all 11, `Island.Cells`, rebuild everything listed.
    Keep the approved silhouettes: compare each with its 93 version.
 6. **Center dressing:** plaza, path and spurs to the Shrine, Dragon and fields.
-7. **Camera margin, Sky Path tuck, snowfall, shot specs, docs, `islands.json`.**
+7. **A test that `WORLD.islands` equals the scene's Island offsets (it can only pass once the scene is moved), camera margin, Sky Path tuck, snowfall, shot specs, docs, `islands.json`.**
 8. **Milestone gate:** `run.sh --all`, Unity EditMode and PlayMode, the full 11-Island shot tour, and one load of a
    **copy** of the owner's save with an item-by-item comparison before and after.
 
@@ -210,7 +215,7 @@ Steps 4 to 7 must reach `master` together: Sim and art disagree in between.
    seen in game; only the schematic exists.
 4. **Crowded north edge of the Center:** Shrine, Spirit Tree and Dragon are closer together.
 5. **Mine gap 8.6 min** is near the floor; any later speed-up breaks the test.
-6. **Stronger Spirit Bridges** (estimate above).
+6. **Stronger Spirit Bridges** than in today's scene (measured above, as designed).
 
 ## Study tools
 

@@ -189,7 +189,7 @@ MonoBehaviour:
     shrine:
       building: sky_shrine
       area: center
-      col: 44
+      col: 28
       row: 1
     requesters:
     - id: lin
@@ -198,8 +198,8 @@ MonoBehaviour:
       line: The sect grows only as fast as its stores. Bring what you can spare.
       area: center
       building: npc_lin
-      col: 36
-      row: 28
+      col: 22
+      row: 18
       requests:
       - id: lin_nursery
         needs:
@@ -253,8 +253,8 @@ MonoBehaviour:
       line: The deep veins sing, if you can hear them.
       area: mine
       building: npc_kang
-      col: 30
-      row: 12
+      col: 17
+      row: 6
       requests:
       - id: kang_shaft
         needs:
@@ -302,8 +302,8 @@ MonoBehaviour:
       line: Patience catches more than any net.
       area: fishing
       building: npc_jiang
-      col: 40
-      row: 20
+      col: 25
+      row: 10
       requests:
       - id: jiang_auto
         needs:
@@ -356,8 +356,8 @@ MonoBehaviour:
       line: Every grain remembers the hand that sowed it.
       area: farm
       building: npc_tian
-      col: 45
-      row: 20
+      col: 29
+      row: 10
       requests:
       - id: tian_paddy
         needs:
@@ -409,8 +409,8 @@ MonoBehaviour:
       line: Herbs and stillness. Bring me either.
       area: grove
       building: npc_qingyun
-      col: 45
-      row: 20
+      col: 29
+      row: 10
       requests:
       - id: qingyun_auto
         needs:
@@ -459,8 +459,8 @@ MonoBehaviour:
       line: Fire obeys those who feed it well.
       area: volcano
       building: npc_ouyang
-      col: 45
-      row: 20
+      col: 29
+      row: 10
       requests:
       - id: ouyang_auto
         needs:
@@ -511,8 +511,8 @@ MonoBehaviour:
       line: The lotus opens only for patient hands.
       area: lotus
       building: npc_he
-      col: 45
-      row: 20
+      col: 29
+      row: 10
       requests:
       - id: he_auto
         needs:
@@ -568,8 +568,8 @@ MonoBehaviour:
       line: Lightning is only patience, released all at once.
       area: thunder
       building: npc_lei
-      col: 45
-      row: 20
+      col: 29
+      row: 10
       requests:
       - id: lei_auto
         needs:
@@ -621,8 +621,8 @@ MonoBehaviour:
       line: A wolf fed is a wolf befriended. Mostly.
       area: ravine
       building: npc_yao
-      col: 45
-      row: 72
+      col: 29
+      row: 50
       requests:
       - id: yao_pen
         needs:
@@ -674,8 +674,8 @@ MonoBehaviour:
       line: Every heaven tests you once. Be ready twice.
       area: tribulation
       building: npc_mo
-      col: 45
-      row: 72
+      col: 29
+      row: 50
       requests:
       - id: mo_auto
         needs:
@@ -729,8 +729,8 @@ MonoBehaviour:
       line: The stars keep their own accounts. Help me read them.
       area: celestial
       building: npc_xuan
-      col: 45
-      row: 70
+      col: 29
+      row: 49
       requests:
       - id: xuan_well
         needs:
@@ -810,7 +810,8 @@ MonoBehaviour:
     storehouseDefaultCap: 200
   grid:
     cell: 32
-    cells: 93
+    cells: 61
+    nodeScale: 9
     margin: 10
     gap: 5
     buildingW: 3
@@ -824,122 +825,128 @@ MonoBehaviour:
     rects:
     - r0: 0
       c0: 0
-      r1: 24
-      c1: 24
+      r1: 12
+      c1: 12
     - r0: 0
-      c0: 68
-      r1: 24
-      c1: 92
-    - r0: 68
+      c0: 48
+      r1: 12
+      c1: 60
+    - r0: 48
       c0: 0
-      r1: 92
-      c1: 24
-    - r0: 68
-      c0: 68
-      r1: 92
-      c1: 92
+      r1: 60
+      c1: 12
+    - r0: 48
+      c0: 48
+      r1: 60
+      c1: 60
   - key: cornerTL
     rects:
     - r0: 0
       c0: 0
-      r1: 24
-      c1: 24
+      r1: 12
+      c1: 12
   - key: cornerTR
     rects:
     - r0: 0
-      c0: 68
-      r1: 24
-      c1: 92
+      c0: 48
+      r1: 12
+      c1: 60
   - key: cornerBL
     rects:
-    - r0: 68
+    - r0: 48
       c0: 0
-      r1: 92
-      c1: 24
+      r1: 60
+      c1: 12
   - key: cornerBR
     rects:
-    - r0: 68
-      c0: 68
-      r1: 92
-      c1: 92
+    - r0: 48
+      c0: 48
+      r1: 60
+      c1: 60
   - key: centre
     rects:
-    - r0: 25
-      c0: 25
-      r1: 67
-      c1: 67
+    - r0: 13
+      c0: 13
+      r1: 47
+      c1: 47
   - key: midTop
     rects:
     - r0: 0
-      c0: 25
-      r1: 24
-      c1: 67
+      c0: 20
+      r1: 15
+      c1: 40
   - key: midLeft
     rects:
-    - r0: 25
+    - r0: 23
       c0: 0
-      r1: 67
-      c1: 24
+      r1: 37
+      c1: 12
   - key: clayField
     rects:
-    - r0: 76
-      c0: 76
-      r1: 84
-      c1: 84
+    - r0: 50
+      c0: 50
+      r1: 58
+      c1: 58
   - key: quarryField
     rects:
-    - r0: 76
-      c0: 8
-      r1: 84
-      c1: 16
+    - r0: 50
+      c0: 2
+      r1: 58
+      c1: 10
   - key: springField
     rects:
-    - r0: 8
-      c0: 8
-      r1: 16
-      c1: 16
+    - r0: 2
+      c0: 2
+      r1: 10
+      c1: 10
   - key: woodField
     rects:
-    - r0: 12
-      c0: 40
-      r1: 20
-      c1: 48
+    - r0: 7
+      c0: 26
+      r1: 15
+      c1: 34
   - key: sandField
     rects:
-    - r0: 42
-      c0: 14
-      r1: 50
-      c1: 22
+    - r0: 26
+      c0: 2
+      r1: 34
+      c1: 10
+  - key: treeSpot
+    rects:
+    - r0: 11
+      c0: 28
+      r1: 14
+      c1: 31
   - key: marsh
     rects:
-    - r0: 34
-      c0: 30
-      r1: 58
-      c1: 62
+    - r0: 20
+      c0: 17
+      r1: 40
+      c1: 43
   - key: marshShore
     rects:
-    - r0: 25
-      c0: 25
-      r1: 33
-      c1: 67
-    - r0: 59
-      c0: 25
-      r1: 67
-      c1: 67
-    - r0: 34
-      c0: 25
-      r1: 58
-      c1: 29
-    - r0: 34
-      c0: 63
-      r1: 58
-      c1: 67
+    - r0: 13
+      c0: 13
+      r1: 19
+      c1: 47
+    - r0: 41
+      c0: 13
+      r1: 47
+      c1: 47
+    - r0: 20
+      c0: 13
+      r1: 40
+      c1: 16
+    - r0: 20
+      c0: 44
+      r1: 40
+      c1: 47
   - key: peakHeart
     rects:
-    - r0: 44
-      c0: 44
-      r1: 48
-      c1: 48
+    - r0: 28
+      c0: 28
+      r1: 32
+      c1: 32
   dragonBuffs:
   - item: ember_pill
     name: Ember Blessing
