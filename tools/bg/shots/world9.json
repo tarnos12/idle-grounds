@@ -1,0 +1,525 @@
+{
+ "mode": "play",
+ "width": 1600,
+ "height": 900,
+ "warmupFrames": 60,
+ "ui": false,
+ "save": "",
+ "hideVeils": true,
+ "timeoutSeconds": 900,
+ "shots": [
+  {
+   "name": "fishing_whole",
+   "island": "fishing",
+   "fit": true,
+   "act": [
+    "welcomeClose",
+    "unlockIsland:fishing",
+    "surfaceNodes:fishing",
+    "built:storehouse@fishing,33,18",
+    "built:kiln@fishing,40,36",
+    "enemy:fishing,24,38",
+    "enemy:fishing,36,30"
+   ],
+   "frames": 30
+  },
+  {
+   "name": "fishing_play",
+   "island": "fishing",
+   "x": 0,
+   "y": 0,
+   "size": 14
+  },
+  {
+   "name": "fishing_start",
+   "island": "fishing",
+   "x": -8,
+   "y": -4,
+   "size": 8.4
+  },
+  {
+   "name": "fishing_start2",
+   "island": "fishing",
+   "x": 10,
+   "y": 12,
+   "size": 8.4
+  },
+  {
+   "name": "fishing_s",
+   "island": "fishing",
+   "x": -2,
+   "y": -37,
+   "size": 11
+  },
+  {
+   "name": "fishing_w",
+   "island": "fishing",
+   "x": -35,
+   "y": 8,
+   "size": 12
+  },
+  {
+   "name": "fishing_ne",
+   "island": "fishing",
+   "x": 28,
+   "y": 30,
+   "size": 12
+  },
+  {
+   "name": "farm_whole",
+   "island": "farm",
+   "fit": true,
+   "act": [
+    "welcomeClose",
+    "unlockIsland:farm",
+    "surfaceNodes:farm",
+    "built:storehouse@farm,33,18",
+    "built:kiln@farm,40,36",
+    "enemy:farm,24,38",
+    "enemy:farm,36,30"
+   ],
+   "frames": 30
+  },
+  {
+   "name": "farm_play",
+   "island": "farm",
+   "x": 0,
+   "y": 0,
+   "size": 14
+  },
+  {
+   "name": "farm_start",
+   "island": "farm",
+   "x": -8,
+   "y": -4,
+   "size": 8.4
+  },
+  {
+   "name": "farm_start2",
+   "island": "farm",
+   "x": 10,
+   "y": 12,
+   "size": 8.4
+  },
+  {
+   "name": "farm_s",
+   "island": "farm",
+   "x": -2,
+   "y": -37,
+   "size": 11
+  },
+  {
+   "name": "farm_w",
+   "island": "farm",
+   "x": -35,
+   "y": 8,
+   "size": 12
+  },
+  {
+   "name": "farm_ne",
+   "island": "farm",
+   "x": 28,
+   "y": 30,
+   "size": 12
+  },
+  {
+   "name": "grove_whole",
+   "island": "grove",
+   "fit": true,
+   "act": [
+    "welcomeClose",
+    "unlockIsland:grove",
+    "surfaceNodes:grove",
+    "built:storehouse@grove,33,18",
+    "built:kiln@grove,40,36",
+    "enemy:grove,24,38",
+    "enemy:grove,36,30"
+   ],
+   "frames": 30
+  },
+  {
+   "name": "grove_play",
+   "island": "grove",
+   "x": 0,
+   "y": 0,
+   "size": 14
+  },
+  {
+   "name": "grove_start",
+   "island": "grove",
+   "x": -8,
+   "y": -4,
+   "size": 8.4
+  },
+  {
+   "name": "grove_start2",
+   "island": "grove",
+   "x": 10,
+   "y": 12,
+   "size": 8.4
+  },
+  {
+   "name": "grove_s",
+   "island": "grove",
+   "x": -2,
+   "y": -37,
+   "size": 11
+  },
+  {
+   "name": "grove_w",
+   "island": "grove",
+   "x": -35,
+   "y": 8,
+   "size": 12
+  },
+  {
+   "name": "grove_ne",
+   "island": "grove",
+   "x": 28,
+   "y": 30,
+   "size": 12
+  },
+  {
+   "name": "volcano_whole",
+   "island": "volcano",
+   "fit": true,
+   "act": [
+    "welcomeClose",
+    "unlockIsland:volcano",
+    "surfaceNodes:volcano",
+    "built:storehouse@volcano,33,18",
+    "built:kiln@volcano,40,36",
+    "enemy:volcano,24,38",
+    "enemy:volcano,36,30"
+   ],
+   "frames": 30
+  },
+  {
+   "name": "volcano_play",
+   "island": "volcano",
+   "x": 0,
+   "y": 0,
+   "size": 14
+  },
+  {
+   "name": "volcano_start",
+   "island": "volcano",
+   "x": -8,
+   "y": -4,
+   "size": 8.4
+  },
+  {
+   "name": "volcano_start2",
+   "island": "volcano",
+   "x": 10,
+   "y": 12,
+   "size": 8.4
+  },
+  {
+   "name": "volcano_s",
+   "island": "volcano",
+   "x": -2,
+   "y": -37,
+   "size": 11
+  },
+  {
+   "name": "volcano_w",
+   "island": "volcano",
+   "x": -35,
+   "y": 8,
+   "size": 12
+  },
+  {
+   "name": "volcano_ne",
+   "island": "volcano",
+   "x": 28,
+   "y": 30,
+   "size": 12
+  },
+  {
+   "name": "lotus_whole",
+   "island": "lotus",
+   "fit": true,
+   "act": [
+    "welcomeClose",
+    "unlockIsland:lotus",
+    "surfaceNodes:lotus",
+    "built:storehouse@lotus,33,18",
+    "built:kiln@lotus,40,36",
+    "enemy:lotus,24,38",
+    "enemy:lotus,36,30"
+   ],
+   "frames": 30
+  },
+  {
+   "name": "lotus_play",
+   "island": "lotus",
+   "x": 0,
+   "y": 0,
+   "size": 14
+  },
+  {
+   "name": "lotus_start",
+   "island": "lotus",
+   "x": -8,
+   "y": -4,
+   "size": 8.4
+  },
+  {
+   "name": "lotus_start2",
+   "island": "lotus",
+   "x": 10,
+   "y": 12,
+   "size": 8.4
+  },
+  {
+   "name": "lotus_s",
+   "island": "lotus",
+   "x": -2,
+   "y": -37,
+   "size": 11
+  },
+  {
+   "name": "lotus_w",
+   "island": "lotus",
+   "x": -35,
+   "y": 8,
+   "size": 12
+  },
+  {
+   "name": "lotus_ne",
+   "island": "lotus",
+   "x": 28,
+   "y": 30,
+   "size": 12
+  },
+  {
+   "name": "thunder_whole",
+   "island": "thunder",
+   "fit": true,
+   "act": [
+    "welcomeClose",
+    "unlockIsland:thunder",
+    "surfaceNodes:thunder",
+    "built:storehouse@thunder,33,18",
+    "built:kiln@thunder,40,36",
+    "enemy:thunder,24,38",
+    "enemy:thunder,36,30"
+   ],
+   "frames": 30
+  },
+  {
+   "name": "thunder_play",
+   "island": "thunder",
+   "x": 0,
+   "y": 0,
+   "size": 14
+  },
+  {
+   "name": "thunder_start",
+   "island": "thunder",
+   "x": -8,
+   "y": -4,
+   "size": 8.4
+  },
+  {
+   "name": "thunder_start2",
+   "island": "thunder",
+   "x": 10,
+   "y": 12,
+   "size": 8.4
+  },
+  {
+   "name": "thunder_s",
+   "island": "thunder",
+   "x": -2,
+   "y": -37,
+   "size": 11
+  },
+  {
+   "name": "thunder_w",
+   "island": "thunder",
+   "x": -35,
+   "y": 8,
+   "size": 12
+  },
+  {
+   "name": "thunder_ne",
+   "island": "thunder",
+   "x": 28,
+   "y": 30,
+   "size": 12
+  },
+  {
+   "name": "ravine_whole",
+   "island": "ravine",
+   "fit": true,
+   "act": [
+    "welcomeClose",
+    "unlockIsland:ravine",
+    "surfaceNodes:ravine",
+    "built:storehouse@ravine,33,18",
+    "built:kiln@ravine,40,36",
+    "enemy:ravine,24,38",
+    "enemy:ravine,36,30"
+   ],
+   "frames": 30
+  },
+  {
+   "name": "ravine_play",
+   "island": "ravine",
+   "x": 0,
+   "y": 0,
+   "size": 14
+  },
+  {
+   "name": "ravine_start",
+   "island": "ravine",
+   "x": -8,
+   "y": -4,
+   "size": 8.4
+  },
+  {
+   "name": "ravine_start2",
+   "island": "ravine",
+   "x": 10,
+   "y": 12,
+   "size": 8.4
+  },
+  {
+   "name": "ravine_s",
+   "island": "ravine",
+   "x": -2,
+   "y": -37,
+   "size": 11
+  },
+  {
+   "name": "ravine_w",
+   "island": "ravine",
+   "x": -35,
+   "y": 8,
+   "size": 12
+  },
+  {
+   "name": "ravine_ne",
+   "island": "ravine",
+   "x": 28,
+   "y": 30,
+   "size": 12
+  },
+  {
+   "name": "tribulation_whole",
+   "island": "tribulation",
+   "fit": true,
+   "act": [
+    "welcomeClose",
+    "unlockIsland:tribulation",
+    "surfaceNodes:tribulation",
+    "built:storehouse@tribulation,33,18",
+    "built:kiln@tribulation,40,36",
+    "enemy:tribulation,24,38",
+    "enemy:tribulation,36,30"
+   ],
+   "frames": 30
+  },
+  {
+   "name": "tribulation_play",
+   "island": "tribulation",
+   "x": 0,
+   "y": 0,
+   "size": 14
+  },
+  {
+   "name": "tribulation_start",
+   "island": "tribulation",
+   "x": -8,
+   "y": -4,
+   "size": 8.4
+  },
+  {
+   "name": "tribulation_start2",
+   "island": "tribulation",
+   "x": 10,
+   "y": 12,
+   "size": 8.4
+  },
+  {
+   "name": "tribulation_s",
+   "island": "tribulation",
+   "x": -2,
+   "y": -37,
+   "size": 11
+  },
+  {
+   "name": "tribulation_w",
+   "island": "tribulation",
+   "x": -35,
+   "y": 8,
+   "size": 12
+  },
+  {
+   "name": "tribulation_ne",
+   "island": "tribulation",
+   "x": 28,
+   "y": 30,
+   "size": 12
+  },
+  {
+   "name": "celestial_whole",
+   "island": "celestial",
+   "fit": true,
+   "act": [
+    "welcomeClose",
+    "unlockIsland:celestial",
+    "surfaceNodes:celestial",
+    "built:storehouse@celestial,33,18",
+    "built:kiln@celestial,40,36",
+    "enemy:celestial,24,38",
+    "enemy:celestial,36,30"
+   ],
+   "frames": 30
+  },
+  {
+   "name": "celestial_play",
+   "island": "celestial",
+   "x": 0,
+   "y": 0,
+   "size": 14
+  },
+  {
+   "name": "celestial_start",
+   "island": "celestial",
+   "x": -8,
+   "y": -4,
+   "size": 8.4
+  },
+  {
+   "name": "celestial_start2",
+   "island": "celestial",
+   "x": 10,
+   "y": 12,
+   "size": 8.4
+  },
+  {
+   "name": "celestial_s",
+   "island": "celestial",
+   "x": -2,
+   "y": -37,
+   "size": 11
+  },
+  {
+   "name": "celestial_w",
+   "island": "celestial",
+   "x": -35,
+   "y": 8,
+   "size": 12
+  },
+  {
+   "name": "celestial_ne",
+   "island": "celestial",
+   "x": 28,
+   "y": 30,
+   "size": 12
+  }
+ ]
+}

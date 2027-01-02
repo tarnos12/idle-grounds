@@ -12,6 +12,8 @@ namespace IdleGrounds.Game.Tests
     {
         const string PrefabDir = "Assets/_Project/Prefabs/Islands/Generated";
 
+        static readonly string[] Biomes = { "center", "mine", "fishing", "farm", "grove", "volcano", "lotus", "thunder", "ravine", "tribulation", "celestial" };
+
         static Color32[] Read(string path, out int w, out int h)
         {
             var t = new Texture2D(2, 2, TextureFormat.RGBA32, false);
@@ -37,13 +39,15 @@ namespace IdleGrounds.Game.Tests
                 foreach (var o in AssetDatabase.LoadAllAssetsAtPath(path)) if (o is Sprite) sprites++;
                 Assert.AreEqual(w / 32 * (h / 32), sprites, path + ": one sprite per cell");
             }
-            Assert.GreaterOrEqual(n, 9, "Center and Mine ground + patch, five fields");
+            Assert.GreaterOrEqual(n, 28, "ground + patch of 11 Islands, five fields, the marsh water");
         }
 
         [Test]
         public void SeamlessTextures_JoinAtTheBorder()
         {
-            foreach (var path in new[] { IslandTextures.GroundPath("mine"), IslandTextures.PatchPath("mine"), IslandTextures.GroundPath("center"), IslandTextures.PatchPath("center") })
+            var paths = new System.Collections.Generic.List<string> { IslandTextures.WaterPath("lotus") };
+            foreach (var b in Biomes) { paths.Add(IslandTextures.GroundPath(b)); paths.Add(IslandTextures.PatchPath(b)); }
+            foreach (var path in paths)
             {
                 var px = Read(path, out int w, out int h);
                 float D(int a, int b) => Mathf.Abs(px[a].r - px[b].r) + Mathf.Abs(px[a].g - px[b].g) + Mathf.Abs(px[a].b - px[b].b);
@@ -57,7 +61,7 @@ namespace IdleGrounds.Game.Tests
         [Test]
         public void CliffPicture_HasRockUnderTheLip_AndIsStable()
         {
-            foreach (var biome in new[] { "mine", "center" })
+            foreach (var biome in Biomes)
             {
                 var a = IslandTextures.Cliff.Load(biome, 7);
                 var b = IslandTextures.Cliff.Load(biome, 7);
@@ -70,6 +74,40 @@ namespace IdleGrounds.Game.Tests
                     Assert.AreEqual(a.Side(false, u % 18, -u), b.Side(false, u % 18, -u), biome);
                 }
             }
+        }
+
+        [Test]
+        public void EveryIsland_IsBuiltFromItsTextures_AndHasScenery()
+        {
+            foreach (var biome in Biomes)
+            {
+                var isl = AssetDatabase.LoadAssetAtPath<GameObject>($"{PrefabDir}/Island_{biome}.prefab");
+                Assert.NotNull(isl, biome);
+                Assert.NotNull(isl.transform.Find("Dressing/TexGround"), biome + ": ground");
+                Assert.NotNull(isl.transform.Find("Dressing/TexPatch"), biome + ": patches");
+                Assert.NotNull(isl.transform.Find("Boundary/Large"), biome + ": large scenery");
+            }
+        }
+
+        [Test]
+        public void MarshWater_IsAnimated_AndStaysInItsZone()
+        {
+            var isl = AssetDatabase.LoadAssetAtPath<GameObject>($"{PrefabDir}/Island_lotus.prefab");
+            var tm = isl.transform.Find("Dressing/Water").GetComponent<Tilemap>();
+            int n = 0;
+            foreach (var c in tm.cellBounds.allPositionsWithin)
+            {
+                var t = tm.GetTile(c);
+                if (t == null) continue;
+                n++;
+                var a = t as AnimatedTile;
+                Assert.NotNull(a, "animated at " + c);
+                Assert.AreEqual(4, a.m_AnimatedSprites.Length);
+                foreach (var s in a.m_AnimatedSprites) Assert.NotNull(s, "frame at " + c);
+                // marsh rows 20-40, cols 17-43; the bank may reach one cell further
+                Assert.IsTrue(c.x >= 16 && c.x <= 44 && -c.y - 1 >= 19 && -c.y - 1 <= 41, "water outside the marsh at " + c);
+            }
+            Assert.Greater(n, 200, "a real pond");
         }
 
         [Test]

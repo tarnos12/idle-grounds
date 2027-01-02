@@ -20,7 +20,13 @@ namespace IdleGrounds.Editor
         const string Dir = "Assets/_Project/Art/Incoming/fixtures/";
         const string ShadowPath = IslandArtBuilder.IslandDir + "/Dressing/dress_prop_shadow_64x24.png";
         public static readonly string[] Sizes = { "large_192x256_3f", "medium_128x128_4f", "small_64x64_6f" };
-        static string Sheet(string biome, int size) => $"{Dir}deco_{biome}_{Sizes[size]}@64.png";
+        static string Sheet(string biome, int size)
+        {
+            string own = $"{Dir}deco_{biome}_{Sizes[size]}@64.png";
+            if (size != 1 || File.Exists(own)) return own;
+            string other = IslandDecor.For(biome)?.medium;      // Fishing keeps its 2 x 2 snow props (§3.11.5: no medium sheet)
+            return string.IsNullOrEmpty(other) ? own : Dir + other + ".png";
+        }
 
         /// <summary>The Island has its own scenery sheets (then the shared deco trees are not used in its margin).</summary>
         public static bool Has(string biome) => File.Exists(Sheet(biome, 0)) || File.Exists(Sheet(biome, 1)) && File.Exists(Sheet(biome, 2));
@@ -38,12 +44,15 @@ namespace IdleGrounds.Editor
             public int[] left;                // pieces of a frame still allowed (island-decor.json "rare")
             readonly List<int> bag = new List<int>();
 
+            /// <summary>No frame may be placed any more (island-decor.json "rare").</summary>
+            public bool Used { get { foreach (int n in left) if (n > 0) return false; return true; } }
+
             /// <summary>The next frame: every frame once before one comes again.</summary>
             public int Next(System.Random rng)
             {
                 for (int tries = 0; tries < 2; tries++)
                 {
-                    if (bag.Count == 0) for (int i = 0; i < art.Length; i++) if (left[i] > 0) bag.Add(i);
+                    if (bag.Count == 0) for (int i = 0; i < art.Length; i++) if (left[i] > 0) bag.Add(i);      // rare with max 0: never used
                     while (bag.Count > 0)
                     {
                         int k = rng.Next(bag.Count), f = bag[k];
@@ -129,7 +138,6 @@ namespace IdleGrounds.Editor
             var decor = IslandDecor.For(isl.islandKey);
             var kinds = new Kind[3];
             for (int i = 0; i < 3; i++) kinds[i] = Load(isl.islandKey, i, decor?.rare);
-            // Fishing keeps its 2 x 2 snow props (§3.11.5: no medium sheet)
             var shadow = Shadow();
             int n = Island.Cells;
 
@@ -160,7 +168,7 @@ namespace IdleGrounds.Editor
                 if (k == null) return false;
                 // the foot needs firm ground around it, the picture stays off the play square
                 float side = k.w * 0.5f * 0.85f;
-                if (!Ground(at.x - side, at.x + side, at.y - 0.6f, at.y + 0.5f * k.radius) || !ClearOfSquare(at, k.w, k.h, n)) return false;
+                if (!Ground(at.x - side, at.x + side, at.y - 0.6f, at.y + 0.5f * k.radius) || !ClearOfSquare(new Vector2(Snap(at.x), Snap(at.y)), k.w, k.h, n)) return false;      // where it will stand: snapped
                 // on a narrow coast a tall piece also needs land behind it, else its crown hangs over the sky
                 if (size < 2 && !Ground(at.x - k.w * 0.4f, at.x + k.w * 0.4f, at.y, at.y + k.h * 0.85f)) return false;
                 if (size < 2 && (Mathf.Abs(at.x - n * 0.5f) < PathStrip + k.w * 0.5f || Mathf.Abs(at.y + n * 0.5f) < PathStrip + k.h * 0.5f)) return false;
@@ -169,6 +177,13 @@ namespace IdleGrounds.Editor
                     float dx = q.p.x - at.x, dy = (q.p.y - at.y) * 1.5f, min = q.r + k.radius;      // 3/4 view: depth is shorter
                     if (size == 0 && q.r > 1f && Mathf.Abs(dx) < 2.6f && Mathf.Abs(dy) < 6f) return false;      // a tall piece never stands in front of another
                     if (dx * dx + dy * dy < min * min) return false;
+                }
+                // never a whole row of large pieces
+                if (size == 0 && !IslandTextures.Pilot(isl.islandKey))
+                {
+                    int near = 0;
+                    foreach (var q in placed) if (q.r > 1f && (q.p - at).sqrMagnitude < 11f * 11f) near++;
+                    if (near >= 2) return false;
                 }
                 int f = k.Next(rng);
                 if (f < 0) return false;
@@ -212,6 +227,7 @@ namespace IdleGrounds.Editor
                 var c = new Vector2(v.x + R(0f, 1f), v.y + R(0f, 1f));
                 // the large pieces first: they need the rare wide spots
                 int main = centres.Count < want * 0.42f && tries < want * 30 ? 0 : centres.Count < want * 0.72f ? 1 : 2;
+                while (main < 2 && (kinds[main] == null || kinds[main].Used)) main++;      // all its frames are rare and placed
                 float clear = main == 0 ? 3.4f : main == 1 ? 2.6f : 2f;
                 bool free = true;
                 foreach (var q in centres) if ((q.p - c).magnitude < q.r + clear) { free = false; break; }
@@ -242,13 +258,15 @@ namespace IdleGrounds.Editor
             var art = IslandArtBuilder.Frames(path);
             var tiles = IslandDressingBuilder.SpriteTiles("Floor_" + biome, art);
             int n = Island.Cells;
+            bool free = !IslandTextures.Pilot(biome);
             for (int y = -n; y <= -1; y++)
                 for (int x = 0; x < n; x++)
                 {
                     if (busy.Contains(new Vector2Int(x, y))) continue;
                     float g = IslandTextures.Noise(x / 5.5f, y / 5.5f, seed + 131);
                     float p = g > 0.66f ? 0.075f : g > 0.45f ? 0.012f : 0.003f;
-                    var rng = new System.Random(unchecked(seed + x * 73856093 ^ y * 19349663));
+                    // free: no lattice (seeds of neighbouring cells are related, plants came in rows), a little beside the cell's middle
+                    var rng = new System.Random(free ? unchecked((int)IslandTextures.HashU(x, y, seed + 133)) : unchecked(seed + x * 73856093 ^ y * 19349663));
                     if (rng.NextDouble() >= p) continue;
                     // one kind per stretch of ground, sometimes another
                     int pick = (int)(IslandTextures.Noise(x / 9f, y / 9f, seed + 132) * 0.999f * frames.Length);
@@ -257,7 +275,7 @@ namespace IdleGrounds.Editor
                     map.SetTile(cell, tiles[frames[pick]]);
                     map.SetTileFlags(cell, TileFlags.None);
                     // the art's pivot is its foot: down to the cell's lower edge
-                    map.SetTransformMatrix(cell, Matrix4x4.TRS(new Vector3(0f, -0.5f, 0f), Quaternion.identity, new Vector3(rng.NextDouble() < 0.5 ? -1f : 1f, 1f, 1f)));
+                    map.SetTransformMatrix(cell, Matrix4x4.TRS(new Vector3(free ? Snap((float)rng.NextDouble() * 0.5f - 0.25f) : 0f, free ? Snap((float)rng.NextDouble() * 0.4f - 0.5f) : -0.5f, 0f), Quaternion.identity, new Vector3(rng.NextDouble() < 0.5 ? -1f : 1f, 1f, 1f)));
                 }
             return true;
         }

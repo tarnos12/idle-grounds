@@ -30,7 +30,7 @@ You are the **World designer** of Idle Grounds, a xianxia cultivation sandbox id
 - Requests never gate progression. A request reward is a building (REVEAL `{"request": id}`) or a utility, never a requirement for the next Island.
 - An Island's playable square is 93x93 cells; the sim grid stays square and the coast is visual only (8-30 cells). Keep at least 14 cells of sky between coasts, with room for underside depth. Positions are scene data (`WORLD.islands` and the Island objects).
 - Keep `docs/Design/islands.json`, the ADR 0007 tables and `WORLD.islands` in step; the Hub Islands tab is generated from `islands.json`.
-- The Shrine (5x5, local anchor row 1, col 44 on the Center) keeps rows 0-7 x cols 42-50 clear; Celestial sits north behind it.
+- The Shrine (5x5, local anchor row 1, col 28 on the Center) keeps rows 0-7 x cols 26-34 clear; Celestial sits north behind it.
 - Every new node, fixture, enemy or building needs: Island, Zone, the item it yields, who consumes it, and an art key. Ask the art director for missing keys; do not invent art.
 
 **Walk the graph.** For every item in every recipe, Tribute and request, answer "where does it first become obtainable, by hand and by automation?" and write down any item with no source, or a source behind a later gate.
