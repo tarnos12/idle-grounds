@@ -1,6 +1,6 @@
 {
   "title": "Idle Grounds: plan",
-  "updated": "2027-01-02 09:21",
+  "updated": "2027-01-02 10:19",
   "source": "Source of truth: docs/Design/plan.json, edited with tools/plan/set-task.cjs.",
   "statusMeaning": {
     "task": {
@@ -726,10 +726,9 @@
         {
           "title": "Better art for everything that looks bad",
           "detail": "Owner 2027-01-02: \"Ask cahtgpt to generate better art for things that look bad\". Look at every Island, building, prop, NPC and icon in game, rank the worst, and request replacements from ChatGPT in ART-SPEC on Drive.",
-          "status": "in-progress",
+          "status": "done",
           "size": "L",
-          "owner": "Claude",
-          "now": "Checking ChatGPT's ground, cliffs and props for the other 9 Islands in game"
+          "owner": "Claude"
         },
         {
           "title": "Look fixes on our side: world",
@@ -748,7 +747,7 @@
         {
           "title": "Curved edges for patches and ponds",
           "detail": "Overlay and pond edges are stair-stepped (Ravine, Lotus, Tribulation, Center meadow). Use the curved coast method and sample the new seamless ground textures by world position (ART-SPEC §3.11 contract).",
-          "status": "later",
+          "status": "done",
           "size": "M",
           "owner": "Claude"
         }
