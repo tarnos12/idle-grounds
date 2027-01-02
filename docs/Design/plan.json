@@ -1,6 +1,6 @@
 {
   "title": "Idle Grounds: plan",
-  "updated": "2027-01-02 06:47",
+  "updated": "2027-01-02 07:21",
   "source": "Source of truth: docs/Design/plan.json, edited with tools/plan/set-task.cjs.",
   "statusMeaning": {
     "task": {
@@ -712,7 +712,7 @@
         {
           "title": "Give tied ground patch layers a fixed draw order",
           "detail": "Dressing/Auto_* ties with Macro (order 1) and Value with Ground (order 0), so patches can swap on Lotus, Ravine, Tribulation and Volcano. Set explicit orders and add a test.",
-          "status": "later",
+          "status": "done",
           "size": "S",
           "owner": "Claude"
         },
@@ -722,7 +722,7 @@
           "status": "in-progress",
           "size": "L",
           "owner": "Claude",
-          "now": "Save support done; switching the game rules to 61x61, then rebuilding the Islands"
+          "now": "Rules at 61x61 are done; now rebuilding all 11 Islands to match"
         },
         {
           "title": "Better art for everything that looks bad",
@@ -735,10 +735,9 @@
         {
           "title": "Look fixes on our side: world",
           "detail": "From the art audit: lime-green blobs on Thunder + Tribulation, recoloured props and cliffs, straight dotted bush rows, ground patches cut off in a straight line / tied layers, mossy roots under Celestial.",
-          "status": "in-progress",
+          "status": "done",
           "size": "M",
-          "owner": "Claude",
-          "now": "Fixing green blobs, prop tint, bush rows and patch layers"
+          "owner": "Claude"
         },
         {
           "title": "Look fixes on our side: UI icons",
