@@ -4,6 +4,8 @@ using IdleGrounds.Game.Data;
 using IdleGrounds.Sim;
 using NUnit.Framework;
 using UnityEditor;
+using UnityEditor.SceneManagement;
+using UnityEngine;
 
 namespace IdleGrounds.Game.Tests
 {
@@ -53,6 +55,27 @@ namespace IdleGrounds.Game.Tests
             Assert.AreEqual(Island.Cells, json.grid.cells, "GRID.cells in game-data.json (see GridDef.ShippedCells)");
             Assert.AreEqual(Island.Cells, built.grid.cells, "GameDatabase.asset - run Idle Grounds/Data/Import From JSON");
             Assert.AreEqual(json.grid.nodeScale, built.grid.nodeScale);
+        }
+
+        /// <summary>Game.unity and WORLD.islands hold the same Island positions. The scene wins in play, the data in the sim tests and
+        /// bots, so a drift would change bridge travel times unnoticed. Move both: Idle Grounds/World/Place Islands.</summary>
+        [Test]
+        public void IslandPositions_AreTheSameInTheSceneAndTheData()
+        {
+            var scene = EditorSceneManager.OpenPreviewScene("Assets/_Project/Scenes/Game.unity");
+            try
+            {
+                var placed = scene.GetRootGameObjects().SelectMany(g => g.GetComponentsInChildren<Island>(true))
+                    .Where(i => !string.IsNullOrEmpty(i.islandKey)).ToDictionary(i => i.islandKey, i => (Vector2)i.transform.position);
+                CollectionAssert.AreEquivalent(json.regions.Select(r => r.key), placed.Keys);
+                foreach (var r in json.regions)
+                {
+                    Assert.AreEqual(new Vector2(r.islandCol, -r.islandRow), placed[r.key], r.key + ": scene vs game-data.json");
+                    var b = built.Region(r.key);
+                    Assert.AreEqual((r.islandCol, r.islandRow), (b.islandCol, b.islandRow), r.key + ": GameDatabase vs game-data.json");
+                }
+            }
+            finally { EditorSceneManager.ClosePreviewScene(scene); }
         }
 
         [Test]

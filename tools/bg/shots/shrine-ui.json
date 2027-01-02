@@ -6,7 +6,7 @@
   "ui": true,
   "save": "",
   "shots": [
-    { "name": "shrine_panel_fresh", "island": "center", "x": 0, "y": 34, "size": 14, "act": ["welcomeClose", "shrinePanel"], "frames": 20 },
-    { "name": "shrine_panel_fishing_next", "island": "center", "x": 0, "y": 34, "size": 14, "act": ["welcomeClose", "tribute:mine", "give:iron_ore,6", "shrinePanel"], "frames": 20 }
+    { "name": "shrine_panel_fresh", "island": "center", "x": 0, "y": 18, "size": 14, "act": ["welcomeClose", "shrinePanel"], "frames": 20 },
+    { "name": "shrine_panel_fishing_next", "island": "center", "x": 0, "y": 18, "size": 14, "act": ["welcomeClose", "tribute:mine", "give:iron_ore,6", "shrinePanel"], "frames": 20 }
   ]
 }

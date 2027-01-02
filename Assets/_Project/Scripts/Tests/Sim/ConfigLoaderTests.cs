@@ -190,7 +190,7 @@ namespace IdleGrounds.Sim.Tests
             Assert.AreEqual((11, 28), N("center", "spirittree"));
             Assert.AreEqual((5, 5), N("fishing", "spring"));
             Assert.AreEqual((29, 29), N("tribulation", "peachtree"));
-            Assert.AreEqual(((123, 0), (234, 0), (123, -112)), (I("center"), I("mine"), I("celestial")));
+            Assert.AreEqual(((123, 0), (234, 0), (123, -118)), (I("center"), I("mine"), I("celestial")));
         }
 
         [Test]

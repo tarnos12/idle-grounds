@@ -18,7 +18,7 @@ namespace IdleGrounds.Game
         [SerializeField] GameRunner runner;
         [SerializeField] Transform root;
         [Tooltip("Cells the path runs on under each Island's land (hidden by the coast), so it always meets the shore.")]
-        [SerializeField] float tuck = 10f;
+        [SerializeField] float tuck = 6f;
         [SerializeField] float frameSeconds = 0.16f;
         [Tooltip("Seconds a new path takes to rise from its source to the new Island.")]
         [SerializeField] float raiseSeconds = 1.6f;

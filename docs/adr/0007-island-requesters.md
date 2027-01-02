@@ -61,14 +61,16 @@ Sky Paths: Mine, Fishing, Farm from the Center; Grove from Fishing; Volcano from
 
 ### 2. Layout (world offsets, cells; Island-local coordinates unchanged)
 
+Updated by ADR 0008 (61×61 Islands, 2027-01-02):
+
 | Island | col,row | | Island | col,row | | Island | col,row |
 |---|---|---|---|---|---|---|---|
-| **Celestial** (N of Center) | 125,−128 | | Grove | 8,131 | | Lotus Marsh (SW) | 4,258 |
-| Farm | 0,6 | | Fishing | 125,126 | | Tribulation Peak (S, old Celestial slot) | 127,252 |
-| Center | 123,0 | | Volcano | 252,122 | | Thunder Crag (SE) | 250,256 |
-| Mine | 249,4 | | Azure Beast Ravine (E of Volcano) | 378,126 | | | |
+| **Celestial** (N of Center) | 123,−118 | | Grove | 9,126 | | Lotus Marsh (SW) | 9,249 |
+| Farm | 9,0 | | Fishing | 123,126 | | Tribulation Peak (S, old Celestial slot) | 123,249 |
+| Center | 123,0 | | Volcano | 234,126 | | Thunder Crag (SE) | 234,249 |
+| Mine | 234,0 | | Azure Beast Ravine (E of Volcano) | 342,126 | | | |
 
-The world grows to 4×4 slots (cols 0–470, rows −128–350). Negative rows are fine: positions are scene data (ADR 0003).
+The world grows to 4×4 slots (cols 9–403, rows −118–310, without coasts). Negative rows are fine: positions are scene data (ADR 0003).
 
 ### 3. The four new Islands (from ADR 0006, re-tuned for one game)
 

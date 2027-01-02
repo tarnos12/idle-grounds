@@ -39,8 +39,8 @@ namespace IdleGrounds.Game
         [Tooltip("Initial camera centre: Island key + local row/col.")]
         [UnityEngine.Serialization.FormerlySerializedAs("startRegionKey")]
         [SerializeField] string startIslandKey = "center";
-        [SerializeField] int startRow = 12;
-        [SerializeField] int startCol = 46;
+        [SerializeField] int startRow = 8;
+        [SerializeField] int startCol = 30;
         [Tooltip("Original recentre: view top = start Island top, centred horizontally (startRow/startCol ignored).")]
         [SerializeField] bool startTopAligned = true;
 

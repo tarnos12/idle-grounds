@@ -57,7 +57,6 @@ namespace IdleGrounds.Editor
             using (IslandPrefabs.Edit())
             {
                 made = WorldBuilder.BuildMissing();
-                Place();
                 foreach (var isl in Object.FindObjectsByType<Island>(FindObjectsInactive.Include, FindObjectsSortMode.None))
                 {
                     if (!made.Contains(isl.islandKey) || isl.name != "Island_" + isl.islandKey) continue;
@@ -73,40 +72,6 @@ namespace IdleGrounds.Editor
             EditorSceneManager.MarkSceneDirty(SceneManager.GetActiveScene());
             return made;
         }
-
-        /// <summary>
-        /// Places the Phase 4 Islands on the scene's own grid (the scene is the authority: GameRunner pushes the offsets to the
-        /// sim): columns from Farm / Center / Mine (Ravine one column east of the Volcano), rows from the Center -> Fishing
-        /// step (Lotus, Tribulation, Thunder one row south of Grove, Fishing, Volcano). Returns false if a built Island is missing.
-        /// </summary>
-        public static bool Place()
-        {
-            var by = new Dictionary<string, Island>();
-            foreach (var isl in Object.FindObjectsByType<Island>(FindObjectsInactive.Include, FindObjectsSortMode.None))
-                if (!string.IsNullOrEmpty(isl.islandKey) && isl.name == "Island_" + isl.islandKey) by[isl.islandKey] = isl;
-            foreach (var k in new[] { "farm", "center", "mine", "grove", "fishing", "volcano" })
-                if (!by.ContainsKey(k)) { Debug.LogError("[IdleGrounds] Place: " + k + " missing"); return false; }
-            Vector3 P(string k) => by[k].transform.position;
-            float x0 = P("grove").x, x1 = P("fishing").x, x2 = P("volcano").x, x3 = x2 + (P("mine").x - P("center").x);
-            float y1 = P("fishing").y, step = P("center").y - P("fishing").y, y2 = y1 - step;
-            var at = new Dictionary<string, Vector3>
-            {
-                { "lotus", new Vector3(x0, y2, 0f) }, { "tribulation", new Vector3(x1, y2, 0f) },
-                { "thunder", new Vector3(x2, y2, 0f) }, { "ravine", new Vector3(x3, P("volcano").y, 0f) },
-            };
-            foreach (var kv in at)
-                if (by.TryGetValue(kv.Key, out var isl))
-                {
-                    isl.transform.position = new Vector3(Mathf.Round(kv.Value.x), Mathf.Round(kv.Value.y), 0f);
-                    EditorUtility.SetDirty(isl.transform);
-                    Debug.Log("[IdleGrounds] " + kv.Key + " placed at " + isl.transform.position);
-                }
-            EditorSceneManager.MarkSceneDirty(SceneManager.GetActiveScene());
-            return true;
-        }
-
-        [MenuItem("Idle Grounds/World/Place Phase 4 Islands (scene grid)")]
-        public static void PlaceMenu() { Place(); }
 
         /// <summary>Re-dresses only the Phase 4 Islands (after an art or auto-tile change); the built Islands are untouched.</summary>
         [MenuItem("Idle Grounds/World/Rebuild Phase 4 Island Dressing")]

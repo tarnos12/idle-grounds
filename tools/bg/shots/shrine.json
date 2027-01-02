@@ -6,11 +6,11 @@
   "ui": false,
   "save": "",
   "shots": [
-    { "name": "shrine_fresh", "island": "center", "x": 0, "y": 38, "size": 12, "frames": 20 },
-    { "name": "skypath_mine_raising", "island": "center", "x": 88, "y": 0, "size": 30, "act": ["tribute:mine"], "frames": 45 },
-    { "name": "skypath_mine_done", "island": "center", "x": 88, "y": 0, "size": 30, "frames": 150 },
-    { "name": "skypath_north_celestial", "island": "center", "x": 0, "y": 105, "size": 80, "act": ["tribute:celestial"], "frames": 200 },
-    { "name": "skypaths_all", "island": "center", "x": 4, "y": 0, "size": 290, "frames": 10 },
-    { "name": "shrine_all_open", "island": "center", "x": 0, "y": 38, "size": 12, "frames": 10 }
+    { "name": "shrine_fresh", "island": "center", "x": 0, "y": 22, "size": 12, "frames": 20 },
+    { "name": "skypath_mine_raising", "island": "center", "x": 55.5, "y": 0, "size": 22, "act": ["tribute:mine"], "frames": 45 },
+    { "name": "skypath_mine_done", "island": "center", "x": 55.5, "y": 0, "size": 22, "frames": 150 },
+    { "name": "skypath_north_celestial", "island": "center", "x": 0, "y": 59, "size": 60, "act": ["tribute:celestial"], "frames": 200 },
+    { "name": "skypaths_all", "island": "center", "x": 52, "y": -65, "size": 250, "frames": 10 },
+    { "name": "shrine_all_open", "island": "center", "x": 0, "y": 22, "size": 12, "frames": 10 }
   ]
 }

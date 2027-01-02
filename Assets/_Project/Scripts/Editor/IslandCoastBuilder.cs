@@ -10,8 +10,8 @@ namespace IdleGrounds.Editor
 {
     /// <summary>
     /// Irregular Island silhouettes (ADR 0003 / ART-SPEC 3.0), VISUAL ONLY. The playable area stays the square
-    /// 93x93 sim grid; each Island's "Coast" tilemap (47-blob Rule Tile) holds the painted landmass: the square
-    /// itself plus a hand-style coast 3-12 cells beyond it (bays, peninsulas, an occasional detached islet).
+    /// sim grid (<see cref="Island.Cells"/>); each Island's "Coast" tilemap (47-blob Rule Tile) holds the painted landmass: the square
+    /// itself plus a hand-style coast 5-18 cells beyond it (bays, peninsulas, an occasional detached islet).
     ///
     /// AUTHORED DATA: the coast is generated ONCE (<see cref="GenerateMissing"/>, also run by the world
     /// builders) and from then on belongs to the scene - it is never overwritten unless you explicitly run
@@ -33,7 +33,10 @@ namespace IdleGrounds.Editor
         const int Cells = Island.Cells;
         const int Pad = 48;
         const int Size = Cells + 2 * Pad;
-        const float MinMargin = 8f, MaxMargin = 30f, MaxIsletReach = 40f;
+        // ADR 0008: the silhouettes were approved on a 93-cell square. The outline is still rolled there (seeds keep their shapes)
+        // and drawn smaller: along the square by Cells / 93, its margins by CoastWidth.
+        const float SeedCells = 93f, CoastWidth = 0.6f;
+        const float MinMargin = 8f * CoastWidth, MaxMargin = 30f * CoastWidth, MaxIsletReach = 40f * CoastWidth;
         const string Ground = "Ground";
         const int MaskPpu = 4;
 
@@ -110,7 +113,7 @@ namespace IdleGrounds.Editor
                 RebuildDerived(isl);
                 n++;
             }
-            if (only == null) Respace();
+            if (only == null) PlaceIslands();
             MarkDirty();
             Debug.Log("[IdleGrounds] Island coasts re-rolled (overwritten): " + n);
         }
@@ -197,10 +200,10 @@ namespace IdleGrounds.Editor
         static Vector3Int Cell(int col, int row) => new Vector3Int(col, -row - 1, 0);
 
         /// <summary>The procedural outline: land[col + Pad, row + Pad] over the padded grid. Always contains the square.</summary>
-        static bool[,] Outline(int seed)
+        static bool[,] Outline(int seed, string key)
         {
             var rng = new System.Random(seed);
-            const float perim = 4f * Cells;
+            const float perim = 4f * SeedCells;     // everything below is in seed cells until the margins are scaled
             // BOLD silhouette: a base margin of 8-13 cells plus 2-3 big lobes/peninsulas (up to 30 cells out) and deep bays
             var bumps = new List<(float t, float sigma, float h)>();
             int lobes = 2 + rng.Next(2);
@@ -222,7 +225,7 @@ namespace IdleGrounds.Editor
                     float d = Mathf.Abs(t - bt); d = Mathf.Min(d, perim - d);
                     m += h * Mathf.Exp(-d * d / (2f * s * s));
                 }
-                return Mathf.Clamp(m, MinMargin, MaxMargin);
+                return Mathf.Clamp(m, 8f, 30f);
             }
 
             var land = new bool[Size, Size];
@@ -236,9 +239,10 @@ namespace IdleGrounds.Editor
                     float d = Mathf.Sqrt(dx * dx + dy * dy);
                     dist[ix, iy] = d;
                     if (d <= 0f) { land[ix, iy] = true; continue; }
-                    float t = cr == 0 ? cc : cc == Cells - 1 ? Cells + cr : cr == Cells - 1 ? 2f * Cells + (Cells - 1 - cc) : 3f * Cells + (Cells - 1 - cr);
-                    float th = Margin(t) + (Noise2(col * 0.12f, row * 0.12f, seed + 9) - 0.5f) * 4f + (Noise2(col * 0.045f, row * 0.045f, seed + 19) - 0.5f) * 8f;
-                    land[ix, iy] = d <= Mathf.Clamp(th, MinMargin, MaxMargin);
+                    const float k = SeedCells / Cells;
+                    float t = k * (cr == 0 ? cc : cc == Cells - 1 ? Cells + cr : cr == Cells - 1 ? 2f * Cells + (Cells - 1 - cc) : 3f * Cells + (Cells - 1 - cr));
+                    float th = Margin(t) + (Noise2(col * k * 0.12f, row * k * 0.12f, seed + 9) - 0.5f) * 4f + (Noise2(col * k * 0.045f, row * k * 0.045f, seed + 19) - 0.5f) * 8f;
+                    land[ix, iy] = d <= Mathf.Clamp(th * CoastWidth, MinMargin, MaxMargin);
                 }
 
             // cellular smoothing of the free margin (rounds jaggies, removes 1-cell spikes)
@@ -259,10 +263,10 @@ namespace IdleGrounds.Editor
             KeepConnected(land);
             FillHoles(land);
 
-            // satellite islets: small detached blobs a few cells off the coast
-            int islets = 2 + rng.Next(3);
-            for (int k = 0, tries = 0; k < islets && tries < 200; tries++)
-                if (TryIslet(land, rng, seed + 100 + k)) k++;
+            // one satellite islet in a bay or off a corner, where there is room for it
+            bool islet = System.Array.IndexOf(NoIslet, key) < 0;
+            for (int tries = 0; islet && tries < 400; tries++)
+                if (TryIslet(land, rng, seed + 100)) break;
             return land;
         }
 
@@ -302,6 +306,15 @@ namespace IdleGrounds.Editor
             for (int x = 0; x < Size; x++) for (int y = 0; y < Size; y++) if (!land[x, y] && !sea[x, y]) land[x, y] = true;
         }
 
+        /// <summary>Islands whose islet would stand in the narrow sky toward a neighbour.</summary>
+        static readonly string[] NoIslet = { "volcano", "ravine", "celestial" };
+
+        const int IsletReach = 6;      // cells an islet may stand out past the coast
+
+        /// <summary>
+        /// A small detached blob a few cells off the coast. It stays within a few cells of the land's outer box (the sky between two
+        /// Islands has to stay open), clear of the two centre lines where Sky Paths run, and far enough north of the coast for its cliff.
+        /// </summary>
         static bool TryIslet(bool[,] land, System.Random rng, int seed)
         {
             double th = rng.NextDouble() * System.Math.PI * 2.0;
@@ -314,7 +327,7 @@ namespace IdleGrounds.Editor
                 if (ix < 0 || iy < 0 || ix >= Size || iy >= Size) break;
                 if (land[ix, iy]) e0 = r;
             }
-            float ri = 2f + (float)rng.NextDouble() * (float)rng.NextDouble() * 6f + (float)rng.NextDouble() * 1.5f;
+            float ri = 4.4f + (float)rng.NextDouble() * 1.8f;      // smaller ones do not survive the smoothing (CoastCurves)
             float cx = cx0 + dx * (e0 + 4.5f + ri), cy = cy0 + dy * (e0 + 4.5f + ri);
             var cells = new List<Vector2Int>();
             for (int ix = 0; ix < Size; ix++)
@@ -325,14 +338,19 @@ namespace IdleGrounds.Editor
                     float eff = ri * (0.72f + 0.55f * Noise2((ix - Pad) * 0.45f, (iy - Pad) * 0.45f, seed));
                     if (Mathf.Sqrt(px * px + py * py) <= eff) cells.Add(new Vector2Int(ix, iy));
                 }
-            if (cells.Count < 6) return false;
+            if (cells.Count < 30) return false;
+            if (Mathf.Abs(cx - cx0) < ri + 4f || Mathf.Abs(cy - cy0) < ri + 4f) return false;
+            int lx0 = Size, lx1 = 0, ly0 = Size, ly1 = 0;
+            for (int ix = 0; ix < Size; ix++)
+                for (int iy = 0; iy < Size; iy++)
+                    if (land[ix, iy]) { lx0 = Mathf.Min(lx0, ix); lx1 = Mathf.Max(lx1, ix); ly0 = Mathf.Min(ly0, iy); ly1 = Mathf.Max(ly1, iy); }
             foreach (var c in cells)
             {
-                if (c.x < 5 || c.y < 5 || c.x >= Size - 5 || c.y >= Size - 5) return false;
+                if (c.x < lx0 - IsletReach || c.y < ly0 - IsletReach || c.x > lx1 + IsletReach || c.y > ly1 + IsletReach) return false;
                 int col = c.x - Pad, row = c.y - Pad;
                 float ddx = col - Mathf.Clamp(col, 0, Cells - 1), ddy = row - Mathf.Clamp(row, 0, Cells - 1);
                 if (Mathf.Sqrt(ddx * ddx + ddy * ddy) > MaxIsletReach) return false;
-                for (int a = -4; a <= 4; a++) for (int b = -4; b <= 4; b++) if (land[c.x + a, c.y + b]) return false;
+                for (int a = -4; a <= 4; a++) for (int b = -4; b <= 9; b++) if (c.y + b < Size && land[c.x + a, c.y + b]) return false;
             }
             foreach (var c in cells) land[c.x, c.y] = true;
             return true;
@@ -345,7 +363,7 @@ namespace IdleGrounds.Editor
             var tile = AssetDatabase.LoadAssetAtPath<TileBase>(IslandArtBuilder.CoastTilePath(isl.islandKey));
             if (tile == null) { Debug.LogError("[IdleGrounds] Coast Rule Tile missing for " + isl.islandKey + " - run Idle Grounds/Art/Regenerate Placeholder Island Art."); return; }
             if (seed == 0) seed = KeySeed(isl.islandKey);
-            var land = Outline(seed);
+            var land = Outline(seed, isl.islandKey);
             tm.ClearAllTiles();
             var bounds = new BoundsInt(-Pad, -Cells - Pad, 0, Size, Size, 1);
             var tiles = new TileBase[Size * Size];
@@ -457,7 +475,7 @@ namespace IdleGrounds.Editor
                 if (isl != null && isl.coast != null)
                 {
                     var map = CoastCurves.Map.Read(isl.coast, Cells);
-                    var raw = Outline(isl.coastSeed != 0 ? isl.coastSeed : KeySeed(isl.islandKey));
+                    var raw = Outline(isl.coastSeed != 0 ? isl.coastSeed : KeySeed(isl.islandKey), isl.islandKey);
                     int x0 = map.x0 - 2, y0 = map.y0 - 2, x1 = map.x1 + 2, y1 = map.y1 + 2, S = 8;
                     int W = (x1 - x0 + 1) * S, H = (y1 - y0 + 1) * S;
                     var tex = new Texture2D(W, H, TextureFormat.RGBA32, false);
@@ -1160,8 +1178,11 @@ namespace IdleGrounds.Editor
                         if (low[x] < 0) continue;
                         float s = 0f; int n = 0;
                         for (int k = -Wn; k <= Wn; k++) { int xx = x + k; if (xx >= 0 && xx < tw && mn[xx] >= 0) { s += mn[xx]; n++; } }
-                        int env = Mathf.RoundToInt(s / Mathf.Max(1, n));
-                        for (int y = Mathf.Max(0, env); y < low[x]; y++) a0[x, y] = 1f;
+                        // only teeth: where the land itself drops away (a bay's side, an islet) the fill tapers off to nothing,
+                        // else it hangs down as a straight strip of fog with a hole beside it
+                        float drop = low[x] - s / Mathf.Max(1, n), teeth = 4f * mppu;
+                        int fill = Mathf.RoundToInt(Mathf.Clamp(Mathf.Min(drop, 2f * teeth - drop), 0f, teeth));
+                        for (int y = Mathf.Max(0, low[x] - fill); y < low[x]; y++) a0[x, y] = 1f;
                     }
                 }
             }
@@ -1394,89 +1415,41 @@ namespace IdleGrounds.Editor
 
         // ------------------------------------------------------------------ spacing
 
-        [MenuItem("Idle Grounds/World/Respace Islands (from coasts)")]
-        public static void RespaceMenu() { Respace(); MarkDirty(); }
+        /// <summary>Open sky (cells) every two neighbouring Islands keep between their coasts, and below an upper Island's underside.</summary>
+        public const float MinSky = 14f;
 
-        /// <summary>ADR 0007 Phase 2: moves only Celestial Peak north of the Center, mirroring the scene's own Center ->
-        /// Fishing row spacing (the other Islands keep their tuned places; Respace would re-derive them all from the coasts).</summary>
-        [MenuItem("Idle Grounds/World/Place Celestial North (ADR 0007)")]
-        public static void PlaceCelestialNorthMenu()
-        {
-            Island center = null, fishing = null, celestial = null;
-            foreach (var i in Islands())
-            {
-                if (i.islandKey == "center") center = i;
-                else if (i.islandKey == "fishing") fishing = i;
-                else if (i.islandKey == "celestial") celestial = i;
-            }
-            if (center == null || celestial == null) return;
-            var c = center.transform.position;
-            float step = fishing != null ? c.y - fishing.transform.position.y : Cells * 2f;
-            celestial.transform.position = new Vector3(c.x, c.y + step, 0f);
-            EditorUtility.SetDirty(celestial.transform);
-            MarkDirty();
-            Debug.Log("[IdleGrounds] Celestial Peak placed north of the Center at y=" + (c.y + step));
-        }
+        [MenuItem("Idle Grounds/World/Place Islands (from game-data.json)")]
+        public static void PlaceMenu() { PlaceIslands(); MarkDirty(); }
 
         /// <summary>
-        /// Re-spaces the Island GameObjects on the neighbour layout (3 columns; Celestial Peak in a north row above the
-        /// Center since ADR 0007 Phase 2, the others as the original 3x3) so there are at least
-        /// <see cref="CoastGap"/> cells of open sky between neighbouring coasts (incl. islets). The Center keeps its place;
-        /// the scene stays the authority (GameRunner pushes the offsets to the sim).
+        /// Puts every Island where WORLD.islands in game-data.json says (the one table of positions, ADR 0008; the scene holds the
+        /// same numbers, GameDatabaseTests checks it) and logs the open sky between each pair of neighbours, with a warning
+        /// under <see cref="MinSky"/>.
         /// </summary>
-        public static void Respace()
+        public static void PlaceIslands()
         {
-            const float CoastGap = 14f, SkyGap = 12f;   // horizontal coast gap; open sky under the upper row's underside
-            var byKey = new Dictionary<string, Island>();
-            foreach (var i in Islands()) byKey[i.islandKey] = i;
-            if (!byKey.ContainsKey("center")) return;
-            // grid cell (col,row) of each Island (RegionDef rx/ry in the original)
-            var grid = new Dictionary<string, Vector2Int>
+            var all = Islands();
+            var box = new Dictionary<string, Rect>();
+            foreach (var isl in all)
             {
-                { "farm", new Vector2Int(0, 0) }, { "center", new Vector2Int(1, 0) }, { "mine", new Vector2Int(2, 0) },
-                { "grove", new Vector2Int(0, 1) }, { "fishing", new Vector2Int(1, 1) }, { "volcano", new Vector2Int(2, 1) },
-                { "celestial", new Vector2Int(1, -1) },     // ADR 0007: north of the Center, behind the Sky-Bridge Shrine
-            };
-            var ext = new Dictionary<string, (float l, float r, float t, float b)>();
-            foreach (var kv in byKey)
-            {
-                var land = ReadLand(kv.Value);
-                ext[kv.Key] = (-land.x0, land.x1 - (Cells - 1), land.y1 + 1, -Cells - land.y0);
-            }
-            float MaxOver(int col, int row, bool useCol, System.Func<(float l, float r, float t, float b), float> f)
-            {
-                float m = 0f;
-                foreach (var kv in grid)
-                    if (byKey.ContainsKey(kv.Key) && (useCol ? kv.Value.x == col : kv.Value.y == row)) m = Mathf.Max(m, f(ext[kv.Key]));
-                return m;
-            }
-            var undersideExt = new Dictionary<string, float>();
-            foreach (var kv in byKey)
-            {
-                var land = ReadLand(kv.Value);
-                int c0x = int.MaxValue, c1x = int.MinValue;
-                for (int x = land.x0; x <= land.x1; x++)
-                    for (int y = land.y0; y <= land.y1; y++)
-                        if (land[x, y]) { c0x = Mathf.Min(c0x, x); c1x = Mathf.Max(c1x, x); break; }
-                undersideExt[kv.Key] = c1x >= c0x ? UndersideExtent(c1x - c0x + 1) : 0f;
-            }
-            float MaxUnder(int row) { float m = 0f; foreach (var kv in grid) if (kv.Value.y == row && undersideExt.TryGetValue(kv.Key, out var u)) m = Mathf.Max(m, u); return m; }
-            var cx = new float[3]; var cy = new Dictionary<int, float>();
-            var c0 = byKey["center"].transform.position;
-            cx[1] = c0.x; cy[0] = c0.y;
-            cx[0] = cx[1] - Cells - (MaxOver(0, 0, true, e => e.r) + MaxOver(1, 0, true, e => e.l) + CoastGap);
-            cx[2] = cx[1] + Cells + (MaxOver(1, 0, true, e => e.r) + MaxOver(2, 0, true, e => e.l) + CoastGap);
-            // each row below the one above it: upper row's bottom overhang + lower row's top overhang + sky + the upper underside
-            float Gap(int upper) => MaxOver(0, upper, false, e => e.b) + MaxOver(0, upper + 1, false, e => e.t) + SkyGap + MaxUnder(upper);
-            cy[-1] = cy[0] + Cells + Gap(-1);
-            cy[1] = cy[0] - Cells - Gap(0);
-            foreach (var kv in grid)
-            {
-                if (!byKey.TryGetValue(kv.Key, out var isl)) continue;
-                isl.transform.position = new Vector3(Mathf.Round(cx[kv.Value.x]), Mathf.Round(cy[kv.Value.y]), 0f);
+                isl.transform.position = WorldBuilder.PositionOf(isl.islandKey);
                 EditorUtility.SetDirty(isl.transform);
+                var land = ReadLand(isl);
+                var p = isl.transform.position;
+                box[isl.islandKey] = Rect.MinMaxRect(p.x + land.x0, p.y + land.y0, p.x + land.x1 + 1, p.y + land.y1 + 1);
             }
-            Debug.Log("[IdleGrounds] Islands re-spaced: columns x=" + Mathf.Round(cx[0]) + "/" + Mathf.Round(cx[1]) + "/" + Mathf.Round(cx[2]) + ", rows y=" + Mathf.Round(cy[-1]) + "/" + Mathf.Round(cy[0]) + "/" + Mathf.Round(cy[1]));
+            var log = new System.Text.StringBuilder("[IdleGrounds] Islands placed from game-data.json. Open sky (cells):");
+            for (int i = 0; i < all.Count; i++)
+                for (int j = i + 1; j < all.Count; j++)
+                {
+                    Rect a = box[all[i].islandKey], b = box[all[j].islandKey];
+                    float dx = Mathf.Max(a.xMin, b.xMin) - Mathf.Min(a.xMax, b.xMax), dy = Mathf.Max(a.yMin, b.yMin) - Mathf.Min(a.yMax, b.yMax);
+                    if (dx > 0f && dy > 0f || dx > Cells || dy > Cells) continue;          // not side by side
+                    float sky = dx > 0f ? dx : dy - Island.UndersideReach;
+                    log.Append("\n  ").Append(all[i].islandKey).Append(dx > 0f ? " - " : " / ").Append(all[j].islandKey).Append(": ").Append(sky.ToString("0"));
+                    if (sky < MinSky) Debug.LogWarning("[IdleGrounds] Only " + sky.ToString("0") + " cells of sky between " + all[i].islandKey + " and " + all[j].islandKey);
+                }
+            Debug.Log(log);
         }
     }
 }

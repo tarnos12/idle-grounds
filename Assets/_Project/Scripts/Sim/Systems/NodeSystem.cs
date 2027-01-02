@@ -74,8 +74,8 @@ namespace IdleGrounds.Sim
                 if (!area.nodes.Exists(n => n.kind == fx.kind)) PlaceFixture(areaKey, fx);
             if (areaKey == "center" && !area.nodes.Exists(n => n.kind == "deco"))
             {
-                foreach (var z in Cfg.ZoneRects("cornerBL")) PlaceDecoRing(areaKey, z, "🌲");
-                foreach (var z in Cfg.ZoneRects("cornerBR")) PlaceDecoRing(areaKey, z, "🌲");
+                foreach (var z in Cfg.ZoneRects("cornerBL")) PlaceDecoGroves(areaKey, z, "🌲");
+                foreach (var z in Cfg.ZoneRects("cornerBR")) PlaceDecoGroves(areaKey, z, "🌲");
             }
             foreach (var sp in cfg.spawners)
             {
@@ -124,32 +124,79 @@ namespace IdleGrounds.Sim
 
         static int FloorDiv(int a, int b) => (int)Math.Floor(a / (double)b);
 
-        /// <summary>`placeDecoRing` engine.js:525 — inert ring around a rect with an entrance facing the map centre.</summary>
-        public void PlaceDecoRing(string areaKey, ZoneRect rect, string sprite)
+        /// <summary>Trees per corner, and how far (cells) a grove may stray from the corner's inner sides.</summary>
+        const int GroveTrees = 16;
+        const double GroveReach = 2.5;
+
+        /// <summary>
+        /// Decor trees round a work field: loose groves of 2-5 at uneven spots along the corner's two inner sides, with the way to
+        /// the map centre left open. They replace the prototype's ring (engine.js:525), which stood in ruler lines. Same place in
+        /// every game (own random stream), never on a generator field, a building or a node. Inert: no drops, no clicks.
+        /// </summary>
+        public void PlaceDecoGroves(string areaKey, ZoneRect rect, string sprite)
         {
             var area = S.Area(areaKey);
             int N = _ctx.N;
             var occ = _ctx.Occupancy.Snapshot(area);   // private copy, grown below
+            var rng = new XorShiftRng((ulong)(7919 + rect.r0 * 131 + rect.c0));
             double cx = (rect.c0 + rect.c1 + 1) / 2.0, cy = (rect.r0 + rect.r1 + 1) / 2.0;
             double aim = Math.Atan2(N / 2.0 - cy, N / 2.0 - cx);
-            for (int r = rect.r0 - 1; r <= rect.r1 + 1; r++)
-                for (int c = rect.c0 - 1; c <= rect.c1 + 1; c++)
+            bool Free(int r, int c)
+            {
+                if (r < 0 || c < 0 || r >= N || c >= N || occ[r * N + c]) return false;
+                foreach (var g in Cfg.Region(areaKey).generators)
+                    foreach (var f in Cfg.ZoneRects(g.zone))
+                        if (r >= f.r0 - 1 && r <= f.r1 + 1 && c >= f.c0 - 1 && c <= f.c1 + 1) return false;
+                double ang = Math.Atan2(r + 0.5 - cy, c + 0.5 - cx);
+                if (Math.Abs(Math.Atan2(Math.Sin(ang - aim), Math.Cos(ang - aim))) < 0.45) return false;      // the way in
+                // distance to the nearest inner side (a side on the map's edge does not count)
+                double d = double.MaxValue;
+                bool inRows = r >= rect.r0 - 3 && r <= rect.r1 + 3, inCols = c >= rect.c0 - 3 && c <= rect.c1 + 3;
+                if (inCols && rect.r0 > 0) d = Math.Min(d, Math.Abs(r - rect.r0));
+                if (inCols && rect.r1 < N - 1) d = Math.Min(d, Math.Abs(r - rect.r1));
+                if (inRows && rect.c0 > 0) d = Math.Min(d, Math.Abs(c - rect.c0));
+                if (inRows && rect.c1 < N - 1) d = Math.Min(d, Math.Abs(c - rect.c1));
+                return d <= GroveReach;
+            }
+            var trees = new HashSet<(int r, int c)>();
+            bool MakesRow(int r, int c)      // a third tree in a straight line reads as a fence
+            {
+                foreach (var (dr, dc) in new[] { (0, 1), (1, 0), (1, 1), (1, -1) })
                 {
-                    bool onRing = r == rect.r0 - 1 || r == rect.r1 + 1 || c == rect.c0 - 1 || c == rect.c1 + 1;
-                    if (!onRing || r < 0 || c < 0 || r >= N || c >= N) continue;
-                    if (occ[r * N + c]) continue;
-                    double ang = Math.Atan2(r + 0.5 - cy, c + 0.5 - cx);
-                    double diff = Math.Atan2(Math.Sin(ang - aim), Math.Cos(ang - aim));
-                    if (Math.Abs(diff) < 0.55) continue;
+                    int run = 1;
+                    for (int s = 1; trees.Contains((r + s * dr, c + s * dc)); s++) run++;
+                    for (int s = 1; trees.Contains((r - s * dr, c - s * dc)); s++) run++;
+                    if (run >= 3) return true;
+                }
+                return false;
+            }
+            var centres = new List<(int r, int c)>();
+            int placed = 0;
+            for (int tries = 0; placed < GroveTrees && tries < 4000; tries++)
+            {
+                int r = rng.Rand(rect.r0 - 3, rect.r1 + 3), c = rng.Rand(rect.c0 - 3, rect.c1 + 3);
+                if (!Free(r, c)) continue;
+                double apart = tries < 2000 ? 4.6 : 3.2;
+                if (centres.Exists(q => Hypot(q.r - r, q.c - c) < apart)) continue;
+                centres.Add((r, c));
+                int want = Math.Min(GroveTrees - placed, rng.Rand(2, 5));
+                for (int k = 0, t = 0; k < want && t < 24; t++)
+                {
+                    double a = rng.Next01() * 2 * Math.PI, d = k == 0 ? 0 : 1.2 + rng.Next01() * 1.1;
+                    int tr = r + (int)Math.Round(Math.Sin(a) * d), tc = c + (int)Math.Round(Math.Cos(a) * d);
+                    if (!Free(tr, tc) || MakesRow(tr, tc)) continue;
                     area.nodes.Add(new Node
                     {
-                        id = area.nextNodeId++, row = r, col = c, size = 1, kind = "deco",
+                        id = area.nextNodeId++, row = tr, col = tc, size = 1, kind = "deco",
                         interaction = NodeInteraction.None, deco = true, tier = 1, sprite = sprite,
-                        decoScale = 1.6 + Rng.Next01() * 0.8,
-                        decoDx = Rng.Rand(-6, 6), decoDy = Rng.Rand(-3, 3),
+                        decoScale = 1.5 + rng.Next01() * 0.9,
+                        decoDx = rng.Rand(-10, 10), decoDy = rng.Rand(-8, 8),
                     });
-                    occ[r * N + c] = true;
+                    occ[tr * N + tc] = true;
+                    trees.Add((tr, tc));
+                    k++; placed++;
                 }
+            }
         }
 
         // ---- §6.3 spawnFromSpawner ----

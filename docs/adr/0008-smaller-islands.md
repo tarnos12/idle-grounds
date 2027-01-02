@@ -1,6 +1,6 @@
 # ADR 0008 - Smaller Islands: 61 x 61 instead of 93 x 93
 
-Status: proposed (2027-01-02), ready to build. Changes the Island size in ADR 0003 and ADR 0007 section 2.
+Status: built (2027-01-02, `bg/size2b`), except one load of a copy of the owner's save. Changes the Island size in ADR 0003 and ADR 0007 section 2.
 Owner (2027-01-02): "reduce island sizes, they are too big from what I Could tell."
 Pictures: `docs/Design/feedback/island-size-93-vs-61-map.png`, `docs/Design/feedback/island-size-93-vs-61-zoom.png`
 (schematics drawn from simulation results, not game screenshots).
@@ -102,14 +102,14 @@ Island positions (cells). At least 14 cells of sky between coasts, plus 14 for t
 | farm | -44,0 | 9,0 |
 | center | 123,0 | 123,0 |
 | mine | 299,0 | 234,0 |
-| grove | -44,221 | 9,117 |
-| fishing | 123,221 | 123,117 |
-| volcano | 299,221 | 234,117 |
-| ravine | 475,221 | 342,117 |
-| lotus | -44,442 | 9,236 |
-| tribulation | 123,442 | 123,236 |
-| thunder | 299,442 | 234,236 |
-| celestial | 123,-221 | 123,-112 |
+| grove | -44,221 | 9,126 |
+| fishing | 123,221 | 123,126 |
+| volcano | 299,221 | 234,126 |
+| ravine | 475,221 | 342,126 |
+| lotus | -44,442 | 9,249 |
+| tribulation | 123,442 | 123,249 |
+| thunder | 299,442 | 234,249 |
+| celestial | 123,-221 | 123,-118 |
 
 **Found on the way:** `WORLD.islands`, `islands.json` and the ADR 0007 table hold an older, closer layout. The scene wins
 at boot, so the real game's Islands are 167-176 cells apart horizontally and 221 vertically. This change makes all four agree.
@@ -117,9 +117,9 @@ at boot, so the real game's Islands are 167-176 cells apart horizontally and 221
 ## Balance effects
 
 - **Pacing:** 1-3 % faster with main-path play. The Mine gap is the thinnest at 8.6 min (floor 8).
-- **Hauls, measured:** quarry to Altar 48 to 34 cells (9.0 to 6.4 s); Fishing bridge 221 to 117 cells (20.8 to 11.0 s).
+- **Hauls, measured:** quarry to Altar 48 to 34 cells (9.0 to 6.4 s); Fishing bridge 221 to 117 cells (20.8 to 11.0 s; the rows were opened to 126 afterwards, about 11.9 s).
 - **Bridges, measured** (one busy Fishing to Center pair): 2.80 items/s in the real 93 scene (221 rows), 4.83/s at 61
-  (117 rows). The documented design value is 4.8/s (`balance.md`), and the bot's pacing was tuned at it: the old
+  (117 rows), 4.82/s at the final 126 rows. The documented design value is 4.8/s (`balance.md`), and the bot's pacing was tuned at it: the old
   `WORLD.islands` had the two Islands 126 rows apart (4.82/s) while the scene had them 221 apart. So `bridge.speed` stays
   340 and the shorter layout restores the design value. Players will see bridges move about 1.7x more than before.
 - **Bot at 61, measured** (final data, human pace, seeds 777, 1-5): ending 3:06-3:11, no stuck or broken runs, Island gaps
@@ -198,14 +198,29 @@ they follow from the starter cells or the v1 migration, not obviously from a lit
 2. *(done)* **Tests first:** replace fixed coordinates with ones derived from the config. Gate green at 93.
 3. *(done)* **Saves, still at 93:** schema 6, parked list and its retry, notice, v5 file backed up before the first v6 write.
 4. *(done, `bg/size2b`; not to be merged without 5 to 7)* **Switch the Sim data to 61** (tables above), defaults, starter network. Gate with `--all` green.
-5. **Coasts and prefabs:** scale the coast generator, place all 11, `Island.Cells`, rebuild everything listed.
+5. *(done)* **Coasts and prefabs:** scale the coast generator, place all 11, `Island.Cells`, rebuild everything listed.
    Keep the approved silhouettes: compare each with its 93 version.
-6. **Center dressing:** plaza, path and spurs to the Shrine, Dragon and fields.
-7. **A test that `WORLD.islands` equals the scene's Island offsets (it can only pass once the scene is moved), camera margin, Sky Path tuck, snowfall, shot specs, docs, `islands.json`.**
+6. *(done)* **Center dressing:** plaza, path and spurs to the Shrine, Dragon and fields.
+7. *(done)* **A test that `WORLD.islands` equals the scene's Island offsets (it can only pass once the scene is moved), camera margin, Sky Path tuck, snowfall, shot specs, docs, `islands.json`.**
 8. **Milestone gate:** `run.sh --all`, Unity EditMode and PlayMode, the full 11-Island shot tour, and one load of a
    **copy** of the owner's save with an item-by-item comparison before and after.
 
 Steps 4 to 7 must reach `master` together: Sim and art disagree in between.
+
+**As built (steps 5 to 7):**
+
+- The coast outline is still rolled on the 93-cell square, then drawn along 61 cells with its margins at 0.6: every seed keeps
+  its silhouette. Coast 5-18 cells. Curves are smoothed with `BlurR` 3 (was 4).
+- At the first positions five vertical pairs had only 5-12 cells of sky below the underside. The rows were opened to
+  126 / 249 / -118 (from 117 / 236 / -112); every pair now has at least 14.
+- One islet per Island at most, never on a Sky Path line, and none on Volcano, Ravine and Celestial (too close to a neighbour).
+  Center, Farm, Lotus and Tribulation have one. With
+  the old rule most fell below the smallest size that survives smoothing, and the Volcano's stood on its path to the Mine.
+- `Island.VisualMargin` 26, Sky Path `tuck` 6, snowfall 16 cells past the square, decor fade `EdgeFade` 6, Center spurs
+  12 cells long, ground patches thin out toward the coast instead of stopping at a fixed distance.
+- The tree rings round the Center's two work fields are loose groves now (`NodeSystem.PlaceDecoGroves`), with their own random
+  stream. Saves from the 93-cell game get them too.
+- World/Rebuild All Islands For The Grid Size does the whole job again after a data change.
 
 ## Risks
 

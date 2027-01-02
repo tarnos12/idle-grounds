@@ -1291,7 +1291,7 @@ namespace IdleGrounds.Editor
             go.transform.SetParent(root, false);
             var sn = go.AddComponent<SnowfallOverlay>();
             sn.frames = fr;
-            sn.area = new Rect(-24f, -Cells - 24f, Cells + 48f, Cells + 48f);
+            sn.area = new Rect(-16f, -Cells - 16f, Cells + 32f, Cells + 32f);
             sn.fps = 6f;
         }
 
@@ -1397,7 +1397,7 @@ namespace IdleGrounds.Editor
             const int P = 32;
             var pathStone = Paving.Load(Inc + "island_center_paving_path_128x128.png");
             var plazaStone = Paving.Load(Inc + "island_center_paving_plaza_128x128.png");
-            var plazaC = new Vector2(46.5f, 46.5f);
+            var plazaC = new Vector2(Cells * 0.5f, Cells * 0.5f);      // the Altar's middle
             const float PlazaR = 4.55f;
             // spurs: quadratic Beziers from the plaza toward the work areas (end points as before), bent by a seeded side offset
             var spurs = new List<(Vector2[] pts, float[] hw)>();
@@ -1426,9 +1426,9 @@ namespace IdleGrounds.Editor
                     steps.Add(new Vector2Int(Mathf.FloorToInt(p.x), -Mathf.FloorToInt(p.y) - 1));
                 }
             }
-            Spur(new Vector2(45.5f, 29.5f), 2.2f, 1);      // north, toward the wood field - stops well short
-            Spur(new Vector2(30.5f, 61.5f), -2.6f, 2);     // south-west, toward the quarry field
-            Spur(new Vector2(62.5f, 61.5f), 2.4f, 3);      // south-east, toward the clay field
+            Spur(plazaC + new Vector2(-1f, -11.5f), 1.6f, 1);      // north, toward the wood field - stops short of the trees
+            Spur(plazaC + new Vector2(-12f, 11.5f), -2f, 2);       // south-west, toward the quarry field
+            Spur(plazaC + new Vector2(12f, 11.5f), 1.9f, 3);       // south-east, toward the clay field
 
             // > 0 inside the plaza's (slightly wavy) disc, in cells
             float InPlaza(Vector2 q)
@@ -1458,8 +1458,9 @@ namespace IdleGrounds.Editor
             var pieces = new Dictionary<ulong, CoastCurves.Piece>();
             var at = new List<(Vector3Int c, ulong h)>();
             var dark = new Color32(0x3D, 0x26, 0x16, 255);      // P20 dark wood: the south-facing shadow line only
-            for (int row = 24; row <= 68; row++)
-                for (int col = 24; col <= 68; col++)
+            int reach = Cells / 4, mid = Cells / 2;
+            for (int row = mid - reach; row <= mid + reach; row++)
+                for (int col = mid - reach; col <= mid + reach; col++)
                 {
                     // quick reject: the cell centre is far from any stone
                     if (Inside(col + 0.5f, row + 0.5f) < -0.9f) continue;
@@ -1578,7 +1579,7 @@ namespace IdleGrounds.Editor
         }
 
         /// <summary>Cells past the play square over which its scatter / glow density falls off.</summary>
-        const float EdgeFade = 9f;
+        const float EdgeFade = 6f;
 
         /// <summary>
         /// ART-SPEC §3.10.3 auto tiles (ADR 0007 Phase 4 Islands): the biome's water sheet on its Region's water zone (Lotus Marsh)
@@ -1632,10 +1633,12 @@ namespace IdleGrounds.Editor
                             if (water.Contains(new Vector2Int(x + dx, y + dy))) ok = false;
                     if (!ok) continue;
                     allowed.Add(new Vector2Int(x, y));
-                    // stop at an uneven distance from the coast, so no patch runs along it on a ruler line
-                    int inset = 2 + (int)(Noise(x / 5f, y / 5f, seed + 347) * 6f);
-                    for (int d = -inset; d <= inset && ok; d++) ok = land.Contains(new Vector2Int(x + d, y)) && land.Contains(new Vector2Int(x, y + d));
-                    if (ok && OverlayNoise(x, y, seed + 311) > 0.55f) cells.Add(new Vector2Int(x, y));
+                    // patches thin out over the last cells before the coast (the noise has to be stronger there), so they end on
+                    // their own round shape and never run along a straight coast on a ruler line
+                    int shore = 1;
+                    while (shore < 10 && land.Contains(new Vector2Int(x + shore, y)) && land.Contains(new Vector2Int(x - shore, y))
+                           && land.Contains(new Vector2Int(x, y + shore)) && land.Contains(new Vector2Int(x, y - shore))) shore++;
+                    if (OverlayNoise(x, y, seed + 311) > 0.55f + 0.028f * (10 - shore)) cells.Add(new Vector2Int(x, y));
                 }
             SmoothMask(cells, 2);
             cells.IntersectWith(allowed);
@@ -1867,7 +1870,7 @@ namespace IdleGrounds.Editor
             {
                 var water = NewMap(root, "Water", GroundOrder.Water, Vector3.zero);
                 water.animationFrameRate = 1f;
-                const int pr = IdleGrounds.Sim.PondShape.CentreRow, pc = IdleGrounds.Sim.PondShape.CentreCol;
+                const int pr = Cells / 2, pc = Cells / 2;      // the pond zone's middle (PondShape.Zone)
                 water.SetTile(C(pr, pc), kit.pond);
                 int hw = PondW / 64, hh = PondH / 64;
                 for (int row = pr - hh; row <= pr + hh; row++) for (int col = pc - hw; col <= pc + hw; col++) { var cc = C(row, col); busy.Add(new Vector2Int(cc.x, cc.y)); }
