@@ -23,7 +23,7 @@ namespace IdleGrounds.Sim
     ///
     /// Load = merge onto <see cref="GameState.CreateInitial"/> (missing fields
     /// keep their defaults) + the schema migrations (<see cref="MigrateFromV1"/>:
-    /// ascension removed, ADR 0007) + the §1.5 sanitisation rules on EVERY load
+    /// ascension removed, ADR 0007; <see cref="GridShrink"/>: smaller Islands, ADR 0008) + the §1.5 sanitisation rules on EVERY load
     /// (unknown ids scrubbed, clamps, defaults). Idempotent:
     /// load(save(load(x))) == load(x). Legacy web-save migrations
     /// (quest-chain remap, starter inference, scalar fuel/queue formats) are
@@ -130,10 +130,12 @@ namespace IdleGrounds.Sim
                 var fresh = GameState.CreateInitial(cfg, (long)now);
                 // the generic merge overwrites these lists wholesale: keep the fresh defaults to merge by key
                 var freshUnlocked = new List<RegionFlag>(fresh.world.unlocked);
-                int savedGrid = o.Get("gridCells") is double gc ? (int)gc : -1;
                 int savedSchema = o.Get("schemaVersion") is double sv0 ? (int)sv0 : 1;
+                int savedGrid = SavedGrid(o, savedSchema, cfg);
                 Populate(fresh, o);
-                if (savedSchema < 2) MigrateFromV1(fresh, o, cfg);
+                if (savedSchema < 2) MigrateFromV1(fresh, o, cfg, savedGrid);      // works with the saved cells
+                // ADR 0008: everything onto today's grid, before the steps below drop refunds at today's anchors
+                fresh.gridMove = savedGrid > cfg.grid.cells ? GridShrink.Apply(fresh, cfg, savedGrid) : null;
                 if (savedSchema < 3) MigrateToV3(fresh, cfg);
                 if (savedSchema < 4) MigrateToV4(fresh, cfg);
                 if (savedSchema < 5) MigrateToV5(fresh, cfg);
@@ -150,6 +152,30 @@ namespace IdleGrounds.Sim
                 reason = "load failed: " + e.GetType().Name + ": " + e.Message;
                 return false;
             }
+        }
+
+        /// <summary>The only grid size shipped before schema 6.</summary>
+        public const int LegacyGridCells = 93;
+
+        /// <summary>
+        /// The grid a save was made on. A missing or nonsense stamp: the old 93 cells before schema 6, else today's grid
+        /// (a building that then stands outside it is parked by the sanitiser, not lost).
+        /// </summary>
+        static int SavedGrid(JsonObject o, int schema, GameConfig cfg)
+        {
+            if (o.Get("gridCells") is double g && g >= 8 && g <= 1024) return (int)g;
+            return schema < 6 ? LegacyGridCells : cfg.grid.cells;
+        }
+
+        /// <summary>schemaVersion of a save text without loading it (1 = no stamp, 0 = not a readable save).</summary>
+        public static int PeekSchema(string json)
+        {
+            try
+            {
+                if (string.IsNullOrWhiteSpace(json) || !DepthOk(json, MaxDepth) || !(MiniJson.Parse(json) is JsonObject o)) return 0;
+                return o.Get("schemaVersion") is double v ? (int)v : 1;
+            }
+            catch (Exception) { return 0; }
         }
 
         /// <summary>Max bracket depth outside strings ≤ limit (guards MiniJson's recursion).</summary>
@@ -370,8 +396,9 @@ namespace IdleGrounds.Sim
         /// <item>unlocked Islands, unlock installments, other buildings and their recipes are untouched.</item>
         /// </list>
         /// </summary>
-        public static void MigrateFromV1(GameState s, JsonObject raw, GameConfig cfg)
+        public static void MigrateFromV1(GameState s, JsonObject raw, GameConfig cfg, int savedGrid = 0)
         {
+            if (savedGrid <= 0) savedGrid = cfg.grid.cells;     // positions are still on the saved grid here
             // perks → legacy record + successor bonuses
             s.legacyPerks = new ItemCounts();
             s.bonuses ??= new ItemCounts();
@@ -414,11 +441,11 @@ namespace IdleGrounds.Sim
                     if (built) foreach (var c in LegacyGateCost) refund.Add(c.item, c.qty);
                     else if (bo.Get("paid") is JsonObject po)
                         foreach (var e in po.Entries) if (e.Value is double q && q >= 1) refund.Add(e.Key, (int)Math.Floor(q));
-                    DropRefund(area, cfg, refund, gx, gy);
+                    DropRefund(area, cfg, refund, gx, gy, savedGrid);
                     if (built)
                     {
-                        var (ax, ay) = AltarDropPx(s, cfg);
-                        DropRefund(s.Area("center") ?? area, cfg, LegacyOfferings(bo), ax, ay);
+                        var (ax, ay) = AltarDropPx(s, cfg, savedGrid);
+                        DropRefund(s.Area("center") ?? area, cfg, LegacyOfferings(bo), ax, ay, savedGrid);
                     }
                 }
                 area.buildings?.RemoveAll(x => x != null && x.type == LegacyGateType);
@@ -550,22 +577,22 @@ namespace IdleGrounds.Sim
         }
 
         /// <summary>Just below the Altar (building "center" on the Center Island); the Island's middle when missing.</summary>
-        static (double x, double y) AltarDropPx(GameState s, GameConfig cfg)
+        static (double x, double y) AltarDropPx(GameState s, GameConfig cfg, int cells)
         {
             var altar = s.Area("center")?.buildings?.Find(b => b != null && b.type == "center");
-            if (altar == null) return (cfg.grid.PlayPx / 2.0, cfg.grid.PlayPx / 2.0);
+            if (altar == null) return (cells * cfg.grid.cell / 2.0, cells * cfg.grid.cell / 2.0);
             var (w, h) = cfg.BuildingSize("center");
             return ((altar.col + w / 2.0) * cfg.grid.cell, (altar.row + h + 1.0) * cfg.grid.cell);
         }
 
         /// <summary>Refund as ground items (one per unit, small deterministic spread) with fresh ids; unknown items skipped.</summary>
-        static void DropRefund(AreaState area, GameConfig cfg, ItemCounts items, double x, double y)
+        static void DropRefund(AreaState area, GameConfig cfg, ItemCounts items, double x, double y, int cells = 0)
         {
             if (items == null || items.Count == 0) return;
             area.ground ??= new List<GroundItem>();
             int next = Math.Max(1, area.nextGroundId);
             foreach (var g in area.ground) if (g != null && g.id >= next) next = g.id + 1;
-            double px = cfg.grid.PlayPx;
+            double px = (cells > 0 ? cells : cfg.grid.cells) * cfg.grid.cell;
             int k = 0;
             foreach (var e in items)
             {
@@ -693,8 +720,10 @@ namespace IdleGrounds.Sim
             // per-area scrub
             bool regrid = savedGrid != cfg.grid.cells;
             s.gridCells = cfg.grid.cells;
+            s.parked ??= new List<ParkedBuilding>();
             foreach (var a in s.areas) SanitizeArea(s, a, cfg, now, regrid, Live);
             SanitizeBridges(s, cfg, now, Live);
+            SanitizeParked(s, cfg, Live);
 
             // whatever non-finite double is left (no rule above) becomes 0
             ZeroNonFinite(s, 0);
@@ -733,6 +762,14 @@ namespace IdleGrounds.Sim
             a.nodes.RemoveAll(n => !n.isFixed && !n.deco && !InSpawnerZone(cfg, reg, n));
             a.spawnQueue.RemoveAll(e => e == null || !Finite(e.at) || !reg.spawners.Exists(sp => sp.kind == e.kind));
             a.buildings.RemoveAll(b => b == null || cfg.Building(b.type) == null);
+            // a building off the grid (damaged save) cannot be reached: it waits for a free place instead
+            a.buildings.RemoveAll(b =>
+            {
+                var (w, h) = cfg.BuildingSize(b.type);
+                if (GridShrink.IsFixed(cfg.Building(b.type)) || b.row >= 0 && b.col >= 0 && b.row <= cfg.grid.cells - h && b.col <= cfg.grid.cells - w) return false;
+                s.parked.Add(new ParkedBuilding { area = a.key, building = b });
+                return true;
+            });
 
             // config-owned node fields follow the current config (same expressions as placeFixture / spawnFromSpawner)
             foreach (var n in a.nodes)
@@ -786,41 +823,7 @@ namespace IdleGrounds.Sim
 
             var ids = new HashSet<int>();
             foreach (var b in a.buildings) ids.Add(b.id);
-            foreach (var b in a.buildings)
-            {
-                var def = cfg.Building(b.type);
-                b.paid ??= new ItemCounts();
-                ScrubCounts(b.paid, Live, positiveOnly: false);
-                b.inv?.RemoveAll(st => st == null || !Live(st.item) || !(st.qty > 0));
-                b.links?.RemoveAll(l => l == null || !ids.Contains(l.from) || !ids.Contains(l.to));
-                if (b.item != null && !Live(b.item)) { b.item = null; b.qty = 0; }
-                if (b.qty < 0) b.qty = 0;
-                if (b.connIdx < 0) b.connIdx = 0;
-
-                if (def.roster.enabled)
-                {
-                    if (b.disciples < 0) b.disciples = 0;
-                    if (b.buns < 0) b.buns = 0;
-                }
-
-                if (def.IsConverter)
-                {
-                    if (b.recipe < 0 || b.recipe >= def.recipes.Count) b.recipe = 0;
-                    if (b.stock != null) ScrubCounts(b.stock, Live, positiveOnly: false);
-                    if (!Finite(b.smeltDoneAt) || b.smeltDoneAt < 0) b.smeltDoneAt = 0;
-                    if (def.fuel)
-                    {
-                        if (b.fuelQ != null)
-                        {
-                            b.fuelQ.RemoveAll(f => f == null || !cfg.IsFuel(f.item) || !Finite(f.rem) || !(f.rem > 0));
-                            foreach (var f in b.fuelQ) f.total = cfg.FuelMs(f.item);
-                            int slots = cfg.balance.fuelSlots;
-                            if (b.fuelQ.Count > slots) b.fuelQ.RemoveRange(slots, b.fuelQ.Count - slots);
-                        }
-                        if (!Finite(b.fuelBurnAt)) b.fuelBurnAt = 0;
-                    }
-                }
-            }
+            foreach (var b in a.buildings) SanitizeBuilding(b, ids, cfg, Live);
 
             a.upgrades.maxTier = 1;
 
@@ -835,6 +838,60 @@ namespace IdleGrounds.Sim
             if (a.nextBuildId < 1) a.nextBuildId = 1;
             if (a.nextEnemyId < 1) a.nextEnemyId = 1;
             if (a.nextWispId < 1) a.nextWispId = 1;
+        }
+
+        /// <summary>One building's own fields; <paramref name="ids"/> = the building ids on its Island (links to anything else go).</summary>
+        static void SanitizeBuilding(Building b, HashSet<int> ids, GameConfig cfg, Func<string, bool> Live)
+        {
+            var def = cfg.Building(b.type);
+            b.paid ??= new ItemCounts();
+            ScrubCounts(b.paid, Live, positiveOnly: false);
+            b.inv?.RemoveAll(st => st == null || !Live(st.item) || !(st.qty > 0));
+            b.links?.RemoveAll(l => l == null || !ids.Contains(l.from) || !ids.Contains(l.to));
+            if (b.item != null && !Live(b.item)) { b.item = null; b.qty = 0; }
+            if (b.qty < 0) b.qty = 0;
+            if (b.connIdx < 0) b.connIdx = 0;
+
+            if (def.roster.enabled)
+            {
+                if (b.disciples < 0) b.disciples = 0;
+                if (b.buns < 0) b.buns = 0;
+            }
+
+            if (def.IsConverter)
+            {
+                if (b.recipe < 0 || b.recipe >= def.recipes.Count) b.recipe = 0;
+                if (b.stock != null) ScrubCounts(b.stock, Live, positiveOnly: false);
+                if (!Finite(b.smeltDoneAt) || b.smeltDoneAt < 0) b.smeltDoneAt = 0;
+                if (def.fuel)
+                {
+                    if (b.fuelQ != null)
+                    {
+                        b.fuelQ.RemoveAll(f => f == null || !cfg.IsFuel(f.item) || !Finite(f.rem) || !(f.rem > 0));
+                        foreach (var f in b.fuelQ) f.total = cfg.FuelMs(f.item);
+                        int slots = cfg.balance.fuelSlots;
+                        if (b.fuelQ.Count > slots) b.fuelQ.RemoveRange(slots, b.fuelQ.Count - slots);
+                    }
+                    if (!Finite(b.fuelBurnAt)) b.fuelBurnAt = 0;
+                }
+            }
+        }
+
+        /// <summary>
+        /// Parked buildings (ADR 0008): known, movable types only, the same field rules as standing ones; no links and no bridge
+        /// partner (their ids belong to an Island they left). An unknown home Island becomes the Shrine's.
+        /// </summary>
+        static void SanitizeParked(GameState s, GameConfig cfg, Func<string, bool> Live)
+        {
+            var none = new HashSet<int>();
+            s.parked.RemoveAll(p => p?.building == null || cfg.Building(p.building.type) == null || GridShrink.IsFixed(cfg.Building(p.building.type)));
+            foreach (var p in s.parked)
+            {
+                if (cfg.Region(p.area) == null) p.area = cfg.balance.shrine.area;
+                var b = p.building;
+                SanitizeBuilding(b, none, cfg, Live);
+                b.pairIsland = null; b.pairId = 0; b.pairSends = false;
+            }
         }
 
         /// <summary>

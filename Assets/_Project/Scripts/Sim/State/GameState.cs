@@ -267,6 +267,15 @@ namespace IdleGrounds.Sim
         public Building BuildingById(int id) { foreach (var b in buildings) if (b.id == id) return b; return null; }
     }
 
+    /// <summary>A building waiting for a free place; row / col = where it would like to stand.</summary>
+    [Serializable]
+    public class ParkedBuilding
+    {
+        /// <summary>The Island it came from.</summary>
+        public string area;
+        public Building building;
+    }
+
     [Serializable]
     public class RegionFlag
     {
@@ -407,8 +416,9 @@ namespace IdleGrounds.Sim
     {
         /// <summary>2 = ADR 0007 phase 1: ascension removed (SaveCodec.MigrateFromV1); 3 = phase 2: Shrine Tributes
         /// (MigrateToV3); 4 = phase 3: requesters, owned perks gift their successor requests (MigrateToV4); 5 = phase 4: four new Islands, installments
-        /// re-capped to the new Tributes / request needs (MigrateToV5).</summary>
-        public const int SchemaVersion = 5;
+        /// re-capped to the new Tributes / request needs (MigrateToV5); 6 = ADR 0008: the grid can shrink (GridShrink, parked
+        /// buildings; a v5 save file is copied before the first v6 write, SaveService).</summary>
+        public const int SchemaVersion = 6;
         public int schemaVersion = SchemaVersion;
 
         public List<HandStack> hand = new List<HandStack>();
@@ -439,7 +449,12 @@ namespace IdleGrounds.Sim
         public ItemCounts legacyPerks = new ItemCounts();
         /// <summary>Requester progress (ADR 0007 §4).</summary>
         public RequestState requests = new RequestState();
+        /// <summary>Cells per side of the grid every position in this state is on (stamped on each save, ADR 0008).</summary>
         public int gridCells;
+        /// <summary>Buildings that found no room when the Islands shrank, whole with their contents (ADR 0008; <see cref="ParkingSystem"/>).</summary>
+        public List<ParkedBuilding> parked = new List<ParkedBuilding>();
+        /// <summary>What the grid change did to this save when it was loaded (null = nothing moved); for the notice, never saved.</summary>
+        [NonSerialized] public GridShrink.Result gridMove;
         public QuestState quest = new QuestState();
         public List<string> builtTypes = new List<string>();
         public ItemCounts buildSeen = new ItemCounts();

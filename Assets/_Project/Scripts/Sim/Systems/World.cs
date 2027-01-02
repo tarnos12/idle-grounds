@@ -141,6 +141,7 @@ namespace IdleGrounds.Sim
             foreach (var a in S.areas)
                 foreach (var b in a.buildings)
                     if (Cfg.Building(b.type)?.ending == true) return true;
+            if (S.parked != null) foreach (var p in S.parked) if (Cfg.Building(p.building.type)?.ending == true) return true;   // it comes back
             return false;
         }
 

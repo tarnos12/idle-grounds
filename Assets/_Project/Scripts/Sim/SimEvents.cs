@@ -46,6 +46,8 @@ namespace IdleGrounds.Sim
         public event Action<string, Building> HeavenlyGateRaised;
         /// <summary>ADR 0007: "Ascend to Immortality" chosen — the ending plays; free play continues.</summary>
         public event Action AscendedToImmortality;
+        /// <summary>ADR 0008: (how many, Island and building of the last one) — waiting buildings found room again.</summary>
+        public event Action<int, string, Building> ParkedPlaced;
         public event Action RunReset;
 #pragma warning restore 67
         /// <summary>M5: (area, pavilion) after a disciple joined.</summary>
@@ -83,6 +85,8 @@ namespace IdleGrounds.Sim
         { if (!Muted) WispDropped?.Invoke(area, w); }
         internal void RaiseHeavenlyGateRaised(string area, Building b)
         { if (!Muted) HeavenlyGateRaised?.Invoke(area, b); }
+        internal void RaiseParkedPlaced(int placed, string area, Building last)
+        { if (!Muted) ParkedPlaced?.Invoke(placed, area, last); }
         internal void RaiseAscendedToImmortality()
         { if (!Muted) AscendedToImmortality?.Invoke(); }
         // M7 — RunReset: the state object was replaced (in-place load); views rebuild from scratch.

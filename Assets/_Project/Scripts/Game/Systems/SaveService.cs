@@ -12,7 +12,8 @@ namespace IdleGrounds.Game
     /// simulation exists: a corrupt / newer-schema file is renamed to <c>.bak-&lt;timestamp&gt;</c> and the run
     /// starts fresh. Cadence: autosave every 5 s, on pause / quit, after
     /// the ending (Ascend to Immortality) and when the welcome modal closes (callers use <see cref="Save"/>). Reset deletes the file,
-    /// blocks saving until the scene reloads (JS saveDisabled), then reloads the scene.
+    /// blocks saving until the scene reloads (JS saveDisabled), then reloads the scene. Before the first save in a new
+    /// schema the old file is copied (<see cref="SaveBackup"/>); without that copy nothing is overwritten.
     /// </summary>
     [DefaultExecutionOrder(-90)]
     public class SaveService : MonoBehaviour
@@ -50,6 +51,7 @@ namespace IdleGrounds.Game
         public static string LastLoadNote { get; private set; }
 
         float autosaveAt;
+        bool oldSaveKept;      // the file on disk is ours (or copied): checked once, before the first write
 
         void Awake()
         {
@@ -108,6 +110,12 @@ namespace IdleGrounds.Game
             if (SavingDisabled || runner == null || runner.Sim == null) return false;
             try
             {
+                if (!oldSaveKept)
+                {
+                    string copy = SaveBackup.KeepOldSchema(SavePath);
+                    if (copy != null) Debug.Log("[SaveService] Save from an older version kept as " + copy);
+                    oldSaveKept = true;
+                }
                 WriteAtomic(SavePath, runner.Sim.SaveJson());
                 SaveCount++;
                 LastError = null;
@@ -115,8 +123,14 @@ namespace IdleGrounds.Game
             }
             catch (Exception e)
             {
+                if (LastError != e.Message)
+                {
+                    Debug.LogException(e);
+                    // the player must know: the copy is retried with every autosave
+                    if (!oldSaveKept && MetaUiController.Instance != null && MetaUiController.Instance.Toast != null)
+                        MetaUiController.Instance.Toast.Show(SaveBackup.FailedNotice, ToastKind.Warning, 12f);
+                }
                 LastError = e.Message;
-                Debug.LogException(e);
                 return false;
             }
         }

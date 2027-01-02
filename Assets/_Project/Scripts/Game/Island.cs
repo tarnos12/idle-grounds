@@ -5,7 +5,7 @@ using UnityEngine.Tilemaps;
 namespace IdleGrounds.Game
 {
     /// <summary>
-    /// One 93×93-cell floating Island (CONTEXT.md). 1 cell = 1 world unit, +y up. The GameObject sits at
+    /// One floating Island of <see cref="Cells"/> x <see cref="Cells"/> cells (CONTEXT.md). 1 cell = 1 world unit, +y up. The GameObject sits at
     /// the Island's top-left corner; Island row r maps to y = origin.y - r, column c to x = origin.x + c.
     /// The SCENE is the authority for where Islands float (ADR 0003): at boot <see cref="GameRunner"/>
     /// reads every Island's transform and hands the offsets to the sim (<c>Simulation.SetIslandOffsets</c>),
@@ -14,7 +14,8 @@ namespace IdleGrounds.Game
     [ExecuteAlways]
     public class Island : MonoBehaviour
     {
-        public const int Cells = 93;
+        /// <summary>Cells per side of the play square (the config's grid size, ADR 0008).</summary>
+        public const int Cells = IdleGrounds.Sim.GridDef.ShippedCells;
 
         [Tooltip("Sim area key (farm, center, mine, grove, fishing, volcano, celestial).")]
         [FormerlySerializedAs("regionKey")]
@@ -63,7 +64,7 @@ namespace IdleGrounds.Game
             return new Vector3(o.x + col + 0.5f, o.y - row - 0.5f, 0f);
         }
 
-        /// <summary>Cell (x = col, y = row) under a world position; may be outside 0..92.</summary>
+        /// <summary>Cell (x = col, y = row) under a world position; may be outside 0..Cells-1.</summary>
         public Vector2Int WorldToCell(Vector3 world)
         {
             var o = Origin;

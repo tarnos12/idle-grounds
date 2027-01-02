@@ -127,7 +127,7 @@ namespace IdleGrounds.Sim.Tests
         {
             var sim = At("wine", out var clock);
             sim.State.world.SetUnlocked("farm", true);
-            var brewery = sim.Buildings.PlaceBuilt(C, "brewery", 40, 40, starter: false) ?? sim.Buildings.PlaceBuilt(C, "brewery", 60, 20, starter: false);
+            var brewery = sim.Buildings.PlaceBuilt(C, "brewery", sim.Config.BelowAltar(), starter: false);
             Assert.IsNotNull(brewery);
             int ri = sim.Config.Building("brewery").recipes.FindIndex(r => r.output == "spirit_wine");
             brewery.recipe = ri;
@@ -210,7 +210,7 @@ namespace IdleGrounds.Sim.Tests
             CollectionAssert.AreEqual(sim.BuildTargets(), bt);
             var t = sim.QuestTarget();
             Assert.IsNull(t, "no Brewery yet ⇒ nothing to ring");
-            var brewery = sim.Buildings.PlaceBuilt(C, "brewery", 40, 40, starter: false) ?? sim.Buildings.PlaceBuilt(C, "brewery", 60, 20, starter: false);
+            var brewery = sim.Buildings.PlaceBuilt(C, "brewery", sim.Config.BelowAltar(), starter: false);
             Assert.IsNotNull(brewery);
             sim.State.builtTypes.Add("brewery");   // as finishing its ghost would
             Assert.AreSame(brewery, sim.QuestTarget().building);
