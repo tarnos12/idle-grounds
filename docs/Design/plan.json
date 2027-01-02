@@ -1,6 +1,6 @@
 {
   "title": "Idle Grounds: plan",
-  "updated": "2027-01-02 07:21",
+  "updated": "2027-01-02 09:21",
   "source": "Source of truth: docs/Design/plan.json, edited with tools/plan/set-task.cjs.",
   "statusMeaning": {
     "task": {
@@ -719,18 +719,17 @@
         {
           "title": "Smaller Islands",
           "detail": "Owner 2027-01-02: \"reduce island sizes, they are too big from what I Could tell\". Every Island is a 93x93 build grid plus coast. Measure how much is really used, choose a smaller size, then shrink grid, coast, bridges, nodes and old saves safely.",
-          "status": "in-progress",
+          "status": "done",
           "size": "L",
-          "owner": "Claude",
-          "now": "Rules at 61x61 are done; now rebuilding all 11 Islands to match"
+          "owner": "Claude"
         },
         {
           "title": "Better art for everything that looks bad",
           "detail": "Owner 2027-01-02: \"Ask cahtgpt to generate better art for things that look bad\". Look at every Island, building, prop, NPC and icon in game, rank the worst, and request replacements from ChatGPT in ART-SPEC on Drive.",
-          "status": "waiting",
+          "status": "in-progress",
           "size": "L",
           "owner": "Claude",
-          "blockedBy": "First batch accepted (furnace, icons, portraits in the game; Mine + Center world art comes with the smaller Islands). ChatGPT: ground, cliffs and props for the other 9 Islands (Islands-089..097, Props-64-008..016)"
+          "now": "Checking ChatGPT's ground, cliffs and props for the other 9 Islands in game"
         },
         {
           "title": "Look fixes on our side: world",
