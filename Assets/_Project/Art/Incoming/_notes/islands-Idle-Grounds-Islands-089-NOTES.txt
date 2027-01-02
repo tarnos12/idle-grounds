@@ -1,0 +1,9 @@
+Fishing Island snow, packed snow patch and south-facing cliff for ART-SPEC v6.57.
+
+Ground and patch repeat in X and Y using world position and Point sampling. South cliff repeats in X by coast distance. The bottom has binary transparency for loose shapes. Preview strips stack three rows for proofing only.
+
+Technical checks: see VALIDATION.json.
+
+ImageGen art. Half-offset joins were repaired with intact painted details using irregular seams. Large forms remain low contrast; in-game review pending.
+
+Reviewed for packaging; in-game review pending.

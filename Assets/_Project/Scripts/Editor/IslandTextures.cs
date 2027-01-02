@@ -14,6 +14,7 @@ namespace IdleGrounds.Editor
     /// <item><c>island_&lt;biome&gt;_tex_ground_256x256</c>: the floor (<see cref="BuildGround"/>), cut to the curved coast.</item>
     /// <item><c>island_&lt;biome&gt;_tex_patch_256x256</c>: large natural areas on the floor, organic outline.</item>
     /// <item><c>island_&lt;biome&gt;_tex_cliff_256x96</c>: the south cliff (<see cref="Cliff"/>), laid by arc length, used by CoastCurves.</item>
+    /// <item><c>island_&lt;biome&gt;_tex_water_256x256</c>: open water (<see cref="BuildWater"/>), a curved shore round the same cells.</item>
     /// <item><c>zone_&lt;item&gt;_tex_128x128</c>: the generator fields (<see cref="BuildField"/>), one rounded area per field.</item>
     /// </list>
     /// Every pixel is sampled at its Island position (px modulo the texture size), so neighbouring cells always join and nothing repeats
@@ -31,11 +32,28 @@ namespace IdleGrounds.Editor
         public static string GroundPath(string biome) => $"{Dir}island_{biome}_tex_ground_256x256.png";
         public static string PatchPath(string biome) => $"{Dir}island_{biome}_tex_patch_256x256.png";
         public static string CliffPath(string biome) => $"{Dir}island_{biome}_tex_cliff_256x96.png";
+        public static string WaterPath(string biome) => $"{Dir}island_{biome}_tex_water_256x256.png";
         public static string FieldPath(string item) => $"{Dir}zone_{item}_tex_128x128.png";
 
         /// <summary>The Island draws its ground from a delivered texture (its old fill, macro decals and edge lip are then not used).</summary>
         public static bool Has(string biome) => File.Exists(GroundPath(biome));
         public static bool HasField(string item) => !string.IsNullOrEmpty(item) && File.Exists(FieldPath(item));
+
+        /// <summary>The pilot Islands, accepted as drawn: later changes to where patches, plants and scenery lie leave them alone.</summary>
+        public static bool Pilot(string biome) => biome == "center" || biome == "mine";
+
+        public static bool HasWater(string biome) => File.Exists(WaterPath(biome));
+
+        /// <summary>Mean colour of the Island's ground texture (the base of its soft light / shade drifts), or <paramref name="other"/>.</summary>
+        public static Color GroundMean(string biome, Color other)
+        {
+            var px = Has(biome) ? CoastCurves.ReadPng(GroundPath(biome), out _, out _) : null;
+            if (px == null) return other;
+            float r = 0f, g = 0f, b = 0f;
+            foreach (var c in px) { r += c.r; g += c.g; b += c.b; }
+            float k = 1f / (255f * px.Length);
+            return new Color(r * k, g * k, b * k, 1f);
+        }
 
         /// <summary>A texture that is drawn in 32 px slices (ArtIntake leaves its sprites to <see cref="Import"/>).</summary>
         public static bool IsSliced(string assetPath) => assetPath.StartsWith(Dir, System.StringComparison.OrdinalIgnoreCase) && Sliced.IsMatch(assetPath);
@@ -97,7 +115,7 @@ namespace IdleGrounds.Editor
 
         // ------------------------------------------------------------------ noise
 
-        static uint HashU(int x, int y, int seed)
+        internal static uint HashU(int x, int y, int seed)
         {
             unchecked
             {
@@ -316,7 +334,7 @@ namespace IdleGrounds.Editor
             }
 
             var patch = File.Exists(PatchPath(biome)) ? Tex.Load(PatchPath(biome)) : null;
-            if (patch != null) BuildPatches(newMap(root, "TexPatch", GroundOrder.Overlay), pieces, patch, land, seed);
+            if (patch != null) BuildPatches(newMap(root, "TexPatch", GroundOrder.Overlay), pieces, patch, land, seed, !Pilot(biome));
             pieces.Lay();
             Debug.Log($"[IdleGrounds] {biome}: ground from textures, {pieces.Count} outline pieces");
         }
@@ -324,9 +342,13 @@ namespace IdleGrounds.Editor
         /// <summary>Share of the noise range above which the second surface lies (about a third of the floor).</summary>
         const float PatchLevel = 0.555f;
         const float PatchFray = 7f;
+        /// <summary>Share of the land the second surface takes where the level follows the Island (before it thins out at the coast).</summary>
+        const float PatchShare = 0.42f;
 
-        static void BuildPatches(Tilemap map, Pieces pieces, Tex patch, CoastCurves.Map land, int seed)
+        static void BuildPatches(Tilemap map, Pieces pieces, Tex patch, CoastCurves.Map land, int seed, bool free)
         {
+            // free: the outline is bent by a second noise (no long straight sides), the areas take the same share of every Island
+            // and keep an uneven distance to the coast, so no ring of plain ground runs along it
             // distance (cells, up to 6) of every cell to the sky: the areas close before the coast, at an uneven distance
             int w = land.x1 - land.x0 + 3, h = land.y1 - land.y0 + 3, ox = land.x0 - 1, oy = land.y0 - 1;
             var dist = new float[w, h];
@@ -354,11 +376,29 @@ namespace IdleGrounds.Editor
                 float fx = Mathf.Clamp01(x - i), fy = Mathf.Clamp01(y - j);
                 return Mathf.Lerp(Mathf.Lerp(dist[i, j], dist[i + 1, j], fx), Mathf.Lerp(dist[i, j + 1], dist[i + 1, j + 1], fx), fy);
             }
+            float N(float x, float y)
+            {
+                if (free)
+                {
+                    float wx = (Turned(x, y, 41f, 5.3f, seed + 404) - 0.5f) * 5f + (Turned(x, y, 11f, 1.9f, seed + 405) - 0.5f) * 1.5f;
+                    float wy = (Turned(x, y, -37f, 5.3f, seed + 406) - 0.5f) * 5f + (Turned(x, y, 52f, 1.9f, seed + 407) - 0.5f) * 1.5f;
+                    x += wx; y += wy;
+                }
+                return 0.62f * Turned(x, y, 27f, 12f, seed + 311) + 0.28f * Turned(x, y, 63f, 6.1f, seed + 342) + 0.10f * Turned(x, y, -20f, 2.9f, seed + 373);
+            }
+            float level = PatchLevel;
+            if (free)
+            {
+                var all = new List<float>();
+                foreach (var c in land.solid) all.Add(N(c.x + 0.5f, c.y + 0.5f));
+                all.Sort();
+                level = all[(int)(all.Count * (1f - PatchShare))];
+            }
             float V(float x, float y)          // cells
             {
-                float n = 0.62f * Turned(x, y, 27f, 12f, seed + 311) + 0.28f * Turned(x, y, 63f, 6.1f, seed + 342) + 0.10f * Turned(x, y, -20f, 2.9f, seed + 373);
-                float edge = Mathf.Clamp01((Coast(x, y) - 1.4f) / 3.5f);
-                return n - PatchLevel - (1f - edge) * 0.55f;      // never on the rim or in the sky
+                float from = free ? 0.8f + 4f * Turned(x, y, 19f, 6.7f, seed + 408) : 1.4f;
+                float edge = Mathf.Clamp01((Coast(x, y) - from) / 3.5f);
+                return N(x, y) - level - (1f - edge) * 0.55f;      // never on the rim or in the sky
             }
             float Inside(float gx, float gy)   // ~px: value over its slope
             {
@@ -367,7 +407,166 @@ namespace IdleGrounds.Editor
                 float sx = (V(x + e, y) - V(x - e, y)) / (2f * e), sy = (V(x, y + e) - V(x, y - e)) / (2f * e);
                 return v / Mathf.Max(0.02f, Mathf.Sqrt(sx * sx + sy * sy)) * P;
             }
-            Area(map, pieces, patch, Inside, land.x0, land.y0, land.x1, land.y1, PatchFray, seed + 900);
+            Area(map, pieces, patch, Inside, land.x0, land.y0, land.x1, land.y1, free ? 12f : PatchFray, seed + 900);
+        }
+
+        const int WaterFrames = 4;
+        const float WaterFps = 2.5f;
+
+        static Color32 Mix(Color32 a, Color32 b, float k) => new Color32((byte)Mathf.Lerp(a.r, b.r, k), (byte)Mathf.Lerp(a.g, b.g, k), (byte)Mathf.Lerp(a.b, b.b, k), 255);
+
+        /// <summary>
+        /// Open water over <paramref name="cells"/> (unchanged: the curve stays within about half a cell of their outline): the delivered
+        /// texture in a slow <see cref="WaterFrames"/>-frame sway, a smooth shore with a wet mud bank (seen from the front on the far side,
+        /// 3/4 view) and a shallow band. One Tilemap <c>Water</c> of animated tiles; inner cells share the texture's slices.
+        /// </summary>
+        public static void BuildWater(Transform root, string biome, ICollection<Vector2Int> cells, System.Func<Transform, string, int, Tilemap> newMap, HashSet<Vector2Int> covered, int seed)
+        {
+            var tex = Tex.Load(WaterPath(biome));
+            if (tex == null || cells.Count == 0) { Debug.LogError("[IdleGrounds] No water for " + biome); return; }
+            var set = new HashSet<Vector2Int>(cells);
+            int x0 = int.MaxValue, x1 = int.MinValue, y0 = int.MaxValue, y1 = int.MinValue;
+            foreach (var c in set) { x0 = Mathf.Min(x0, c.x); x1 = Mathf.Max(x1, c.x); y0 = Mathf.Min(y0, c.y); y1 = Mathf.Max(y1, c.y); }
+            x0 -= 2; y0 -= 2; x1 += 2; y1 += 2;
+
+            // the cell mask, blurred: half height is a curve along the old cell outline
+            const float S = 1.15f;
+            const int R = 3;
+            float Fill(float x, float y)
+            {
+                int cx = Mathf.FloorToInt(x), cy = Mathf.FloorToInt(y);
+                float a = 0f, w = 0f;
+                for (int dy = -R; dy <= R; dy++)
+                    for (int dx = -R; dx <= R; dx++)
+                    {
+                        float ex = cx + dx + 0.5f - x, ey = cy + dy + 0.5f - y, g = Mathf.Exp(-(ex * ex + ey * ey) / (2f * S * S));
+                        w += g;
+                        if (set.Contains(new Vector2Int(cx + dx, cy + dy))) a += g;
+                    }
+                return a / w + (Turned(x, y, 31f, 2.3f, seed + 61) - 0.5f) * 0.14f;
+            }
+            // on a half-cell-fine grid first (Fill is slow), then bilinear: value - 0.5 at Island cells
+            const int Q = 4;
+            int gw = (x1 - x0 + 1) * Q + 1, gh = (y1 - y0 + 1) * Q + 1;
+            var grid = new float[gw, gh];
+            for (int i = 0; i < gw; i++) for (int j = 0; j < gh; j++) grid[i, j] = Fill(x0 + i / (float)Q, y0 + j / (float)Q) - 0.5f;
+            float V(float x, float y)
+            {
+                x = Mathf.Clamp((x - x0) * Q, 0f, gw - 1.001f); y = Mathf.Clamp((y - y0) * Q, 0f, gh - 1.001f);
+                int i = (int)x, j = (int)y;
+                return Mathf.Lerp(Mathf.Lerp(grid[i, j], grid[i + 1, j], x - i), Mathf.Lerp(grid[i, j + 1], grid[i + 1, j + 1], x - i), y - j);
+            }
+            // px to the shore (water inside > 0) and how far the shore there faces south (the far bank)
+            float Shore(float gx, float gy, out float far)
+            {
+                float x = gx / P, y = gy / P, v = V(x, y);
+                const float e = 0.3f;
+                float sx = (V(x + e, y) - V(x - e, y)) / (2f * e), sy = (V(x, y + e) - V(x, y - e)) / (2f * e), s = Mathf.Sqrt(sx * sx + sy * sy);
+                far = s < 1e-4f ? 0f : Mathf.Clamp01(-sy / s);
+                return Mathf.Clamp(v / Mathf.Max(0.12f, s), -3f, 3f) * P;
+            }
+            Color32 Water(int gx, int gy, int f)      // rows and columns sway by a pixel or two: a closed loop, seamless like the texture
+            {
+                float t = f / (float)WaterFrames;
+                int dx = Mathf.RoundToInt(1.6f * Mathf.Sin(2f * Mathf.PI * (gy / 64f + t))), dy = Mathf.RoundToInt(1.1f * Mathf.Sin(2f * Mathf.PI * (gx / 128f - t)));
+                return tex.Sample(gx + dx, gy + dy);
+            }
+            Color32 mud = new Color32(0x45, 0x3D, 0x2A, 255), wet = new Color32(0x2C, 0x2A, 0x20, 255), dark = new Color32(0x1D, 0x3C, 0x42, 255), shallow = new Color32(0x6E, 0x8C, 0x68, 255), rim = new Color32(0x9C, 0xB8, 0xA4, 255);
+
+            var pieces = new Dictionary<ulong, CoastCurves.Piece>();
+            string Key(Color32[] px) { ulong h = CoastCurves.ContentHash(px); if (!pieces.ContainsKey(h)) pieces[h] = new CoastCurves.Piece { key = "w" + h.ToString("X16"), px = px }; return pieces[h].key; }
+            var byName = new Dictionary<string, string[]>();
+            var at = new List<(Vector3Int cell, string tile)>();
+            int nx = tex.w / P, ny = tex.h / P;
+            for (int cy = y0; cy <= y1; cy++)
+                for (int cx = x0; cx <= x1; cx++)
+                {
+                    float mid = Shore(cx * P + 16f, cy * P + 16f, out _);
+                    if (mid < -40f) continue;
+                    bool deep = mid > 62f;
+                    string name = deep ? $"deep_{((cx % nx) + nx) % nx}_{((cy % ny) + ny) % ny}" : $"shore_{cx - x0}_{cy - y0}";
+                    if (!byName.ContainsKey(name))
+                    {
+                        var frames = new string[WaterFrames];
+                        bool any = false;
+                        for (int f = 0; f < WaterFrames; f++)
+                        {
+                            var px = new Color32[P * P];
+                            for (int y = 0; y < P; y++)
+                                for (int x = 0; x < P; x++)
+                                {
+                                    int gx = cx * P + x, gy = cy * P + y;
+                                    if (deep) { px[y * P + x] = Water(gx, gy, f); any = true; continue; }
+                                    float d = Shore(gx + 0.5f, gy + 0.5f, out float far), grain = Noise(gx / 2.3f, gy / 2.3f, seed + 71), slow = Noise(gx / 9f, gy / 9f, seed + 72);
+                                    float bank = 2.5f + 6.5f * slow + 3f * (grain - 0.5f);      // uneven mud strip on land
+                                    if (d < -bank) continue;
+                                    any = true;
+                                    Color32 c;
+                                    float face = 7f * Mathf.Clamp01((far - 0.15f) / 0.85f) * (0.75f + 0.5f * slow);              // the far bank's front
+                                    if (d < 0f) c = Mul(Mix(mud, wet, Mathf.Clamp01(1f + d / bank) * 0.7f), 0.9f + 0.22f * grain);
+                                    else if (d < face) c = Mul(mud, d < 1f ? 1.25f : 0.95f - 0.3f * d / face + 0.25f * (grain - 0.5f));
+                                    else
+                                    {
+                                        float w = d - face;
+                                        c = Water(gx, gy, f);
+                                        if (w < 1.2f) c = face > 1f ? dark : rim;
+                                        else if (w < 4f && face > 1f) c = Mix(c, dark, 0.6f);
+                                        else
+                                        {
+                                            float k = 1f - (w + 7f * (slow - 0.5f) + 3f * (grain - 0.5f)) / 26f;      // the ground shows through, in three steps
+                                            k = k <= 0f ? 0f : k < 0.3f ? 0.1f : k < 0.65f ? 0.2f : 0.34f;
+                                            if (k > 0f) c = Mix(c, shallow, k);
+                                        }
+                                    }
+                                    px[y * P + x] = new Color32(c.r, c.g, c.b, 255);
+                                }
+                            frames[f] = Key(px);
+                        }
+                        byName[name] = any ? frames : null;
+                    }
+                    if (byName[name] == null) continue;
+                    at.Add((new Vector3Int(cx, cy, 0), name));
+                    covered.Add(new Vector2Int(cx, cy));
+                }
+
+            var tiles = CoastCurves.Atlas("tex_water_" + biome, P, P, 0.5f, new List<CoastCurves.Piece>(pieces.Values));
+            string tp = $"{TileDir}/water_{biome}.asset";
+            Directory.CreateDirectory(TileDir);
+            var main = AssetDatabase.LoadMainAssetAtPath(tp) as Tile;
+            if (main == null)
+            {
+                main = ScriptableObject.CreateInstance<Tile>();
+                main.name = "water_" + biome;
+                main.colliderType = Tile.ColliderType.None;
+                AssetDatabase.CreateAsset(main, tp);
+            }
+            var have = new Dictionary<string, AnimatedTile>();
+            foreach (var o in AssetDatabase.LoadAllAssetsAtPath(tp)) if (o is AnimatedTile a) have[a.name] = a;
+            var anim = new Dictionary<string, AnimatedTile>();
+            foreach (var kv in byName)
+            {
+                if (kv.Value == null) continue;
+                if (!have.TryGetValue(kv.Key, out var t))
+                {
+                    t = ScriptableObject.CreateInstance<AnimatedTile>();
+                    t.name = kv.Key;
+                    AssetDatabase.AddObjectToAsset(t, main);
+                }
+                have.Remove(kv.Key);
+                t.m_AnimatedSprites = System.Array.ConvertAll(kv.Value, k => tiles[k].sprite);
+                t.m_MinSpeed = t.m_MaxSpeed = WaterFps;
+                t.m_AnimationStartFrame = 0;
+                t.m_TileColliderType = Tile.ColliderType.None;
+                EditorUtility.SetDirty(t);
+                anim[kv.Key] = t;
+            }
+            foreach (var t in have.Values) Object.DestroyImmediate(t, true);
+            EditorUtility.SetDirty(main);
+            AssetDatabase.SaveAssets();
+            var map = newMap(root, "Water", GroundOrder.Water);
+            map.animationFrameRate = 1f;
+            foreach (var (cell, tile) in at) map.SetTile(cell, anim[tile]);
+            Debug.Log($"[IdleGrounds] {biome}: water, {at.Count} cells, {pieces.Count} pieces");
         }
 
         /// <summary>How far (px) a field's material reaches out of its outline: leaves scatter, clay and water hold together.</summary>

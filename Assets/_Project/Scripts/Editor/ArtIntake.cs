@@ -441,7 +441,7 @@ namespace IdleGrounds.Editor
             // ART-SPEC §3.11: seamless textures (IslandTextures), scenery (IslandProps), calm sea (IslandsBuilder.BuildSky)
             foreach (var biome in AllBiomes)
             {
-                foreach (var t in new[] { "ground", "patch", "cliff" }) used.Add("island_" + biome + "_tex_" + t);
+                foreach (var t in new[] { "ground", "patch", "cliff", "water" }) used.Add("island_" + biome + "_tex_" + t);
                 foreach (var s in new[] { "large", "medium", "small" }) used.Add("deco_" + biome + "_" + s);
             }
             foreach (var item in new[] { "wood", "stone", "clay", "sand", "water" }) used.Add("zone_" + item + "_tex");

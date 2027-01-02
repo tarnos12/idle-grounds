@@ -1614,7 +1614,8 @@ namespace IdleGrounds.Editor
                     SmoothMask(blob, 2);
                     water.UnionWith(KeepLargest(blob));
                 }
-                AutoTileBuilder.BuildDisplay(root, biome, "water", water);
+                if (IslandTextures.HasWater(biome)) IslandTextures.BuildWater(root, biome, water, (p, n, o) => NewMap(p, n, o, Vector3.zero), busy, seed);
+                else AutoTileBuilder.BuildDisplay(root, biome, "water", water);
                 foreach (var v in water) busy.Add(v);
             }
             if (IslandTextures.Has(biome)) return true;      // §3.11: the patch texture replaces the overlay sheet
@@ -1771,7 +1772,7 @@ namespace IdleGrounds.Editor
                 var value = NewMap(root, "Value", textured ? GroundOrder.Macro : GroundOrder.Value, Vector3.zero);
                 var vrng = new System.Random(seed ^ 0x5A17);
                 var vplaced = new List<Vector2>();
-                Color baseC = kit.fillBase;
+                Color baseC = textured && !IslandTextures.Pilot(key) ? IslandTextures.GroundMean(key, kit.fillBase) : kit.fillBase;
                 Color lightT = new Color(Mathf.Min(1f, baseC.r * 1.35f + 0.08f), Mathf.Min(1f, baseC.g * 1.35f + 0.08f), Mathf.Min(1f, baseC.b * 1.25f + 0.06f), 1f) / MacroBase;
                 Color darkT = new Color(baseC.r * 0.55f, baseC.g * 0.58f, baseC.b * 0.66f, 1f) / MacroBase;
                 lightT.a = 0.07f; darkT.a = 0.12f;

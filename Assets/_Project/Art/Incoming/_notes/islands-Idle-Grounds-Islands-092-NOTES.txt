@@ -1,0 +1,9 @@
+Volcano terrain textures and south cliff. ART-SPEC v6.57.
+
+Ground and patch repeat in X and Y with Point sampling. The cliff repeats in X only, along the coast. Previews are 3×3.
+
+Technical checks: see VALIDATION.json.
+
+Tile joins moved to center and repainted with matched ImageGen material via irregular pixel cuts. No border stretching. In-game review pending.
+
+Reviewed for packaging; in-game review pending.
