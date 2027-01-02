@@ -1,6 +1,6 @@
 {
   "title": "Idle Grounds: plan",
-  "updated": "2026-12-30 00:39",
+  "updated": "2027-01-02 05:30",
   "source": "Source of truth: docs/Design/plan.json, edited with tools/plan/set-task.cjs.",
   "statusMeaning": {
     "task": {
@@ -671,10 +671,10 @@
         {
           "title": "Auto tiles AT2: built islands (ground, overlays, paths, side walls)",
           "detail": "Owner note 2026-11-09: auto tiles for each island. AT1 (4 future islands) is done; AT2 requests the sheets for the 7 built islands per ART-SPEC 3.10, then the builder switches them over after review.",
-          "status": "waiting",
+          "status": "in-progress",
           "size": "L",
           "owner": "Claude",
-          "blockedBy": "ChatGPT: Islands-084 (seamless Center paving) and 076..081"
+          "now": "Checking the new seamless Center paving (Islands-084) in game"
         },
         {
           "title": "New Islands look pass (Lotus, Thunder, Ravine, Tribulation)",
@@ -724,6 +724,22 @@
           "status": "later",
           "size": "S",
           "owner": "Claude"
+        },
+        {
+          "title": "Smaller Islands",
+          "detail": "Owner 2027-01-02: \"reduce island sizes, they are too big from what I Could tell\". Every Island is a 93x93 build grid plus coast. Measure how much is really used, choose a smaller size, then shrink grid, coast, bridges, nodes and old saves safely.",
+          "status": "in-progress",
+          "size": "L",
+          "owner": "Claude",
+          "now": "Measuring how much space is used and choosing the new size"
+        },
+        {
+          "title": "Better art for everything that looks bad",
+          "detail": "Owner 2027-01-02: \"Ask cahtgpt to generate better art for things that look bad\". Look at every Island, building, prop, NPC and icon in game, rank the worst, and request replacements from ChatGPT in ART-SPEC on Drive.",
+          "status": "in-progress",
+          "size": "L",
+          "owner": "Claude",
+          "now": "Looking through the whole game and ranking the worst art"
         }
       ]
     },

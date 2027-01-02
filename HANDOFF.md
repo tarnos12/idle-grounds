@@ -5,6 +5,8 @@ commit, git fetch first) live in `CLAUDE.md` — not repeated here.
 
 ## ▶ NEXT SESSION: start here
 
+**2027-01-02, running (owner: better art for what looks bad; Islands too big):** art audit + ChatGPT request on `bg/artaudit` (only this branch edits ART-SPEC); Islands-084 seamless Center paving arrived, in review on `bg/at2d`; Island size study on `bg/size1` (93x93 today), implementation follows after at2d merges.
+
 **2026-12-30:** Islands-083 reviewed and rejected (visible 32 px grid, caused by our own paving rule); the game keeps its cobbles; ART-SPEC v6.55 §3.10.8 asks for two seamless 128x128 paving textures (Islands-084). Bug found: `CoreLoopBuilder.ApplyWorldSortingLayers` puts the Island drop shadows on `Ground`, darkening the 7 built Islands; fixed and merged (one definition in `IslandCoastBuilder.SetShadowSorting`, guard `IslandShadowTests`, EditMode 318/319 with 1 skip; PlayMode not run). Re-running Install Core Loop (M2) rewrites many prefabs: review its diff. `bg/tex1` merged: textures 554 -> 203 MB (sparse halos, Alpha8 masks, packed coast atlases; menus World/Rebuild Veil Halos and World/Repack Coast Atlases), player option `-mute`, desktop builds honour `IDLEGROUNDS_SAVE_DIR`. Windows build booted muted for ~1 min, no errors, 114 MB; WebGL 31 MB compiled, not launched. Merged state: Sim 202/202, Island/coast/veil EditMode 48/48, PlayMode 29/29. Nothing running; waiting on ChatGPT (Islands-084, 076..081) and the owner (Tributes, art-check timer).
 
 **2026-12-25 orchestrator: bg/at2b merged** (Islands-082 rejected: path flat grey, plaza grey slab, diagonal paths staircase; ART-SPEC v6.54 §3.10.7 paving rule, Islands-083 requested on Drive; Center keeps warm cobbles). Waiting on ChatGPT for 083 and 076..081.
