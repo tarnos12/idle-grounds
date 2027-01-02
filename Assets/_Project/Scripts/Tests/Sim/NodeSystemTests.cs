@@ -12,35 +12,36 @@ namespace IdleGrounds.Sim.Tests
             var sim = SimTestUtil.NewSim(out _);
             var c = sim.State.Area("center");
             var altar = c.buildings.First(b => b.type == "center");
-            Assert.AreEqual((44, 44), (altar.row, altar.col));
+            Assert.AreEqual(sim.Config.Altar(), (altar.row, altar.col));
             Assert.IsTrue(altar.built);
             var dragon = c.buildings.First(b => b.type == "dragon");
-            Assert.AreEqual((10, 10), (dragon.row, dragon.col));
+            Assert.AreEqual(sim.Config.MidOf("cornerTL", 5), (dragon.row, dragon.col));
             var quarry = SimTestUtil.FirstOfKind(c, "quarry");
-            Assert.AreEqual((79, 11), (quarry.row, quarry.col));
+            Assert.AreEqual(sim.Config.MidOf("cornerBL", 2), (quarry.row, quarry.col));
             Assert.IsTrue(quarry.isFixed);
             var tree = SimTestUtil.FirstOfKind(c, "spirittree");
-            Assert.AreEqual((10, 44), (tree.row, tree.col));
+            Assert.AreEqual(sim.Config.MidOf(sim.Config.Region("center").fixtures.Find(x => x.kind == "spirittree").zone, 4), (tree.row, tree.col));
             var spring = SimTestUtil.FirstOfKind(sim.State.Area("fishing"), "spring");
-            Assert.AreEqual((11, 11), (spring.row, spring.col));
-            Assert.Greater(c.nodes.Count(n => n.deco), 50);
+            Assert.AreEqual(sim.Config.MidOf("cornerTL", 2), (spring.row, spring.col));
+            int corner = sim.Config.Rect("cornerBL").r1 - sim.Config.Rect("cornerBL").r0 + 1;
+            Assert.Greater(c.nodes.Count(n => n.deco), 2 * corner, "a ring round each southern corner");
             Assert.AreEqual(10, SimTestUtil.CountSpawner(c, "bush"));
             Assert.AreEqual(8, SimTestUtil.CountSpawner(sim.State.Area("farm"), "crop"));
             Assert.AreEqual(5, SimTestUtil.CountSpawner(sim.State.Area("farm"), "cotton"));
-            Assert.AreEqual(105, SimTestUtil.CountSpawner(sim.State.Area("mine"), "ore"));       // target 7 x 15
-            Assert.AreEqual(45, SimTestUtil.CountSpawner(sim.State.Area("mine"), "ironvein"));   // target 3 x 15
+            Assert.AreEqual(7 * sim.Nodes.AreaScale(), SimTestUtil.CountSpawner(sim.State.Area("mine"), "ore"));       // target 7, scaled with the Island
+            Assert.AreEqual(3 * sim.Nodes.AreaScale(), SimTestUtil.CountSpawner(sim.State.Area("mine"), "ironvein"));   // target 3, scaled
             Assert.AreEqual(3, c.genTimers.Count);
             // every spawner node sits inside its zone and no two nodes overlap
             foreach (var reg in sim.Config.regions)
             {
                 var a = sim.State.Area(reg.key);
-                var seen = new bool[93 * 93];
+                int N = sim.Ctx.N; var seen = new bool[N * N];
                 foreach (var n in a.nodes)
                     for (int r = n.row; r < n.row + n.size; r++)
                         for (int cc = n.col; cc < n.col + n.size; cc++)
                         {
-                            Assert.IsFalse(seen[r * 93 + cc], $"{reg.key} overlap at {r},{cc}");
-                            seen[r * 93 + cc] = true;
+                            Assert.IsFalse(seen[r * N + cc], $"{reg.key} overlap at {r},{cc}");
+                            seen[r * N + cc] = true;
                             if (n.spawnerKind != null)
                                 Assert.IsTrue(sim.World.CellInZone(reg.spawners.First(s => s.kind == n.spawnerKind).zone, r, cc));
                         }
@@ -59,7 +60,7 @@ namespace IdleGrounds.Sim.Tests
         public void DecoRings_Exist_On_Center_Only()
         {
             var sim = SimTestUtil.NewSim(out _);
-            Assert.Greater(sim.State.Area("center").nodes.Count(n => n.deco && n.kind == "deco"), 50);
+            Assert.Greater(sim.State.Area("center").nodes.Count(n => n.deco && n.kind == "deco"), 2 * (sim.Config.Rect("cornerBL").r1 - sim.Config.Rect("cornerBL").r0 + 1));
             foreach (var a in sim.State.areas)
                 if (a.key != "center") Assert.AreEqual(0, a.nodes.Count(n => n.kind == "deco"), a.key + " has no decor rings");
         }
@@ -99,8 +100,8 @@ namespace IdleGrounds.Sim.Tests
             var inc = sim.Occupancy.Snapshot(c);
             var full = sim.Occupancy.Recompute(c);
             CollectionAssert.AreEqual(full, inc);
-            Assert.IsTrue(sim.Occupancy.IsOccupied(c, 44, 44));     // Altar
-            Assert.IsTrue(sim.Occupancy.IsOccupied(c, 79, 11));     // quarry rock
+            Assert.IsTrue(sim.Occupancy.IsOccupied(c, sim.Config.Altar().r, sim.Config.Altar().c));
+            Assert.IsTrue(sim.Occupancy.IsOccupied(c, sim.Config.MidOf("cornerBL", 2).r, sim.Config.MidOf("cornerBL", 2).c));     // quarry rock
         }
 
         [Test]

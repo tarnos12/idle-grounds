@@ -28,7 +28,7 @@ namespace IdleGrounds.Sim.Tests
             var sim = SimTestUtil.NewSim(out _);
             var b = Shrine(sim);
             Assert.IsNotNull(b);
-            Assert.AreEqual((1, 44, true), (b.row, b.col, b.built));
+            Assert.AreEqual((sim.Config.balance.shrine.row, sim.Config.balance.shrine.col, true), (b.row, b.col, b.built));
             Assert.AreEqual(1, sim.State.Area("center").buildings.Count(x => x.type == "sky_shrine"));
             Assert.IsTrue(sim.Config.Building("sky_shrine").indestructible);
             var tree = SimTestUtil.FirstOfKind(sim.State.Area("center"), "spirittree");
@@ -180,10 +180,11 @@ namespace IdleGrounds.Sim.Tests
             var center = S.Area("center");
             // an old save: no Shrine; a Storehouse and a bush where it must stand; stele installments on two Islands;
             // the Farm opened first (old any-order unlocks)
+            int sr = sim.Config.balance.shrine.row, sc = sim.Config.balance.shrine.col;
             center.buildings.RemoveAll(b => b.type == "sky_shrine");
             int shId = center.nextBuildId++;
-            center.buildings.Add(new Building { id = shId, type = "storehouse", row = 2, col = 45, built = true });
-            center.nodes.Add(new Node { id = center.nextNodeId++, row = 3, col = 47, size = 1, kind = "bush", spawnerKind = "bush", tier = 1 });
+            center.buildings.Add(new Building { id = shId, type = "storehouse", row = sr + 1, col = sc + 1, built = true });
+            center.nodes.Add(new Node { id = center.nextNodeId++, row = sr + 2, col = sc + 3, size = 1, kind = "bush", spawnerKind = "bush", tier = 1 });
             S.world.SetUnlocked("farm", true);
             int mineWood = sim.Config.Region("mine").tribute.First(t => t.item == "wood").qty;
             S.world.unlockPaid.Add(new RegionPaid { region = "mine" });
@@ -204,12 +205,12 @@ namespace IdleGrounds.Sim.Tests
 
             var shrine = sim2.Shrine.Building();
             Assert.IsNotNull(shrine, "the Shrine is inserted");
-            Assert.AreEqual((1, 44), (shrine.row, shrine.col));
+            Assert.AreEqual((sr, sc), (shrine.row, shrine.col));
             var sh = c2.buildings.Single(b => b.id == shId);
             var (sw, shh) = sim.Config.BuildingSize("storehouse");
-            bool overlaps = sh.row < 1 + 5 && sh.row + shh > 1 && sh.col < 44 + 5 && sh.col + sw > 44;
+            bool overlaps = sh.row < sr + 5 && sh.row + shh > sr && sh.col < sc + 5 && sh.col + sw > sc;
             Assert.IsFalse(overlaps, "the Storehouse is nudged off the Shrine");
-            Assert.IsFalse(c2.nodes.Any(n => !n.isFixed && n.row >= 1 && n.row < 6 && n.col >= 44 && n.col < 49), "loose nodes cleared");
+            Assert.IsFalse(c2.nodes.Any(n => !n.isFixed && n.row >= sr && n.row < sr + 5 && n.col >= sc && n.col < sc + 5), "loose nodes cleared");
 
             Assert.IsTrue(loaded.world.IsUnlocked("farm"), "Islands opened out of order stay open");
             Assert.AreEqual("mine", sim2.NextIsland());

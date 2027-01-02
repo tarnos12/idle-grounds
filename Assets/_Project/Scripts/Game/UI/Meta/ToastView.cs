@@ -9,7 +9,7 @@ namespace IdleGrounds.Game
 
     /// <summary>
     /// Top-centre toasts (VP-26): each message is a dark pill with a category icon; at most <see cref="MaxStacked"/> stack
-    /// (the oldest drops out), each shows for <see cref="HoldSeconds"/> then fades over <see cref="FadeSeconds"/>.
+    /// (the oldest drops out), each shows for <see cref="HoldSeconds"/> (or its own time) then fades over <see cref="FadeSeconds"/>.
     /// The offline toast is gone (ADR 0002); kept as a generic toast.
     /// </summary>
     public class ToastView : MonoBehaviour
@@ -22,7 +22,7 @@ namespace IdleGrounds.Game
         [SerializeField] GameObject itemTemplate;
         [SerializeField] Sprite infoIcon, successIcon, warningIcon;
 
-        class Item { public GameObject go; public CanvasGroup group; public Image icon; public TextMeshProUGUI text; public float shownAt; }
+        class Item { public GameObject go; public CanvasGroup group; public Image icon; public TextMeshProUGUI text; public float shownAt, hold; }
 
         readonly List<Item> live = new List<Item>();
         readonly List<Item> pool = new List<Item>();
@@ -40,7 +40,7 @@ namespace IdleGrounds.Game
 
         public void Show(string msg) => Show(msg, ToastKind.Info);
 
-        public void Show(string msg, ToastKind kind)
+        public void Show(string msg, ToastKind kind, float hold = HoldSeconds)
         {
             if (string.IsNullOrEmpty(msg) || itemTemplate == null || stack == null) return;
             while (live.Count >= MaxStacked) Release(live[0]);
@@ -49,6 +49,7 @@ namespace IdleGrounds.Game
             it.icon.sprite = kind == ToastKind.Success ? successIcon : kind == ToastKind.Warning ? warningIcon : infoIcon;
             it.icon.enabled = it.icon.sprite != null;
             it.shownAt = Time.unscaledTime;
+            it.hold = hold;
             it.group.alpha = 1f;
             it.go.transform.SetAsLastSibling();
             it.go.SetActive(true);
@@ -84,8 +85,8 @@ namespace IdleGrounds.Game
             {
                 var it = live[i];
                 float t = Time.unscaledTime - it.shownAt;
-                if (t >= HoldSeconds + FadeSeconds) { Release(it); continue; }
-                it.group.alpha = t <= HoldSeconds ? 1f : 1f - (t - HoldSeconds) / FadeSeconds;
+                if (t >= it.hold + FadeSeconds) { Release(it); continue; }
+                it.group.alpha = t <= it.hold ? 1f : 1f - (t - it.hold) / FadeSeconds;
             }
             if (live.Count == 0) root.SetActive(false);
         }

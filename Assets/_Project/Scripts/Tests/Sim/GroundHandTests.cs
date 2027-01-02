@@ -165,14 +165,15 @@ namespace IdleGrounds.Sim.Tests
             var sim = SimTestUtil.NewSim(out var clock);
             var c = sim.State.Area("center");
             sim.Hand.Add("wood", 3);
-            double x = 30 * 32 + 16, y = 30 * 32 + 16;
+            var open = sim.Config.Open();
+            double x = open.c * 32 + 16, y = open.r * 32 + 16;
             int before = c.ground.Count;
             var r = sim.DropFromHand("center", x, y);
             Assert.AreEqual(DropResultKind.Dropped, r.kind);
             Assert.AreEqual(before + 1, c.ground.Count);
             Assert.AreEqual(clock.NowMs, c.ground.Last().manualAt, 1e-9);
             Assert.AreEqual(2, sim.Hand.Count("wood"));
-            Assert.IsNull(sim.DropFromHand("center", 46 * 32, 46 * 32, noGround: true), "over the Altar, latched");
+            Assert.IsNull(sim.DropFromHand("center", sim.Ctx.PlayPx / 2, sim.Ctx.PlayPx / 2, noGround: true), "over the Altar, latched");
 
             sim.State.hand.Clear();
             sim.Hand.Add("vitality_pill", 2);
@@ -184,7 +185,8 @@ namespace IdleGrounds.Sim.Tests
 
             sim.State.hand.Clear();
             sim.Hand.Add("beast_bait", 1);
-            r = sim.DropFromHand("center", 80 * 32, 10 * 32);   // cornerTR
+            var fox = sim.Config.MidOf("cornerTR");
+            r = sim.DropFromHand("center", fox.c * 32, fox.r * 32);
             Assert.IsTrue(r.lured);
             Assert.AreEqual("boss", c.enemies.Last().kind);
             Assert.AreEqual(8, c.enemies.Last().hp);
@@ -207,10 +209,11 @@ namespace IdleGrounds.Sim.Tests
             Assert.LessOrEqual(stone, 10);
             Assert.That(stone + jade, Is.InRange(10, 12), "rare finds may add up to genRareIdle past the cap");
             // every clay lies on a cell centre inside clayField
+            var clay = sim.Config.Rect("clayField");
             foreach (var g in c.ground.Where(g => g.item == "clay"))
             {
-                Assert.That(g.x, Is.InRange(76 * 32 - 16, 85 * 32 + 16));
-                Assert.That(g.y, Is.InRange(76 * 32 - 16, 85 * 32 + 16));
+                Assert.That(g.x, Is.InRange(clay.c0 * 32 - 16, (clay.c1 + 1) * 32 + 16));
+                Assert.That(g.y, Is.InRange(clay.r0 * 32 - 16, (clay.r1 + 1) * 32 + 16));
             }
             // a coarse catch-up tick fires as many events as fine ticks would
             var sim2 = SimTestUtil.NewSim(out var clock2);
@@ -249,26 +252,28 @@ namespace IdleGrounds.Sim.Tests
         {
             var sim = SimTestUtil.NewSim(out _);
             var w = sim.World;
-            Assert.AreEqual("Off the edge", w.PlaceReason("center", 91, 30, "workbench"));
-            Assert.AreEqual("Blocked", w.PlaceReason("center", 45, 45, "workbench"));          // Altar
+            int N = sim.Ctx.N, st = N + sim.Config.grid.gap;
+            var altar = sim.Config.Altar(); var open = sim.Config.Open(); var field = sim.Config.MidOf("centre"); var dragon = sim.Config.MidOf("cornerTL");
+            Assert.AreEqual("Off the edge", w.PlaceReason("center", N - 2, 30, "workbench"));
+            Assert.AreEqual("Blocked", w.PlaceReason("center", altar.r + 1, altar.c + 1, "workbench"));
             Assert.AreEqual("Build around the Altar clearing", w.PlaceReason("center", 2, 30, "workbench"));
-            Assert.AreEqual("Build on the rim, outside the field", w.PlaceReason("mine", 40, 40, "workbench"));
-            Assert.AreEqual("Water only", w.PlaceReason("center", 30, 30, "algae_farm"));
+            Assert.AreEqual("Build on the rim, outside the field", w.PlaceReason("mine", field.r, field.c, "workbench"));
+            Assert.AreEqual("Water only", w.PlaceReason("center", open.r, open.c, "algae_farm"));
             Assert.AreEqual("Water only", w.PlaceReason("fishing", 2, 30, "algae_farm"));
             Assert.AreEqual("Fuel rack blocked", w.PlaceReason("center", 30, 1, "kiln"));
             Assert.IsNull(w.PlaceReason("center", 30, 5, "workbench"));
-            Assert.IsNull(w.PlaceReason("center", 2, 30, "gathering_stone"), "anyZone may sit on wild land");
+            Assert.IsNull(w.PlaceReason("center", 2, sim.Config.Rect("midTop").c0 + 1, "gathering_stone"), "anyZone may sit on wild land");
             Assert.IsTrue(w.InNoBuild("center", 0, 0));
-            Assert.IsTrue(w.InNoBuild("center", 10, 40));
+            Assert.IsTrue(w.InNoBuild("center", 10, N / 2 - 6));
             Assert.IsFalse(w.InNoBuild("center", 30, 5));
             Assert.IsTrue(w.InNoBuild("farm", 30, 5));
-            Assert.AreEqual((0, 98), w.RegionOrigin("center"));
-            Assert.AreEqual((-98, 98), w.RegionOrigin("celestial"));   // north of the Center (ADR 0007)
-            Assert.AreEqual("center", w.RegionAt(0, 98));
-            Assert.AreEqual("farm", w.RegionAt(92, 92));
-            Assert.IsNull(w.RegionAt(95, 50), "gap");
-            Assert.IsNull(w.RegionAt(200, 300), "void slot");
-            Assert.AreEqual("dragon", w.BuildingAt("center", 12, 12).type);
+            Assert.AreEqual((0, st), w.RegionOrigin("center"));
+            Assert.AreEqual((-st, st), w.RegionOrigin("celestial"));   // north of the Center (ADR 0007)
+            Assert.AreEqual("center", w.RegionAt(0, st));
+            Assert.AreEqual("farm", w.RegionAt(N - 1, N - 1));
+            Assert.IsNull(w.RegionAt(N + 2, 50), "gap");
+            Assert.IsNull(w.RegionAt(2 * st + 4, 3 * st + 6), "void slot");
+            Assert.AreEqual("dragon", w.BuildingAt("center", dragon.r, dragon.c).type);
             // a ghost burner's rack reserves placement
             var c = sim.State.Area("center");
             c.buildings.Add(new Building { id = c.nextBuildId++, type = "kiln", row = 30, col = 15 });

@@ -46,6 +46,15 @@ namespace IdleGrounds.Game.Tests
             Assert.AreEqual(json.reveal.Count, built.reveal.Count, "reveal");
         }
 
+        /// <summary>One grid size everywhere: the data, the imported database, and the constant scene code and editor builders use.</summary>
+        [Test]
+        public void GridSize_IsTheSameEverywhere()
+        {
+            Assert.AreEqual(Island.Cells, json.grid.cells, "GRID.cells in game-data.json (see GridDef.ShippedCells)");
+            Assert.AreEqual(Island.Cells, built.grid.cells, "GameDatabase.asset - run Idle Grounds/Data/Import From JSON");
+            Assert.AreEqual(json.grid.nodeScale, built.grid.nodeScale);
+        }
+
         [Test]
         public void Order_MatchesJson()
         {

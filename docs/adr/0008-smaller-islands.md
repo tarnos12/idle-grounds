@@ -123,21 +123,33 @@ at boot, so the real game's Islands are 167-176 cells apart horizontally and 221
 
 ## Saves: nothing the player owns may be lost
 
-`Assets/_Project/Scripts/Sim/Save/GridShrink.cs` is the tested prototype, **not wired in**. Per Island:
+`Assets/_Project/Scripts/Sim/Save/GridShrink.cs`, called by `SaveCodec` on every save made on a larger grid. Per Island:
 
 1. Altar, Dragon, Shrine and requesters go to their new anchors.
 2. Buildings near a landmark (Altar, generator field, spring, pond) keep their exact place relative to it. Groups move together.
 3. What does not fit takes the nearest legal free spot, big buildings first.
 4. If the Island is full, the building moves whole to another open Island; only its links and bridge pair are cleared.
-5. If nothing is free, it is returned as **parked** with its contents.
+5. If nothing is free, it waits in `GameState.parked` with its contents (`ParkingSystem`).
 6. Contents, upgrades, recipes, paid costs, ids and links stay. Loose items, wisps and half-chopped drops move along;
    sky cargo lands at its bridge. Nodes and enemies regenerate.
 
 Measured on six finished 93-cell games: 27-29 of 38 buildings kept their exact relative place, 9-11 were nudged, none
 changed Island. An overfull world of 471 buildings lost nothing. With only the Center open and 500 buildings, 253 were parked.
 
-**Still to build:** a persisted `parked` list, retried at every boot and after every unlock or demolish, plus a notice to
-the player. Do not refund parked buildings as ground items: the ground cap would evict them.
+**Built (schema 6, steps 2 and 3):**
+
+- Waiting buildings are saved and retried at boot, on an Island that opens, and on the Island where something is demolished:
+  home Island first, then any other open one. They are not refunded as ground items: the ground cap would evict them.
+- The move runs after the schema 1 step (its refunds use the saved cells) and before steps 3 to 5 (they drop refunds at
+  today's anchors). It does nothing when the save's `gridCells` is not larger than the grid. A missing or nonsense stamp
+  means 93 before schema 6.
+- A building outside the grid in a damaged save waits for a free place too, instead of being unreachable.
+- Before the first write in a new schema `SaveService` copies the old file to `idle-grounds-save.json.v5-backup`
+  (`SaveBackup`; never overwritten, a different old save gets `-2`, Reset keeps it). If the copy fails nothing is written and
+  the player is told.
+- Short toasts tell the player that the Islands shrank, how many buildings wait, and when they come back.
+- One grid size: `GridDef.ShippedCells`. `Island.Cells` and the defaults use it; tests check it against the data and the
+  imported database. The old layout is frozen in `tools/simtests/fixtures/layout-grid93.json` for the migration tests.
 
 ## Everything that depends on the size
 
@@ -178,8 +190,8 @@ they follow from the starter cells or the v1 migration, not obviously from a lit
 ## Build plan (in this order)
 
 1. **Merge this branch.** No behaviour change at 93. Start after any Center path work has landed.
-2. **Tests first:** replace fixed coordinates with ones derived from the config. Gate green at 93.
-3. **Saves, still at 93:** schema 6, parked list and its retry, notice, v5 file backed up before the first v6 write.
+2. *(done)* **Tests first:** replace fixed coordinates with ones derived from the config. Gate green at 93.
+3. *(done)* **Saves, still at 93:** schema 6, parked list and its retry, notice, v5 file backed up before the first v6 write.
 4. **Switch the Sim data to 61** (tables above), defaults, starter network. Gate with `--all` green.
 5. **Coasts and prefabs:** scale the coast generator, place all 11, `Island.Cells`, rebuild everything listed.
    Keep the approved silhouettes: compare each with its 93 version.

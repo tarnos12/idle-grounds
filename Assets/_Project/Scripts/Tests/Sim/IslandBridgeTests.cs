@@ -72,10 +72,9 @@ namespace IdleGrounds.Sim.Tests
         {
             var sim = Bare(out _);
             int cell = sim.Config.grid.cell;
-            Assert.AreEqual((123.0 * cell, 0.0), sim.IslandOffsetPx(C));
-            Assert.AreEqual((249.0 * cell, 4.0 * cell), sim.IslandOffsetPx(M));
-            Assert.AreEqual((125.0 * cell, -128.0 * cell), sim.IslandOffsetPx("celestial"));   // north of the Center, behind the Shrine (ADR 0007)
-            // every pair of Islands is separated by sky (no overlap of the 93-cell squares)
+            foreach (var r in sim.Config.regions) Assert.AreEqual(((double)r.islandCol * cell, (double)r.islandRow * cell), sim.IslandOffsetPx(r.key), r.key);
+            Assert.Less(sim.IslandOffsetPx("celestial").y, sim.IslandOffsetPx(C).y, "north of the Center, behind the Shrine (ADR 0007)");
+            // every pair of Islands is separated by sky (no overlap of the play squares)
             int n = sim.Config.grid.cells;
             var regs = sim.Config.regions;
             for (int i = 0; i < regs.Count; i++)
@@ -163,7 +162,7 @@ namespace IdleGrounds.Sim.Tests
             Assert.AreEqual(1, sim.SkyWisps.Count);
             Assert.AreEqual(sim.Config.Building("spirit_bridge").bridge.speed, w0.sp, 1e-9, "base wisp speed");
             double D = Dist(sim, send, C, recv, M);
-            Assert.Greater(D, 120 * 30, "the sky gap makes this a long flight");
+            Assert.Greater(D, (sim.Ctx.N + 20) * 32, "the sky gap makes this a long flight");
             double expectedArrive = w0.t0 + D / w0.sp * 1000;
 
             long at = RunUntil(sim, clock, () => arrivals.Count > 0);
@@ -194,7 +193,7 @@ namespace IdleGrounds.Sim.Tests
             var w = sim.SkyWisps[0];
             double D = Dist(sim, send, C, recv, M);
             Assert.AreEqual(D, Math.Sqrt((w.tx - w.sx) * (w.tx - w.sx) + (w.ty - w.sy) * (w.ty - w.sy)), 1e-6);
-            Assert.Greater(D, 200 * 32 - 93 * 32);
+            Assert.Greater(D, 200 * 32 - sim.Ctx.N * 32);
             long at = RunUntil(sim, clock, () => Total(recv) == 1, 600_000);
             Assert.GreaterOrEqual(at, w.t0 + D / w.sp * 1000 - 1e-6);
         }

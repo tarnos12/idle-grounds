@@ -328,6 +328,7 @@ namespace IdleGrounds.Sim
             foreach (var lb in area.buildings)
                 if (lb.links != null) lb.links.RemoveAll(l => l.from == b.id || l.to == b.id);
             _ctx.Events.RaiseBuildingDemolished(areaKey, b);
+            _ctx.Parking.Retry(areaKey);
             return true;
         }
 
@@ -366,50 +367,64 @@ namespace IdleGrounds.Sim
             return b;
         }
 
-        /// <summary>`setupStarterNetwork()` engine.js:627 — once per run, center only.</summary>
+        /// <summary>Middle cell of a zone's first rect (the landmarks the starter network hangs on).</summary>
+        (int r, int c) ZoneMid(string zone)
+        {
+            var z = Cfg.ZoneRects(zone)[0];
+            return ((z.r0 + z.r1) / 2, (z.c0 + z.c1) / 2);
+        }
+
+        /// <summary>
+        /// `setupStarterNetwork()` engine.js:627 — once per run, center only. Every cell is an offset from a landmark (the
+        /// Altar's top-left cell, the quarry / wood / clay fields, the fox corner), so the network keeps its shape on any
+        /// grid size (ADR 0008).
+        /// </summary>
         public bool SetupStarterNetwork()
         {
             if (S.starterPlaced) return false;
             const string A = "center";
-            Building P(string t, int r, int c, string lockItem = null) => PlaceBuilt(A, t, r, c, lockItem);
-            var bench = P("workbench", 55, 36);
-            var mill = P("paper_mill", 55, 42);
-            var kiln = P("kiln", 55, 48);
-            var array = P("infusion_array", 55, 54);
-            var shJade = P("storehouse", 78, 27, "jade_shard");
-            var shBamboo = P("storehouse", 26, 44, "bamboo");
-            var shStone = P("storehouse", 83, 27, "stone");
-            var gsStone = P("gathering_stone", 80, 13);
-            var gsWood = P("gathering_stone", 16, 44);
-            var gsClay = P("gathering_stone", 80, 80);
-            var gsFox = P("gathering_stone", 12, 80);
-            var sealStone = P("warding_seal", 74, 22, "stone");
-            var sealWood = P("warding_seal", 30, 44, "wood");
+            var (altarW, altarH) = Cfg.BuildingSize("center");
+            (int r, int c) altar = ((_ctx.N - altarH) / 2, (_ctx.N - altarW) / 2);
+            var quarry = ZoneMid("quarryField"); var wood = ZoneMid("woodField"); var clay = ZoneMid("clayField"); var fox = ZoneMid("cornerTR");
+            Building P(string t, (int r, int c) at, int dr, int dc, string lockItem = null) => PlaceBuilt(A, t, at.r + dr, at.c + dc, lockItem);
+            var bench = P("workbench", altar, 11, -8);
+            var mill = P("paper_mill", altar, 11, -2);
+            var kiln = P("kiln", altar, 11, 4);
+            var array = P("infusion_array", altar, 11, 10);
+            var shJade = P("storehouse", quarry, -2, 15, "jade_shard");
+            var shBamboo = P("storehouse", wood, 10, 0, "bamboo");
+            var shStone = P("storehouse", quarry, 3, 15, "stone");
+            var gsStone = P("gathering_stone", quarry, 0, 1);
+            var gsWood = P("gathering_stone", wood, 0, 0);
+            var gsClay = P("gathering_stone", clay, 0, 0);
+            var gsFox = P("gathering_stone", fox, 0, 0);
+            var sealStone = P("warding_seal", quarry, -6, 10, "stone");
+            var sealWood = P("warding_seal", wood, 14, 0, "wood");
             void L(Building lb, Building from, Building to)
             {
                 if (lb != null && from != null && to != null) lb.links.Add(new Link { from = from.id, to = to.id });
             }
-            var lanQ = P("wisp_lantern", 76, 20);
+            var lanQ = P("wisp_lantern", quarry, -4, 8);
             L(lanQ, gsStone, sealStone); L(lanQ, sealStone, array); L(lanQ, gsStone, shJade);
             L(lanQ, gsStone, shStone);
-            var lanT = P("wisp_lantern", 22, 44);
+            var lanT = P("wisp_lantern", wood, 6, 0);
             L(lanT, gsWood, sealWood);
             L(lanT, sealWood, bench); L(lanT, sealWood, mill); L(lanT, sealWood, kiln);
             L(lanT, gsWood, shBamboo); L(lanT, shBamboo, mill);
-            var lanM = P("wisp_lantern", 52, 58);
+            var lanM = P("wisp_lantern", altar, 8, 14);
             L(lanM, gsClay, kiln); L(lanM, gsFox, array);
-            var gsOut = P("gathering_stone", 61, 43);
-            var gsSpirit = P("gathering_stone", 61, 55);
-            var shPlank = P("storehouse", 63, 36, "plank");
-            var shBrick = P("storehouse", 63, 45, "brick");
-            var shSpirit = P("storehouse", 63, 57, "spirit_stone");
-            var lanS = P("wisp_lantern", 62, 51);
+            var gsOut = P("gathering_stone", altar, 17, -1);
+            var gsSpirit = P("gathering_stone", altar, 17, 11);
+            var shPlank = P("storehouse", altar, 19, -8, "plank");
+            var shBrick = P("storehouse", altar, 19, 1, "brick");
+            var shSpirit = P("storehouse", altar, 19, 13, "spirit_stone");
+            var lanS = P("wisp_lantern", altar, 18, 7);
             L(lanS, gsOut, shPlank); L(lanS, gsOut, shBrick); L(lanS, gsSpirit, shSpirit);
             int CELL = _ctx.Cell;
-            void Seed(string item, int n, int r, int c) { _ctx.Ground.DropGround(A, item, n, (c + 0.5) * CELL, (r + 0.5) * CELL); _ctx.Flow.Produce(item, n); }
-            Seed("stone", 8, 80, 14); Seed("jade_shard", 2, 79, 15);
-            Seed("wood", 8, 15, 45); Seed("bamboo", 2, 16, 46);
-            Seed("clay", 6, 80, 80); Seed("spirit_essence", 4, 12, 82);
+            void Seed(string item, int n, (int r, int c) at, int dr, int dc) { _ctx.Ground.DropGround(A, item, n, (at.c + dc + 0.5) * CELL, (at.r + dr + 0.5) * CELL); _ctx.Flow.Produce(item, n); }
+            Seed("stone", 8, quarry, 0, 2); Seed("jade_shard", 2, quarry, -1, 3);
+            Seed("wood", 8, wood, -1, 1); Seed("bamboo", 2, wood, 0, 2);
+            Seed("clay", 6, clay, 0, 0); Seed("spirit_essence", 4, fox, 0, 2);
             S.starterPlaced = true;
             return true;
         }

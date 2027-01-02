@@ -5,14 +5,15 @@ namespace IdleGrounds.Sim
 {
     /// <summary>
     /// ADR 0008: moves a save from a larger build grid onto the current one without losing anything the player owns.
-    /// NOT wired into <see cref="SaveCodec"/> yet (the grid is still 93 everywhere): the schema 6 migration calls
-    /// <see cref="Apply"/> after the older migrations and before the sanitiser. Rules, per Island:
+    /// <see cref="SaveCodec"/> calls <see cref="Apply"/> on every save made on a larger grid (GameState.gridCells), before the
+    /// sanitiser; on the same or a smaller grid it does nothing. Rules, per Island:
     /// <list type="number">
     /// <item>fixed buildings (Altar, Dragon, Shrine, requesters) go to their new anchors first;</item>
     /// <item>player buildings that stand together move together: a building near a landmark (Altar, a generator field, the
     /// spring, the pond) keeps its place relative to it, the rest of its group takes the group's shift;</item>
     /// <item>whatever does not fit there takes the nearest legal free spot, big buildings first; then any other open Island
-    /// (its links and bridge pair are cleared); what still has no room is returned in <see cref="Result.parked"/>;</item>
+    /// (its links and bridge pair are cleared); what still has no room waits in <see cref="GameState.parked"/>
+    /// (<see cref="ParkingSystem"/> puts it back when there is room);</item>
     /// <item>loose items, half-chopped node drops, wisps and sky cargo are kept and moved along.</item>
     /// </list>
     /// </summary>
@@ -22,8 +23,8 @@ namespace IdleGrounds.Sim
         {
             /// <summary>Buildings that kept their exact place relative to their landmark / group, were moved nearby, or changed Island.</summary>
             public int kept, nudged, otherIsland;
-            /// <summary>Buildings with no legal spot on any open Island, whole with their contents (never dropped silently).</summary>
-            public readonly List<(string area, Building b)> parked = new List<(string, Building)>();
+            /// <summary>Buildings with no legal spot on any open Island: whole, with their contents, in <see cref="GameState.parked"/>.</summary>
+            public int parked;
         }
 
         /// <summary>A landmark of one Island: its middle cell before and now.</summary>
@@ -37,18 +38,20 @@ namespace IdleGrounds.Sim
             int n = cfg.grid.cells;
             if (oldCells <= n) return res;
             cfg.Build();
+            s.parked ??= new List<ParkedBuilding>();
             var homeless = new List<(string area, Building b)>();
-            var used = new Dictionary<string, Map>();
+            var used = new Dictionary<string, PlacementMap>();
             foreach (var a in s.areas)
                 if (a != null && cfg.Region(a.key) != null) used[a.key] = MoveArea(a, cfg, oldCells, res, homeless);
 
+            var full = new HashSet<(string, string)>();     // (Island, type) without room: it only gets fuller
             foreach (var (from, b) in homeless)
             {
                 bool done = false;
                 foreach (var a in s.areas)
                 {
-                    if (a == null || a.key == from || !used.TryGetValue(a.key, out var m) || !s.world.IsUnlocked(a.key) || b.pairIsland == a.key) continue;
-                    if (!m.Nearest(b.type, n - 8, n / 2, out int r, out int c)) continue;
+                    if (a == null || a.key == from || !used.TryGetValue(a.key, out var m) || !s.world.IsUnlocked(a.key) || b.pairIsland == a.key || full.Contains((a.key, b.type))) continue;
+                    if (!m.Nearest(b.type, n - 8, n / 2, out int r, out int c)) { full.Add((a.key, b.type)); continue; }
                     Unhook(s, from, b);
                     int id = a.nextBuildId;
                     foreach (var x in a.buildings) if (x.id >= id) id = x.id + 1;
@@ -58,7 +61,7 @@ namespace IdleGrounds.Sim
                     res.otherIsland++; done = true;
                     break;
                 }
-                if (!done) { Unhook(s, from, b); b.links?.Clear(); res.parked.Add((from, b)); }
+                if (!done) { Unhook(s, from, b); b.links?.Clear(); s.parked.Add(new ParkedBuilding { area = from, building = b }); res.parked++; }
             }
 
             // cargo in the sky: the Islands' world places changed too, so it lands beside the bridge it was flying to
@@ -80,9 +83,9 @@ namespace IdleGrounds.Sim
 
         // ---------------------------------------------------------------- one Island
 
-        static Map MoveArea(AreaState a, GameConfig cfg, int old, Result res, List<(string, Building)> homeless)
+        static PlacementMap MoveArea(AreaState a, GameConfig cfg, int old, Result res, List<(string, Building)> homeless)
         {
-            var m = new Map(cfg, a.key);
+            var m = new PlacementMap(cfg, a.key);
             var marks = Marks(a.key, cfg, old);
             var all = a.buildings;
             a.buildings = new List<Building>();
@@ -98,7 +101,11 @@ namespace IdleGrounds.Sim
                 if (b == null) continue;
                 var d = cfg.Building(b.type);
                 if (d == null) { a.buildings.Add(b); continue; }        // unknown type: the sanitiser decides
-                if (!IsFixed(d)) { mine.Add(b); continue; }
+                if (!IsFixed(d))
+                {
+                    b.row = Math.Max(0, Math.Min(old - 1, b.row)); b.col = Math.Max(0, Math.Min(old - 1, b.col));   // a damaged save: no wild cells
+                    mine.Add(b); continue;
+                }
                 if (cfg.RequesterOfType(b.type) != null) { npcs.Add(b); continue; }
                 FixedSpot(cfg, b, d, out int r, out int c);
                 b.row = r; b.col = c;
@@ -147,7 +154,7 @@ namespace IdleGrounds.Sim
             {
                 var (r, c) = want[b];
                 if (m.Nearest(b.type, r, c, out int nr, out int nc)) { Set(a, m, b, nr, nc); res.nudged++; }
-                else homeless.Add((a.key, b));
+                else { b.row = nr; b.col = nc; homeless.Add((a.key, b)); }
             }
 
             // loose items + what was already knocked off half-chopped nodes (the nodes themselves are refilled at boot)
@@ -156,6 +163,7 @@ namespace IdleGrounds.Sim
                 foreach (var g in a.ground)
                 {
                     if (g == null) continue;
+                    if (!Finite(g.x) || !Finite(g.y)) g.x = g.y = cfg.grid.cell * old / 2.0;    // a damaged save: the Island's middle
                     var (x, y) = MovePx(g.x, g.y, marks, cfg, old);
                     (g.x, g.y) = m.OpenPx(x, y);
                 }
@@ -180,9 +188,11 @@ namespace IdleGrounds.Sim
             return m;
         }
 
-        static void Set(AreaState a, Map m, Building b, int r, int c) { b.row = r; b.col = c; a.buildings.Add(b); m.Put(b.type, r, c); }
+        static bool Finite(double d) => !double.IsNaN(d) && !double.IsInfinity(d);
 
-        static bool IsFixed(BuildingDef d) => d.indestructible || d.requester || d.key == "center" || d.key == "dragon";
+        static void Set(AreaState a, PlacementMap m, Building b, int r, int c) { b.row = r; b.col = c; a.buildings.Add(b); m.Put(b.type, r, c); }
+
+        internal static bool IsFixed(BuildingDef d) => d.indestructible || d.requester || d.key == "center" || d.key == "dragon";
 
         static void FixedSpot(GameConfig cfg, Building b, BuildingDef d, out int r, out int c)
         {
@@ -244,7 +254,7 @@ namespace IdleGrounds.Sim
             return (Math.Max(4, Math.Min(px - 4, c * cell)), Math.Max(4, Math.Min(px - 4, r * cell)));
         }
 
-        static void DropNear(AreaState a, GameConfig cfg, Map m, string item, int row, int col)
+        static void DropNear(AreaState a, GameConfig cfg, PlacementMap m, string item, int row, int col)
         {
             a.ground ??= new List<GroundItem>();
             int id = Math.Max(1, a.nextGroundId);
@@ -288,82 +298,6 @@ namespace IdleGrounds.Sim
             var o = s.Area(b.pairIsland)?.BuildingById(b.pairId);
             if (o != null) { o.pairIsland = null; o.pairId = 0; o.pairSends = false; }
             b.pairIsland = null; b.pairId = 0; b.pairSends = false;
-        }
-
-        // ---------------------------------------------------------------- placement (same rules as World.PlaceReason)
-
-        sealed class Map
-        {
-            readonly GameConfig _cfg;
-            readonly RegionDef _reg;
-            readonly int _n;
-            readonly bool[] _occ, _rack;
-
-            public Map(GameConfig cfg, string key) { _cfg = cfg; _reg = cfg.Region(key); _n = cfg.grid.cells; _occ = new bool[_n * _n]; _rack = new bool[_n * _n]; }
-
-            public void Block(int r0, int c0, int w, int h) => Fill(_occ, r0, c0, w, h);
-
-            void Fill(bool[] g, int r0, int c0, int w, int h)
-            {
-                for (int r = Math.Max(0, r0); r < Math.Min(_n, r0 + h); r++) for (int c = Math.Max(0, c0); c < Math.Min(_n, c0 + w); c++) g[r * _n + c] = true;
-            }
-
-            public void Put(string type, int r, int c)
-            {
-                var (w, h) = _cfg.BuildingSize(type);
-                Fill(_occ, r, c, w, h);
-                if (_cfg.Building(type).fuel) Fill(_rack, r, c - 3, 3, 2);
-            }
-
-            bool In(string zone, int r, int c) { foreach (var z in _cfg.ZoneRects(zone)) if (z.Contains(r, c)) return true; return false; }
-            bool Wild(int r, int c) { foreach (var z in _reg.noBuild) if (In(z, r, c)) return true; return false; }
-
-            public bool Fits(string type, int row, int col)
-            {
-                var d = _cfg.Building(type);
-                var (w, h) = _cfg.BuildingSize(type);
-                if (row < 0 || col < 0 || row + h > _n || col + w > _n) return false;
-                if (d.waterOnly && string.IsNullOrEmpty(_reg.waterZone)) return false;
-                if (!string.IsNullOrEmpty(d.onlyArea) && d.onlyArea != _reg.key) return false;
-                for (int r = row; r < row + h; r++)
-                    for (int c = col; c < col + w; c++)
-                    {
-                        if (_occ[r * _n + c] || _rack[r * _n + c]) return false;
-                        if (d.waterOnly ? !In(_reg.waterZone, r, c) : !d.anyZone && Wild(r, c)) return false;
-                    }
-                if (!d.fuel) return true;
-                if (col < 3) return false;
-                for (int r = row; r <= row + 1; r++)
-                    for (int c = col - 3; c < col; c++)
-                        if (_occ[r * _n + c] || _rack[r * _n + c] || !d.anyZone && Wild(r, c)) return false;
-                return true;
-            }
-
-            /// <summary>Nearest legal spot to (row, col), ring by ring (the wish is first clamped onto the grid).</summary>
-            public bool Nearest(string type, int row, int col, out int nr, out int nc)
-            {
-                var (w, h) = _cfg.BuildingSize(type);
-                row = Math.Max(0, Math.Min(_n - h, row)); col = Math.Max(0, Math.Min(_n - w, col));
-                for (int d = 0; d < _n; d++)
-                    for (int r = row - d; r <= row + d; r++)
-                        for (int c = col - d; c <= col + d; c++)
-                            if (Math.Max(Math.Abs(r - row), Math.Abs(c - col)) == d && Fits(type, r, c)) { nr = r; nc = c; return true; }
-                nr = row; nc = col;
-                return false;
-            }
-
-            /// <summary>The point itself, or the middle of the nearest cell no building covers.</summary>
-            public (double x, double y) OpenPx(double x, double y)
-            {
-                double cell = _cfg.grid.cell;
-                int r0 = Math.Max(0, Math.Min(_n - 1, (int)(y / cell))), c0 = Math.Max(0, Math.Min(_n - 1, (int)(x / cell)));
-                if (!_occ[r0 * _n + c0]) return (x, y);
-                for (int d = 1; d < _n; d++)
-                    for (int r = Math.Max(0, r0 - d); r <= Math.Min(_n - 1, r0 + d); r++)
-                        for (int c = Math.Max(0, c0 - d); c <= Math.Min(_n - 1, c0 + d); c++)
-                            if (Math.Max(Math.Abs(r - r0), Math.Abs(c - c0)) == d && !_occ[r * _n + c]) return ((c + 0.5) * cell, (r + 0.5) * cell);
-                return (x, y);
-            }
         }
     }
 }

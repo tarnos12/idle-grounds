@@ -11,6 +11,10 @@ namespace IdleGrounds.Sim.Tests
         static List<Enemy> Foxes(AreaState a) => a.enemies.Where(e => e.kind != "boss").ToList();
         static Enemy Boss(AreaState a) => a.enemies.FirstOrDefault(e => e.kind == "boss");
 
+        /// <summary>Where foxes walk: the fox corner without its outer cells, in px.</summary>
+        static (double x0, double x1, double y0, double y1) Walk(Simulation sim) { var z = sim.Config.Rect("cornerTR"); return ((z.c0 + 1) * 32, z.c1 * 32, (z.r0 + 1) * 32, z.r1 * 32); }
+        static DropResult DropAt(Simulation sim, (int r, int c) cell) => sim.DropFromHand("center", cell.c * 32 + 16, cell.r * 32 + 16);
+
         static void Kill(Simulation sim, Enemy en)
         {
             int guard = 50;
@@ -31,8 +35,9 @@ namespace IdleGrounds.Sim.Tests
             Assert.AreEqual(1, spawned);
             var fox = Foxes(c)[0];
             Assert.AreEqual(3, fox.hp); Assert.AreEqual(3, fox.maxHp);
-            Assert.That(fox.x, Is.InRange(69 * 32, 92 * 32));
-            Assert.That(fox.y, Is.InRange(32, 24 * 32));
+            var w = Walk(sim);
+            Assert.That(fox.x, Is.InRange(w.x0, w.x1));
+            Assert.That(fox.y, Is.InRange(w.y0, w.y1));
 
             Kill(sim, fox);
             Assert.AreEqual(0, Foxes(c).Count);
@@ -91,16 +96,17 @@ namespace IdleGrounds.Sim.Tests
             var c = sim.State.Area("center");
             sim.Tick();
             var fox = Foxes(c)[0];
+            var w = Walk(sim);
             for (int i = 0; i < 400; i++)
             {
                 clock.Advance(50); sim.Tick();
-                Assert.That(fox.x, Is.InRange(69 * 32 - 1e-6, 92 * 32 + 1e-6));
-                Assert.That(fox.y, Is.InRange(32 - 1e-6, 24 * 32 + 1e-6));
+                Assert.That(fox.x, Is.InRange(w.x0 - 1e-6, w.x1 + 1e-6));
+                Assert.That(fox.y, Is.InRange(w.y0 - 1e-6, w.y1 + 1e-6));
             }
             // a 200 ms tick moves 30 px/s · 0.2 s = 6 px toward a far target (or retargets)
-            fox.x = 69 * 32; fox.y = 32; fox.tx = 92 * 32; fox.ty = 32;
+            fox.x = w.x0; fox.y = w.y0; fox.tx = w.x1; fox.ty = w.y0;
             clock.Advance(200); sim.Tick();
-            if (fox.tx == 92 * 32 && fox.ty == 32) Assert.AreEqual(69 * 32 + 6, fox.x, 1e-6);
+            if (fox.tx == w.x1 && fox.ty == w.y0) Assert.AreEqual(w.x0 + 6, fox.x, 1e-6);
         }
 
         [Test]
@@ -161,11 +167,11 @@ namespace IdleGrounds.Sim.Tests
             var sim = SimTestUtil.NewSim(out var clock);
             var c = sim.State.Area("center");
             sim.Hand.Add("vitality_pill", 1);
-            sim.DropFromHand("center", 30 * 32, 60 * 32);    // quaff
+            DropAt(sim, sim.Config.Open());    // quaff
             Assert.AreEqual(3, sim.AttackDamage("center"), "1 + Vigor 2");
 
             sim.Hand.Add("beast_bait", 1);
-            var r = sim.DropFromHand("center", 80 * 32, 10 * 32);
+            var r = DropAt(sim, sim.Config.MidOf("cornerTR"));
             Assert.IsTrue(r.lured);
             var boar = Boss(c);
             Assert.AreEqual(8, boar.hp);
@@ -196,11 +202,12 @@ namespace IdleGrounds.Sim.Tests
             sim.Tick();
             var f = Foxes(c);
             Assert.AreEqual(3, f.Count);
-            f[0].x = 2500; f[0].y = 300;
-            f[1].x = 2540; f[1].y = 300;                       // 40 px — splashed
-            f[2].x = 2600; f[2].y = 300;                       // 100 px — not
+            double x0 = Walk(sim).x0 + 100;
+            f[0].x = x0; f[0].y = 300;
+            f[1].x = x0 + 40; f[1].y = 300;                    // 40 px — splashed
+            f[2].x = x0 + 100; f[2].y = 300;                      // 100 px — not
             sim.Hand.Add("beast_bait", 1);
-            sim.DropFromHand("center", 2500, 330);             // boar 30 px away
+            sim.DropFromHand("center", x0, 330);               // boar 30 px away
             var boar = Boss(c);
             sim.Attack("center", f[0].id);
             Assert.AreEqual(2, f[0].hp);
@@ -217,18 +224,18 @@ namespace IdleGrounds.Sim.Tests
             int spawned = 0;
             sim.Events.EnemySpawned += (_, e) => { if (e.kind == "boss") spawned++; };
             sim.Hand.Add("beast_bait", 3);
-            var r = sim.DropFromHand("center", 30 * 32 + 16, 30 * 32 + 16);   // open ground outside cornerTR
+            var r = DropAt(sim, sim.Config.Open());   // open ground outside cornerTR
             Assert.AreEqual(DropResultKind.Dropped, r.kind);
             Assert.IsNull(Boss(c));
             Assert.AreEqual(1, SimTestUtil.CountGround(c, "beast_bait"));
 
             sim.State.world.SetUnlocked("farm", true);
             var farm = sim.State.Area("farm");
-            r = sim.DropFromHand("farm", 80 * 32, 10 * 32);             // farm has no enemies
+            r = sim.DropFromHand("farm", sim.Config.Rect("cornerTR").c0 * 32 + 200, 10 * 32);   // farm has no enemies
             Assert.IsTrue(r == null || !r.lured);
             Assert.AreEqual(0, farm.enemies.Count);
 
-            r = sim.DropFromHand("center", 68 * 32 + 1, 24 * 32 + 31);   // zone corner cell (r24,c68)
+            r = sim.DropFromHand("center", sim.Config.Rect("cornerTR").c0 * 32 + 1, sim.Config.Rect("cornerTR").r1 * 32 + 31);   // the zone's south-west corner cell
             Assert.IsTrue(r.lured); Assert.IsTrue(r.once);
             var boar = Boss(c);
             Assert.IsNotNull(boar);

@@ -1,0 +1,88 @@
+{
+ "about": "The layout of the 93-cell Islands (until ADR 0008), for the save migration tests: zones, Island places, Shrine and requester anchors, the Spirit Tree's zone. Frozen; do not update.",
+ "cells": 93,
+ "zones": {
+  "corners": [
+   [0, 0, 24, 24],
+   [0, 68, 24, 92],
+   [68, 0, 92, 24],
+   [68, 68, 92, 92]
+  ],
+  "cornerTL": [
+   [0, 0, 24, 24]
+  ],
+  "cornerTR": [
+   [0, 68, 24, 92]
+  ],
+  "cornerBL": [
+   [68, 0, 92, 24]
+  ],
+  "cornerBR": [
+   [68, 68, 92, 92]
+  ],
+  "centre": [
+   [25, 25, 67, 67]
+  ],
+  "midTop": [
+   [0, 25, 24, 67]
+  ],
+  "midLeft": [
+   [25, 0, 67, 24]
+  ],
+  "clayField": [
+   [76, 76, 84, 84]
+  ],
+  "quarryField": [
+   [76, 8, 84, 16]
+  ],
+  "springField": [
+   [8, 8, 16, 16]
+  ],
+  "woodField": [
+   [12, 40, 20, 48]
+  ],
+  "sandField": [
+   [42, 14, 50, 22]
+  ],
+  "marsh": [
+   [34, 30, 58, 62]
+  ],
+  "marshShore": [
+   [25, 25, 33, 67],
+   [59, 25, 67, 67],
+   [34, 25, 58, 29],
+   [34, 63, 58, 67]
+  ],
+  "peakHeart": [
+   [44, 44, 48, 48]
+  ]
+ },
+ "islands": {
+  "farm": [0, 6],
+  "center": [123, 0],
+  "mine": [249, 4],
+  "grove": [8, 131],
+  "fishing": [125, 126],
+  "volcano": [252, 122],
+  "celestial": [125, -128],
+  "lotus": [4, 258],
+  "tribulation": [127, 252],
+  "thunder": [250, 256],
+  "ravine": [378, 126]
+ },
+ "shrine": [1, 44],
+ "requesters": {
+  "lin": [28, 36],
+  "kang": [12, 30],
+  "jiang": [20, 40],
+  "tian": [20, 45],
+  "qingyun": [20, 45],
+  "ouyang": [20, 45],
+  "he": [20, 45],
+  "lei": [20, 45],
+  "yao": [72, 45],
+  "mo": [72, 45],
+  "xuan": [70, 45]
+ },
+ "spiritTreeZone": "midTop"
+}

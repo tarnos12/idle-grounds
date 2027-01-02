@@ -131,7 +131,7 @@ namespace IdleGrounds.Sim.Tests
             // affinity 2 (+30 s each), shrine (+60 s), bless perk 1 (×1.2)
             S.Area("center").upgrades.affinity = 2;
             Assert.AreEqual(120000, sim.Dragon.BlessingDurationMs(), 1e-6);
-            Assert.IsNotNull(sim.Buildings.PlaceBuilt("center", "dragon_shrine", 55, 36));
+            Assert.IsNotNull(sim.Buildings.PlaceBuilt("center", "dragon_shrine", sim.Config.BelowAltar()));
             Assert.IsTrue(sim.ShrineBuilt());
             Assert.AreEqual(180000, sim.Dragon.BlessingDurationMs(), 1e-6);
             S.bonuses.Set("bless", 1);
@@ -203,7 +203,7 @@ namespace IdleGrounds.Sim.Tests
                 Assert.LessOrEqual(Math.Sqrt((g.x - dx) * (g.x - dx) + (g.y - dy) * (g.y - dy)), 6 * 32);
             // shrine halves the interval
             c.ground.RemoveAll(g => g.item == "dragon_scale");
-            sim.Buildings.PlaceBuilt("center", "dragon_shrine", 55, 36);
+            sim.Buildings.PlaceBuilt("center", "dragon_shrine", sim.Config.BelowAltar());
             Assert.AreEqual(interval / 2, sim.Dragon.ScaleIntervalNowMs(), 1e-6);
             clock.Advance((long)interval); sim.Tick();      // fires on the old schedule, re-arms at half
             Assert.AreEqual(clock.NowMs + interval / 2, S.dragonScaleAt, 1e-6);
@@ -283,7 +283,7 @@ namespace IdleGrounds.Sim.Tests
             Assert.AreEqual(d0 + 30000, sim.Dragon.BlessingDurationMs(), 1e-6);
 
             // discipleCap: roster +2 on every pavilion
-            var pav = sim.Buildings.PlaceBuilt("center", "meditation_pavilion", 55, 36);
+            var pav = sim.Buildings.PlaceBuilt("center", "meditation_pavilion", sim.Config.BelowAltar());
             Assert.AreEqual(3, sim.RosterCap(pav));
             M5Util.Buy(sim, "center", "discipleCap");
             Assert.AreEqual(5, sim.RosterCap(pav));
@@ -482,7 +482,7 @@ namespace IdleGrounds.Sim.Tests
             Assert.AreEqual("talisman_atelier", m.build);
 
             // a standing atelier on its recipe, no stock ⇒ chase the first input (paper) ⇒ build a paper mill
-            Assert.IsNotNull(sim.Buildings.PlaceBuilt("center", "talisman_atelier", 55, 36));
+            Assert.IsNotNull(sim.Buildings.PlaceBuilt("center", "talisman_atelier", sim.Config.BelowAltar()));
             m = sim.Milestone();
             Assert.AreEqual(MilestoneStepKind.Build, m.step.kind);
             Assert.AreEqual("paper_mill", m.step.building);
@@ -490,13 +490,13 @@ namespace IdleGrounds.Sim.Tests
             StringAssert.StartsWith("Talisman › Paper ← build a Paper Mill", m.step.text);
 
             // stored talismans cover it ⇒ withdraw hint
-            var sh = sim.Buildings.PlaceBuilt("center", "storehouse", 60, 60, "talisman");
+            var sh = sim.Buildings.PlaceBuilt("center", "storehouse", sim.Config.Altar().Plus(16, 16), "talisman");
             sh.qty = sim.Config.Building("heavenly_gate").cost.Where(q => q.item == "talisman").Sum(q => q.qty);   // covers the Gate's talisman cost
             m = sim.Milestone();
             Assert.AreEqual(MilestoneStepKind.Withdraw, m.step.kind);
 
             // built gate ⇒ ascend to Immortality ⇒ free play
-            var gate = sim.Buildings.PlaceBuilt("celestial", "heavenly_gate", 10, 60);
+            var gate = sim.Buildings.PlaceBuilt("celestial", "heavenly_gate", sim.Config.Rim());
             Assert.IsNotNull(gate);
             m = sim.Milestone();
             Assert.AreEqual(MilestoneKind.Ascend, m.kind);
@@ -536,8 +536,8 @@ namespace IdleGrounds.Sim.Tests
             S.dragon.stage = 4; S.won = true;
             S.world.SetUnlocked(Cel, true);
             S.handCap = 500;
-            Assert.AreEqual("Only on Celestial Peak", sim.PlaceReason("center", G, 30, 60));
-            var ghost = sim.PlaceGhost(Cel, G, 10, 60);
+            Assert.AreEqual("Only on Celestial Peak", sim.PlaceReason("center", G, sim.Config.Open()));
+            var ghost = sim.PlaceGhost(Cel, G, sim.Config.Rim());
             Assert.IsNotNull(ghost);
             Assert.IsFalse(sim.CanAscendToImmortality);
             Assert.IsFalse(sim.AscendToImmortality(), "no built gate yet");
@@ -586,7 +586,7 @@ namespace IdleGrounds.Sim.Tests
             Assert.Greater(sim.State.Area("center").buildings.Count(b => b.starter), 10, "starter network placed");
             sim.State.quest.idx = cfg.quests.Count; sim.State.dragon.stage = 1;
             Assert.IsTrue(sim.IsBuildingUnlocked("forge"), "plain stage reveal");
-            Assert.IsNull(sim.PlaceReason("center", "workbench", 30, 60));
+            Assert.IsNull(sim.PlaceReason("center", "workbench", sim.Config.Open()));
         }
 
         [Test]
@@ -614,7 +614,7 @@ namespace IdleGrounds.Sim.Tests
         {
             var sim = SimTestUtil.NewSim(out var clock, init: false);
             sim.NoGroundPhysics = true;
-            var pav = sim.Buildings.PlaceBuilt("center", "meditation_pavilion", 55, 36);
+            var pav = sim.Buildings.PlaceBuilt("center", "meditation_pavilion", sim.Config.BelowAltar());
             pav.disciples = disciples; pav.buns = buns;
             return (sim, clock, pav);
         }

@@ -20,12 +20,13 @@ namespace IdleGrounds.Sim.Tests
             var rects = sim.Config.ZoneRects(PondShape.ZoneKey);
             int cells = rects.Sum(z => (z.r1 - z.r0 + 1) * (z.c1 - z.c0 + 1));
             Assert.That(cells, Is.InRange(30, 140), "a ~14 x 10 cell pond, not the 43 x 43 centre");
-            int N = sim.Config.grid.cells;
+            int N = sim.Config.grid.cells, d = N / 2 - PondShape.CentreRow;      // the drawn shape is authored round one cell and sits on the grid's middle
             for (int r = 0; r < N; r++)
                 for (int c = 0; c < N; c++)
-                    Assert.AreEqual(PondShape.CellIsPond(r, c), InPond(sim, r, c), $"cell {r},{c}");
-            Assert.IsTrue(InPond(sim, PondShape.CentreRow, PondShape.CentreCol), "the pond centre is water");
-            Assert.IsFalse(InPond(sim, 30, 30), "snow in the old centre zone is not water");
+                    Assert.AreEqual(PondShape.CellIsPond(r - d, c - d), InPond(sim, r, c), $"cell {r},{c}");
+            Assert.IsTrue(InPond(sim, N / 2, N / 2), "the pond centre is water");
+            var open = sim.Config.Open();
+            Assert.IsFalse(InPond(sim, open.r, open.c), "snow in the old centre zone is not water");
             foreach (var sp in sim.Config.Region(F).spawners) Assert.AreEqual(PondShape.ZoneKey, sp.zone, sp.kind);
         }
 
@@ -51,8 +52,9 @@ namespace IdleGrounds.Sim.Tests
         public void AlgaeFarm_Rejected_Off_The_Pond_Allowed_On_It()
         {
             var sim = M3Util.Volcano(out _);      // Algae Farm unlocked, Fishing open
-            Assert.AreEqual("Water only", sim.PlaceReason(F, "algae_farm", 30, 30), "snow inside the old centre zone");
-            Assert.AreEqual("Water only", sim.PlaceReason(F, "algae_farm", 60, 60), "snow south-east of the pond");
+            var centre = sim.Config.Rect("centre");
+            Assert.AreEqual("Water only", sim.PlaceReason(F, "algae_farm", sim.Config.Open()), "snow inside the old centre zone");
+            Assert.AreEqual("Water only", sim.PlaceReason(F, "algae_farm", centre.r1 - 7, centre.c1 - 7), "snow south-east of the pond");
             // a 3 x 3 straddling the pond shore is refused too
             var top = sim.Config.ZoneRects(PondShape.ZoneKey).First();
             Assert.AreEqual("Water only", sim.PlaceReason(F, "algae_farm", top.r0 - 1, top.c0));
@@ -61,8 +63,8 @@ namespace IdleGrounds.Sim.Tests
             if (!a.nodes.Any(n => n.spawnerKind != null)) sim.Nodes.InitArea(F);
             Assert.Greater(a.nodes.Count(n => n.spawnerKind != null), 0);
             int ok = 0;
-            for (int r = 30; r < 64; r++)
-                for (int c = 30; c < 64; c++)
+            for (int r = centre.r0; r <= centre.r1 - 2; r++)
+                for (int c = centre.c0; c <= centre.c1 - 2; c++)
                 {
                     bool wet = true;
                     for (int dr = 0; dr < 3; dr++) for (int dc = 0; dc < 3; dc++) wet &= InPond(sim, r + dr, c + dc);
@@ -96,11 +98,12 @@ namespace IdleGrounds.Sim.Tests
             var a = sim.State.Area(F);
             // an old save: fish / algae spawned anywhere in the 43 x 43 centre, most on snow
             int moved = 0;
+            var snow = sim.Config.Rect("centre");
             foreach (var n in a.nodes.Where(x => x.spawnerKind != null).ToList())
             {
-                n.row = 26 + moved; n.col = 26; moved++;
+                n.row = snow.r0 + 1 + moved; n.col = snow.c0 + 1; moved++;
             }
-            Assert.IsFalse(InPond(sim, 26, 26));
+            Assert.IsFalse(InPond(sim, snow.r0 + 1, snow.c0 + 1));
             var back = Simulation.LoadJson(sim.SaveJson(), sim.Config, clock.NowMs, out var why);
             Assert.IsNotNull(back, why);
             Assert.IsFalse(back.Area(F).nodes.Any(n => n.spawnerKind != null && !InPond(sim, n.row, n.col)), "off-pond nodes dropped");
