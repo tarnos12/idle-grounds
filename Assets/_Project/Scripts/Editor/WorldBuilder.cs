@@ -238,7 +238,7 @@ namespace IdleGrounds.Editor
             tmGo.transform.SetParent(go.transform, false);
             var tilemap = tmGo.AddComponent<Tilemap>();
             var tr = tmGo.AddComponent<TilemapRenderer>();
-            tr.sortingOrder = 0;
+            tr.sortingOrder = GroundOrder.Ground;
             TileBase tile = AssetDatabase.LoadAssetAtPath<TileBase>(IslandArtBuilder.GroundTilePath(s.key));
             if (tile == null) tile = AssetDatabase.LoadAssetAtPath<Tile>($"{TileDir}/Ground_{s.key}.asset");
             var tiles = new TileBase[n * n];

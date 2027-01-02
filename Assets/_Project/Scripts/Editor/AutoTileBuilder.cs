@@ -73,9 +73,9 @@ namespace IdleGrounds.Editor
 
         static readonly string[] Overlays = { "grass", "grit", "earth", "meadow" };
 
-        /// <summary>§3.10.3 layer orders on the Ground sorting layer: ground 0 (fill slot), overlays 1 (Macro slot), water 3, path 4.</summary>
+        /// <summary>§3.10.3 layer orders on the Ground sorting layer (<see cref="GroundOrder"/>).</summary>
         public static int DefaultOrder(string terrain) =>
-            terrain == "path" ? 4 : terrain == "water" ? 3 : terrain == "ground" ? 0 : 1;
+            terrain == "path" ? GroundOrder.Path : terrain == "water" ? GroundOrder.Water : terrain == "ground" ? GroundOrder.Ground : GroundOrder.Overlay;
 
         public static bool IsOverlay(string terrain) => System.Array.IndexOf(Overlays, terrain) >= 0;
 

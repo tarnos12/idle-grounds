@@ -6,22 +6,30 @@ namespace IdleGrounds.Game
     /// <summary>
     /// World value key, applied once to every Island (locked ones too):
     /// <list type="bullet">
-    /// <item><b>Calmer ground (VP-33, owner pick vp_mood = ground, 2026-10-21):</b> every ground layer of an Island (fill,
-    /// coast, macro patches, path, lip, walls, underside) is multiplied by a per-Island tint that lowers the value and the
+    /// <item><b>Calmer ground (VP-33, owner pick vp_mood = ground, 2026-10-21):</b> the floor of an Island (<see cref="GroundMaps"/>:
+    /// fill, coast, patches, lip) is multiplied by a per-Island tint that lowers the value and the
     /// chroma of its dominant colour, so buildings, resource nodes and dropped items stand out. Multiply can only darken:
     /// Volcano (already near black) is left as it is; the lasting fix is calmer ground-fill art (ART-SPEC requests
     /// island_*_ground_fill_32x32_3f, mid value band, lower chroma).</item>
-    /// <item><b>Decor (VP-15):</b> scatter / flower dressing and deco trees are pulled one value step toward the ground
-    /// (on top of the ground tint) so decor never reads as something to click; interactable nodes keep full value.</item>
+    /// <item><b>Decor (VP-15):</b> scatter / flower dressing, coast-margin props and deco trees are one value step darker, so
+    /// decor never reads as something to click; interactable nodes keep full value.</item>
+    /// <item><b>Stone (<see cref="StoneTint"/>):</b> cliff walls, side faces, the path and the pond follow the floor's value but keep
+    /// their hue. The ground tint corrects the hue of one fill texture; laid over the whole layer it turned rock violet and
+    /// bushes blue. The wall's top crust takes the ground tint when the wall is composed (CoastCurves.BuildWalls).</item>
     /// </list>
     /// </summary>
     public class DecorStyle : MonoBehaviour
     {
-        /// <summary>Multiply tint for decor: about one palette value step darker, slightly toward the grass hue.</summary>
-        public static readonly Color DecorTint = new Color(0.80f, 0.86f, 0.76f, 1f);
+        /// <summary>Multiply tint for decor: about one palette value step darker, hue kept.</summary>
+        public static readonly Color DecorTint = new Color(0.84f, 0.84f, 0.84f, 1f);
         static readonly string[] DecorMaps = { "Scatter", "Flowers" };
-        /// <summary>Children that are not ground: the fog veil, its mist and the build-zone overlays keep their colours.</summary>
-        static readonly string[] SkipPrefixes = { "Veil", "Mist", "Zone", "NoBuild" };
+        /// <summary>The floor: tilemaps drawn from the Island's ground fill colours.</summary>
+        static readonly string[] GroundMaps = { "Ground", "Coast", "Value", "Macro", "FieldBase", "PatchA", "PatchB", "CoastLip" };
+        /// <summary>Root of the coast-margin decor sprites (IslandCoastBuilder.BuildBoundary).</summary>
+        const string DecorRoot = "Boundary";
+
+        public static bool IsGround(string map) =>
+            System.Array.IndexOf(GroundMaps, map) >= 0 || (map.StartsWith("Auto_") && map != "Auto_water");
 
         /// <summary>
         /// Per-Island ground tint (multiply). Targets from the dominant ground colour in the 2026-10-21 shots: Center grass
@@ -43,8 +51,16 @@ namespace IdleGrounds.Game
             }
         }
 
-        /// <summary>Decor tint on <paramref name="island"/> (decor tint x ground tint).</summary>
-        public static Color DecorTintOn(string island) => DecorTint * GroundTint(island);
+        /// <summary>Tint of cliffs, path and pond: the ground tint where it is (nearly) neutral, else only its brightness.</summary>
+        public static Color StoneTint(string island)
+        {
+            var g = GroundTint(island);
+            float range = Mathf.Max(g.r, g.g, g.b) - Mathf.Min(g.r, g.g, g.b);
+            return range <= NeutralRange ? g : Grey(g);
+        }
+
+        const float NeutralRange = 0.105f;
+        static readonly string[] StoneMaps = { "CliffRim", "CoastSide", "SideWallW", "SideWallE", "SideWallWFoot", "SideWallEFoot", "Path", "Water", "Auto_water" };
 
         bool done;
         int tries;
@@ -58,11 +74,14 @@ namespace IdleGrounds.Game
             done = true;
         }
 
-        static bool Skipped(Transform t, Transform root)
+        static void TintSprites(Transform root, Color tint)
         {
-            for (var p = t; p != null && p != root; p = p.parent)
-                foreach (var pre in SkipPrefixes) if (p.name.StartsWith(pre)) return true;
-            return false;
+            if (root == null) return;
+            foreach (Transform t in root)
+            {
+                var sr = t.GetComponent<SpriteRenderer>();
+                if (sr != null) sr.color = Mul(sr.color, tint);
+            }
         }
 
         static Color Grey(Color c) { float v = (c.r + c.g + c.b) / 3f; return new Color(v, v, v, 1f); }
@@ -72,20 +91,16 @@ namespace IdleGrounds.Game
         /// <summary>Multiply one Island's ground and decor layers by its tints (call once per Island).</summary>
         public static void Apply(Island isl)
         {
-            var ground = GroundTint(isl.islandKey);
+            Color ground = GroundTint(isl.islandKey), stone = StoneTint(isl.islandKey);
             foreach (var tm in isl.GetComponentsInChildren<Tilemap>(true))
             {
-                if (Skipped(tm.transform, isl.transform)) continue;
-                bool decor = System.Array.IndexOf(DecorMaps, tm.gameObject.name) >= 0;
-                // the stone path keeps its hue (a green-compensating tint turned it violet): value step only
-                var tint = tm.gameObject.name == "Path" ? Grey(ground) : decor ? DecorTint * ground : ground;
-                tm.color = Mul(tm.color, tint);
+                string map = tm.gameObject.name;
+                if (IsGround(map)) tm.color = Mul(tm.color, ground);
+                else if (System.Array.IndexOf(StoneMaps, map) >= 0) tm.color = Mul(tm.color, stone);
+                else if (System.Array.IndexOf(DecorMaps, map) >= 0) tm.color = Mul(tm.color, DecorTint);
             }
-            foreach (var sr in isl.GetComponentsInChildren<SpriteRenderer>(true))
-            {
-                if (sr.sortingLayerName != "Ground" || Skipped(sr.transform, isl.transform)) continue;
-                sr.color = Mul(sr.color, ground);
-            }
+            TintSprites(isl.transform.Find(DecorRoot), DecorTint);
+            TintSprites(isl.transform.Find("Dressing/IceHoles"), stone);      // part of the pond's ice shelf
         }
     }
 }

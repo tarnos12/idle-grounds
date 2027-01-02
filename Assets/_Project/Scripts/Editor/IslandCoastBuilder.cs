@@ -22,7 +22,7 @@ namespace IdleGrounds.Editor
     ///   - Underside (3/4 view): compact native-scale hanging rock under SOUTH-facing edges only + pixel cloud puffs,
     ///   - Shadow: a translucent black copy of the silhouette offset 6 px down-right onto the sky (contact shadow),
     ///   - Veil: tiled fog masked (SpriteMask) to the landmass + rim + underside while the Island is locked,
-    ///   - Boundary: a low stone wall marking the playable square.
+    ///   - Boundary: decor clusters in the coast margin + the placement guide frame.
     /// Every painted coast is re-cut by <see cref="SmoothCoast"/> into a CURVE (<see cref="CoastCurves"/>: wide-blurred seed
     /// outline, one straight segment per crossed cell, curved walls / lips / side faces composed per cell; islets redrawn as
     /// rounded superellipses). The Islands live in prefabs (<see cref="IslandPrefabs"/>); the menus
@@ -142,7 +142,7 @@ namespace IdleGrounds.Editor
             var tm = Get<Tilemap>(go);
             var tr = Get<TilemapRenderer>(go);
             tr.sortingLayerName = Ground;
-            tr.sortingOrder = -2;
+            tr.sortingOrder = GroundOrder.Coast;
             isl.coast = tm;
             EditorUtility.SetDirty(isl);
             return tm;
@@ -803,6 +803,13 @@ namespace IdleGrounds.Editor
             var ownFile = IslandDecor.IncomingFile(IslandDecor.For(isl.islandKey)?.underside, "islands");
             var own = ownFile != null ? IslandArtBuilder.Single(ownFile) : null;
             if (own != null) { vines = own; roots = own; }
+            else
+            {
+                // roots and green vines only where the Island above has such plants (island-decor.json "hanging"); else bare rock
+                var hanging = IslandDecor.For(isl.islandKey)?.hanging ?? new string[0];
+                if (System.Array.IndexOf(hanging, "roots") < 0) roots = rock;
+                if (System.Array.IndexOf(hanging, "vines") < 0) vines = spike;
+            }
             var lava = IslandArtBuilder.Frames(IncomingIslands + "island_underside_lavadrip_3q_128x160_4f.png");
             if (lava.Length == 0) lava = IslandArtBuilder.Frames(IncomingIslands + "island_underside_lavadrip_128x160_4f.png");
             var puffs = IslandArtBuilder.Frames(CloudPuffs);
@@ -1252,71 +1259,22 @@ namespace IdleGrounds.Editor
             EditorUtility.SetDirty(veil);
         }
 
+        /// <summary>Average size (cells) of the coast margin that carries one decor cluster.</summary>
+        const int MarginCellsPerCluster = 60;
+
         /// <summary>
-        /// Soft edge of the playable square: scattered rocks, shrubs and grass tufts along the boundary (no hard line),
-        /// plus a "Guide" frame that <see cref="PlacementGuide"/> shows only while a building is being placed.
+        /// Decor of the coast margin: loose groves and flower / stone clusters at irregular spots between the play square and the
+        /// coast, a few cells of bare ground between them, never on a line. Only art that is never a resource node: deco trees,
+        /// the Island's props and its flower / scatter pieces (island-decor.json). Amount and places follow from the painted
+        /// margin, so any Island size works. Plus a "Guide" frame that <see cref="PlacementGuide"/> shows only while placing.
         /// </summary>
         static void BuildBoundary(Island isl)
         {
             var old = isl.transform.Find("Boundary");
             if (old != null) Object.DestroyImmediate(old.gameObject);
-            var props = IslandArtBuilder.Frames(IslandArtBuilder.BoundaryProps);
-            var incoming = ArtIntake.LoadIncoming(out var incomingFrames);
-            Sprite stone = incoming.TryGetValue("item_stone", out var st0) ? st0 : null;
-            Sprite bush = incomingFrames.TryGetValue("node_bush", out var bf) && bf.Length > 0 ? bf[0] : (incoming.TryGetValue("node_bush", out var b0) ? b0 : null);
-            Sprite[] trees = incomingFrames.TryGetValue("deco_tree", out var tf) && tf.Length > 0 ? tf : null;
-            // per-Island decor (island-decor.json, ART-SPEC §3.8): e.g. snowy pines + snow props on Fishing
-            Sprite[] shrubs = null, bigProps = null;
-            var decor = IslandDecor.For(isl.islandKey);
-            if (decor != null)
-            {
-                if (!string.IsNullOrEmpty(decor.trees) && incomingFrames.TryGetValue(decor.trees, out var dt) && dt != null && dt.Length > 0) trees = dt;
-                if (!string.IsNullOrEmpty(decor.props) && incomingFrames.TryGetValue(decor.props, out var dp) && dp != null && dp.Length > 0) shrubs = dp;
-                if (!string.IsNullOrEmpty(decor.bigProps) && incomingFrames.TryGetValue(decor.bigProps, out var db) && db != null && db.Length > 0) bigProps = db;
-            }
             var root = new GameObject("Boundary").transform;
             root.SetParent(isl.transform, false);
-            var rng = new System.Random(KeySeed(isl.islandKey) ^ 0x1234567);
-            var rngBig = new System.Random(KeySeed(isl.islandKey) ^ 0x2468ace);     // own stream: big props swap in without moving the rest of the ring
-            float R(float a, float b) => a + (float)rng.NextDouble() * (b - a);
-            if (props.Length >= 6)
-            {
-                void Scatter(Vector2 a, Vector2 b)
-                {
-                    float len = Vector2.Distance(a, b);
-                    var dir = (b - a) / len;
-                    for (float s = R(0f, 2f); s < len; s += R(1.4f, 4.5f))
-                    {
-                        if (rng.NextDouble() < 0.18) continue;
-                        float kind = (float)rng.NextDouble();
-                        int type = kind < 0.3f ? 0 : kind < 0.58f ? 1 : kind < 0.9f || trees == null ? 2 : 3;       // rock, shrub, tuft, tree
-                        var p = a + dir * s + new Vector2(-dir.y, dir.x) * R(-0.9f, 0.9f);
-                        if (type == 2) continue;      // VP-14: the placeholder grass tufts are faint (30-40% alpha art) and read as glitches: dropped
-                        var sr = new GameObject(type == 0 ? "Rock" : type == 1 ? "Shrub" : type == 2 ? "Tuft" : "Tree").AddComponent<SpriteRenderer>();
-                        sr.transform.SetParent(root, false);
-                        float sc = type == 0 ? R(0.5f, 1.0f) : type == 1 ? R(0.6f, 1.1f) : R(0.6f, 1.0f);
-                        Sprite pick = props[Mathf.Min(type, 2) * 2 + rng.Next(2)];
-                        // delivered art stays at native PPU-32 scale (1x); only the placeholder frames are jittered
-                        if (type == 0 && stone != null) { pick = stone; sc = 1f; }
-                        else if (type == 1 && shrubs != null) { pick = shrubs[rng.Next(shrubs.Length)]; sc = 1f; if (bigProps != null && rngBig.NextDouble() < 0.3) pick = bigProps[rngBig.Next(bigProps.Length)]; }
-                        else if (type == 1 && bush != null) { pick = bush; sc = 1f; }
-                        else if (type == 3) { pick = trees[rng.Next(trees.Length)]; sc = 1f; }
-                        // obj64 (ART-SPEC §3.9): PPU-64 art's bounds are already in cells (scale 1), like PPU-32 art
-                        float k = Mathf.Approximately(pick.pixelsPerUnit, IdleGrounds.Game.Data.ArtKeys.HighDensity) ? 1f : pick.pixelsPerUnit / 32f;
-                        sr.transform.localPosition = new Vector3(p.x, p.y - 0.35f - pick.bounds.min.y * (sc / k), 0f);   // sprite bottom sits on the edge line (any pivot)
-                        sr.transform.localScale = new Vector3(sc / k, sc / k, 1f);
-                        sr.sprite = pick;
-                        sr.flipX = rng.NextDouble() < 0.5;
-                        sr.sortingLayerName = Ground;
-                        sr.sortingOrder = 13;
-                    }
-                }
-                float n = Cells;
-                Scatter(new Vector2(0, 0), new Vector2(n, 0));
-                Scatter(new Vector2(0, -n), new Vector2(n, -n));
-                Scatter(new Vector2(0, 0), new Vector2(0, -n));
-                Scatter(new Vector2(n, 0), new Vector2(n, -n));
-            }
+            BuildMarginDecor(isl, root);
 
             // faint guide line, shown only while placing (PlacementGuide)
             BuildingsBuilder.EnsureShapes();
@@ -1326,6 +1284,112 @@ namespace IdleGrounds.Editor
             guide.gameObject.SetActive(false);
             var pg = root.gameObject.AddComponent<PlacementGuide>();
             pg.guide = guide.gameObject;
+        }
+
+        static void BuildMarginDecor(Island isl, Transform root)
+        {
+            ArtIntake.LoadIncoming(out var frames);
+            var decor = IslandDecor.For(isl.islandKey);
+            Sprite[] Art(string key) => !string.IsNullOrEmpty(key) && frames.TryGetValue(key, out var f) && f != null && f.Length > 0 ? f : null;
+            var none = new Sprite[0];
+            var trees = decor != null && decor.noTrees ? none : Art(decor?.trees) ?? Art("deco_tree") ?? none;
+            if (decor?.treeFrames != null && decor.treeFrames.Length > 0)
+                trees = System.Array.FindAll(trees, s => System.Array.IndexOf(decor.treeFrames, System.Array.IndexOf(trees, s)) >= 0);
+            var props = Art(decor?.props) ?? none;
+            var bigProps = Art(decor?.bigProps) ?? none;
+            var cover = new List<Sprite>();
+            foreach (var spec in decor?.cover ?? new string[0])
+            {
+                var kv = spec.Split(':');
+                var strip = IslandArtBuilder.Frames($"{IncomingIslands}island_{isl.islandKey}_{kv[0]}_32x32_4f.png");
+                foreach (var n in kv[1].Split(',')) { int i = int.Parse(n); if (i < strip.Length) cover.Add(strip[i]); }
+            }
+            if (trees.Length + props.Length + cover.Count == 0) return;
+
+            // margin cells: full coast cells outside the play square with full ground 2 cells around
+            var full = new HashSet<Vector2Int>();
+            foreach (var p in isl.coast.cellBounds.allPositionsWithin)
+            {
+                var tile = isl.coast.GetTile(p);
+                if (tile != null && !(tile is CoastShapeTile) && IslandDressingBuilder.DiagCode(tile) == 0) full.Add(new Vector2Int(p.x, p.y));
+            }
+            int seed = KeySeed(isl.islandKey);
+            var margin = new List<Vector2Int>();
+            foreach (var v in full)
+            {
+                // an uneven 1-4 cells clear of the square, so the clusters along it do not draw its edge
+                float past = Mathf.Max(Mathf.Max(-v.x, v.x - Cells + 1), Mathf.Max(v.y + 1, -v.y - Cells));
+                if (past < 2f + 3f * Noise2(v.x / 4f, v.y / 4f, seed)) continue;
+                bool ok = true;
+                for (int dy = -2; dy <= 2 && ok; dy++) for (int dx = -2; dx <= 2 && ok; dx++) ok = full.Contains(new Vector2Int(v.x + dx, v.y + dy));
+                if (ok) margin.Add(v);
+            }
+            if (margin.Count == 0) return;
+            margin.Sort((p, q) => p.y != q.y ? p.y.CompareTo(q.y) : p.x.CompareTo(q.x));
+            var allowed = new HashSet<Vector2Int>(margin);
+
+            var rng = new System.Random(seed ^ 0x1234567);
+            float R(float lo, float hi) => lo + (float)rng.NextDouble() * (hi - lo);
+            T Pick<T>(IList<T> list) => list[rng.Next(list.Count)];
+            var placed = new List<(Vector2 p, float r)>();
+            bool Put(Vector2 at, Sprite sprite, string name, float radius)
+            {
+                if (!allowed.Contains(new Vector2Int(Mathf.FloorToInt(at.x), Mathf.FloorToInt(at.y)))) return false;
+                foreach (var q in placed) if ((q.p - at).sqrMagnitude < (q.r + radius) * (q.r + radius)) return false;
+                placed.Add((at, radius));
+                // PPU-64 art's bounds are already in cells, like PPU-32 art
+                float k = Mathf.Approximately(sprite.pixelsPerUnit, IdleGrounds.Game.Data.ArtKeys.HighDensity) ? 1f : 32f / sprite.pixelsPerUnit;
+                var sr = new GameObject(name).AddComponent<SpriteRenderer>();
+                sr.transform.SetParent(root, false);
+                // sprite bottom on the spot; z orders overlapping pieces front (south) to back
+                sr.transform.localPosition = new Vector3(Snap(at.x), Snap(at.y - sprite.bounds.min.y * k), at.y * 0.001f);
+                sr.transform.localScale = new Vector3(k, k, 1f);
+                sr.sprite = sprite;
+                sr.flipX = rng.NextDouble() < 0.5;
+                sr.sortingLayerName = Ground;
+                sr.sortingOrder = GroundOrder.MarginDecor;
+                return true;
+            }
+            // pieces around a cluster's middle, denser inside
+            void Group(Vector2 c, int count, float reach, System.Func<Sprite> art, string name, float radius)
+            {
+                for (int n = 0, tries = 0; n < count && tries < count * 8; tries++)
+                {
+                    float a = R(0f, 2f * Mathf.PI), d = reach * Mathf.Pow((float)rng.NextDouble(), 0.7f);
+                    if (Put(c + new Vector2(Mathf.Cos(a) * d * 1.25f, Mathf.Sin(a) * d * 0.8f), art(), name, radius)) n++;
+                }
+            }
+
+            int want = Mathf.Max(3, margin.Count / MarginCellsPerCluster);
+            var centres = new List<(Vector2 p, float r)>();
+            for (int tries = 0; centres.Count < want && tries < want * 30; tries++)
+            {
+                var v = Pick(margin);
+                var c = new Vector2(v.x + R(0f, 1f), v.y + R(0f, 1f));
+                float size = R(0f, 1f);                                  // 0 = a few pieces, 1 = a grove
+                float clear = 2.2f + size * 2.2f;
+                bool free = true;
+                foreach (var q in centres) if ((q.p - c).magnitude < q.r + clear) { free = false; break; }
+                if (!free) continue;
+                centres.Add((c, clear));
+                float reach = 0.8f + size * 2.2f;
+                bool grove = trees.Length > 0 && rng.NextDouble() < 0.65;
+                if (grove)
+                {
+                    var main = Pick(trees);                              // mostly one kind of tree per grove
+                    Group(c, 1 + Mathf.RoundToInt(size * 4f), reach, () => rng.NextDouble() < 0.75 ? main : Pick(trees), "Tree", 0.5f);
+                }
+                else if (props.Length > 0)
+                {
+                    if (bigProps.Length > 0 && rng.NextDouble() < 0.35) Put(c, Pick(bigProps), "Prop", 1f);
+                    else Group(c, 1 + Mathf.RoundToInt(size * 1.4f), reach, () => Pick(props), "Prop", 0.6f);
+                }
+                if (cover.Count > 0)
+                {
+                    var main = Pick(cover);
+                    Group(c, (grove ? 1 : 3) + Mathf.RoundToInt(size * 4f), reach + 0.8f, () => rng.NextDouble() < 0.6 ? main : Pick(cover), "Cover", 0.38f);
+                }
+            }
         }
 
         // ------------------------------------------------------------------ spacing

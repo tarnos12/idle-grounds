@@ -1,0 +1,298 @@
+{
+ "mode": "play",
+ "width": 1600,
+ "height": 900,
+ "warmupFrames": 60,
+ "ui": false,
+ "save": "",
+ "hideVeils": true,
+ "timeoutSeconds": 900,
+ "shots": [
+  {
+   "name": "center_whole",
+   "island": "center",
+   "fit": true
+  },
+  {
+   "name": "center_play",
+   "island": "center",
+   "x": 0,
+   "y": 0,
+   "size": 14
+  },
+  {
+   "name": "center_nw",
+   "island": "center",
+   "x": -38,
+   "y": 38,
+   "size": 16
+  },
+  {
+   "name": "center_s",
+   "island": "center",
+   "x": 8,
+   "y": -50,
+   "size": 16
+  },
+  {
+   "name": "farm_whole",
+   "island": "farm",
+   "fit": true
+  },
+  {
+   "name": "farm_play",
+   "island": "farm",
+   "x": 0,
+   "y": 0,
+   "size": 14
+  },
+  {
+   "name": "farm_nw",
+   "island": "farm",
+   "x": -38,
+   "y": 38,
+   "size": 16
+  },
+  {
+   "name": "farm_s",
+   "island": "farm",
+   "x": 8,
+   "y": -50,
+   "size": 16
+  },
+  {
+   "name": "mine_whole",
+   "island": "mine",
+   "fit": true
+  },
+  {
+   "name": "mine_play",
+   "island": "mine",
+   "x": 0,
+   "y": 0,
+   "size": 14
+  },
+  {
+   "name": "mine_nw",
+   "island": "mine",
+   "x": -38,
+   "y": 38,
+   "size": 16
+  },
+  {
+   "name": "mine_s",
+   "island": "mine",
+   "x": 8,
+   "y": -50,
+   "size": 16
+  },
+  {
+   "name": "fishing_whole",
+   "island": "fishing",
+   "fit": true
+  },
+  {
+   "name": "fishing_play",
+   "island": "fishing",
+   "x": 0,
+   "y": 0,
+   "size": 14
+  },
+  {
+   "name": "fishing_nw",
+   "island": "fishing",
+   "x": -38,
+   "y": 38,
+   "size": 16
+  },
+  {
+   "name": "fishing_s",
+   "island": "fishing",
+   "x": 8,
+   "y": -50,
+   "size": 16
+  },
+  {
+   "name": "volcano_whole",
+   "island": "volcano",
+   "fit": true
+  },
+  {
+   "name": "volcano_play",
+   "island": "volcano",
+   "x": 0,
+   "y": 0,
+   "size": 14
+  },
+  {
+   "name": "volcano_nw",
+   "island": "volcano",
+   "x": -38,
+   "y": 38,
+   "size": 16
+  },
+  {
+   "name": "volcano_s",
+   "island": "volcano",
+   "x": 8,
+   "y": -50,
+   "size": 16
+  },
+  {
+   "name": "grove_whole",
+   "island": "grove",
+   "fit": true
+  },
+  {
+   "name": "grove_play",
+   "island": "grove",
+   "x": 0,
+   "y": 0,
+   "size": 14
+  },
+  {
+   "name": "grove_nw",
+   "island": "grove",
+   "x": -38,
+   "y": 38,
+   "size": 16
+  },
+  {
+   "name": "grove_s",
+   "island": "grove",
+   "x": 8,
+   "y": -50,
+   "size": 16
+  },
+  {
+   "name": "celestial_whole",
+   "island": "celestial",
+   "fit": true
+  },
+  {
+   "name": "celestial_play",
+   "island": "celestial",
+   "x": 0,
+   "y": 0,
+   "size": 14
+  },
+  {
+   "name": "celestial_nw",
+   "island": "celestial",
+   "x": -38,
+   "y": 38,
+   "size": 16
+  },
+  {
+   "name": "celestial_s",
+   "island": "celestial",
+   "x": 8,
+   "y": -50,
+   "size": 16
+  },
+  {
+   "name": "lotus_whole",
+   "island": "lotus",
+   "fit": true
+  },
+  {
+   "name": "lotus_play",
+   "island": "lotus",
+   "x": 0,
+   "y": 0,
+   "size": 14
+  },
+  {
+   "name": "lotus_nw",
+   "island": "lotus",
+   "x": -38,
+   "y": 38,
+   "size": 16
+  },
+  {
+   "name": "lotus_s",
+   "island": "lotus",
+   "x": 8,
+   "y": -50,
+   "size": 16
+  },
+  {
+   "name": "thunder_whole",
+   "island": "thunder",
+   "fit": true
+  },
+  {
+   "name": "thunder_play",
+   "island": "thunder",
+   "x": 0,
+   "y": 0,
+   "size": 14
+  },
+  {
+   "name": "thunder_nw",
+   "island": "thunder",
+   "x": -38,
+   "y": 38,
+   "size": 16
+  },
+  {
+   "name": "thunder_s",
+   "island": "thunder",
+   "x": 8,
+   "y": -50,
+   "size": 16
+  },
+  {
+   "name": "ravine_whole",
+   "island": "ravine",
+   "fit": true
+  },
+  {
+   "name": "ravine_play",
+   "island": "ravine",
+   "x": 0,
+   "y": 0,
+   "size": 14
+  },
+  {
+   "name": "ravine_nw",
+   "island": "ravine",
+   "x": -38,
+   "y": 38,
+   "size": 16
+  },
+  {
+   "name": "ravine_s",
+   "island": "ravine",
+   "x": 8,
+   "y": -50,
+   "size": 16
+  },
+  {
+   "name": "tribulation_whole",
+   "island": "tribulation",
+   "fit": true
+  },
+  {
+   "name": "tribulation_play",
+   "island": "tribulation",
+   "x": 0,
+   "y": 0,
+   "size": 14
+  },
+  {
+   "name": "tribulation_nw",
+   "island": "tribulation",
+   "x": -38,
+   "y": 38,
+   "size": 16
+  },
+  {
+   "name": "tribulation_s",
+   "island": "tribulation",
+   "x": 8,
+   "y": -50,
+   "size": 16
+  }
+ ]
+}

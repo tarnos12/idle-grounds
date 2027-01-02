@@ -929,10 +929,19 @@ namespace IdleGrounds.Editor
                 return list;
             }
             const int Blend = 5, CapRows = WallTuck + 6, CapFade = 3;
+            // the cap is the floor's own crust: it takes the ground tint, the rock below only the stone tint (DecorStyle, at play start)
+            Color gt = DecorStyle.GroundTint(biome), st = DecorStyle.StoneTint(biome);
+            Color32 Crust(Color32 c) => new Color32((byte)Mathf.Min(255f, c.r * gt.r / st.r), (byte)Mathf.Min(255f, c.g * gt.g / st.g), (byte)Mathf.Min(255f, c.b * gt.b / st.b), c.a);
+            bool crust = gt != st;
             Color32 Sample(int ch, float u, int tf, int dither)
             {
+                var c = Raw(ch, u, tf, dither, out bool cap);
+                return cap && crust ? Crust(c) : c;
+            }
+            Color32 Raw(int ch, float u, int tf, int dither, out bool cap)
+            {
                 // the cap rows always come from frame 0 (one continuous lip, no per-run slabs), at the run's own offset
-                bool cap = tf < CapRows + CapFade && (tf < CapRows || ((tf - CapRows) * 16 + 8) / CapFade <= dither);
+                cap = tf < CapRows + CapFade && (tf < CapRows || ((tf - CapRows) * 16 + 8) / CapFade <= dither);
                 var list = Runs(ch);
                 int lo = 0, hi = list.Count - 1;
                 while (lo < hi) { int mid = (lo + hi + 1) >> 1; if (list[mid].start <= u) lo = mid; else hi = mid - 1; }
@@ -996,7 +1005,7 @@ namespace IdleGrounds.Editor
         // ------------------------------------------------------------------ lip + side faces
 
         /// <summary>
-        /// Grass lip (CoastLip, order 9) and W / E side faces (CoastSide, order -4: behind the south walls) for a curved coast,
+        /// Grass lip (CoastLip) and W / E side faces (CoastSide, order -4: behind the south walls) for a curved coast,
         /// under <paramref name="root"/>; side-face shadows into the Island's Shadow/Side.
         /// </summary>
         public static void BuildEdges(Island isl, Transform root, Map map)
@@ -1143,7 +1152,7 @@ namespace IdleGrounds.Editor
                 tr.sortingOrder = order;
                 return tm;
             }
-            var lipMap = Map(root, "CoastLip", 9, "Ground");
+            var lipMap = Map(root, "CoastLip", GroundOrder.CoastLip, "Ground");
             var sideMap = Map(root, "CoastSide", -4, "Ground");
             foreach (var (c, h) in lipAt) if (tiles.TryGetValue(pieces[h].key, out var t)) lipMap.SetTile(new Vector3Int(c.x, c.y, 0), t);
             foreach (var (c, h) in sideAt) if (tiles.TryGetValue(pieces[h].key, out var t)) sideMap.SetTile(new Vector3Int(c.x, c.y, 0), t);
