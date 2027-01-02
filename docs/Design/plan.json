@@ -1,6 +1,6 @@
 {
   "title": "Idle Grounds: plan",
-  "updated": "2027-01-02 05:59",
+  "updated": "2027-01-02 06:15",
   "source": "Source of truth: docs/Design/plan.json, edited with tools/plan/set-task.cjs.",
   "statusMeaning": {
     "task": {
@@ -722,7 +722,7 @@
           "status": "in-progress",
           "size": "L",
           "owner": "Claude",
-          "now": "Measuring how much space is used and choosing the new size"
+          "now": "Chosen: 61x61 (from 93x93). Building save support and the single size setting first"
         },
         {
           "title": "Better art for everything that looks bad",

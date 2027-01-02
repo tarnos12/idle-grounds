@@ -1,6 +1,6 @@
 # Idle Grounds: plan
 
-Updated 2027-01-02 05:59. Source of truth: docs/Design/plan.json, edited with tools/plan/set-task.cjs. Do not edit PLAN.md by hand: edit plan.json and run `node tools/plan/build-plan.cjs`.
+Updated 2027-01-02 06:15. Source of truth: docs/Design/plan.json, edited with tools/plan/set-task.cjs. Do not edit PLAN.md by hand: edit plan.json and run `node tools/plan/build-plan.cjs`.
 
 **100 of 112 tasks done**, 5 in progress, 0 to do, 1 blocked, 4 waiting.
 
@@ -9,7 +9,7 @@ Updated 2027-01-02 05:59. Source of truth: docs/Design/plan.json, edited with to
 - **M3** Designer team visual pass: find and fix what makes the game look off: Batch A done; waiting for your answers (batch B) and sending the art request (batch C)
 - **M3** Art redo: dragon_stir@64, icicle underside, snowfall loop (Creatures-64-007 / Islands-066 / FX-009 rejections): Islands-070 accepted in game 2026-10-27 (v6.32)
 - **M3** Art redo: icicle underside (Islands-066 / -068 rejections; dragon_stir + snowfall passed in v6.26): Islands-070 accepted in game 2026-10-27 (v6.32)
-- **M3** Smaller Islands: Measuring how much space is used and choosing the new size
+- **M3** Smaller Islands: Chosen: 61x61 (from 93x93). Building save support and the single size setting first
 - **M3** Look fixes on our side: world: Fixing green blobs, prop tint, bush rows and patch layers
 - **M3** Look fixes on our side: UI icons: Fixing raw icon text in the Request panels
 - **M7** Owner tests APK round 2: APK round 2 on Drive
