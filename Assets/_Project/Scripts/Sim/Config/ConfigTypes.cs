@@ -76,8 +76,16 @@ namespace IdleGrounds.Sim
     [Serializable]
     public class GridDef
     {
+        /// <summary>
+        /// Cells per side of an Island's play square: the one constant for code that needs it at compile time
+        /// (<c>Island.Cells</c>, the editor builders). GRID.cells in game-data.json must say the same (ConfigLoaderTests and
+        /// GameDatabaseTests check it); the Sim itself reads the loaded <see cref="cells"/>.
+        /// </summary>
+        public const int ShippedCells = 93;
         public int cell = 32;
-        public int cells = 93;
+        public int cells = ShippedCells;
+        /// <summary>Multiplier of every <c>scaleWithArea</c> spawner target (GRID.nodeScale, ADR 0008); 0 = the old formula round((cells / 24)²).</summary>
+        public int nodeScale = 0;
         public int margin = 10;
         public int gap = 5;
         public int buildingW = 3;

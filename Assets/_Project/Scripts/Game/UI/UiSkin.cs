@@ -57,6 +57,9 @@ namespace IdleGrounds.Game
             return refPpu / (sp.pixelsPerUnit * s);
         }
 
+        /// <summary>Frames whose textured edges smear when stretched: the 9-slice repeats them instead.</summary>
+        static bool Tiles(string k) => k == "ui_questpanel_frame";
+
         /// <summary>Add (or update) a UiSkin on <paramref name="go"/>.</summary>
         public static UiSkin Attach(GameObject go, string skinKey, bool fit = false, Color? tint = null, bool fitParent = false, float uiPerArt = UiPxPerArtPx)
         {
@@ -96,7 +99,7 @@ namespace IdleGrounds.Game
         {
             if (!applied || !fit) return;
             var img = GetComponent<Image>();
-            if (img == null || img.sprite == null || img.type != Image.Type.Sliced) return;
+            if (img == null || img.sprite == null || (img.type != Image.Type.Sliced && img.type != Image.Type.Tiled)) return;
             var fr = fitParent && transform.parent is RectTransform pr ? pr : (RectTransform)transform;
             float m = SliceMultiplier(img, img.sprite, uiPerArt, fr);
             if (!Mathf.Approximately(img.pixelsPerUnitMultiplier, m)) img.pixelsPerUnitMultiplier = m;
@@ -124,6 +127,7 @@ namespace IdleGrounds.Game
             if (img == null || sp == null) return false;
             var fr = !fit ? null : fitParent && transform.parent is RectTransform pr ? pr : (RectTransform)transform;
             ApplySprite(img, sp, uiPerArt, fr, tint);
+            if (Tiles(key) && img.type == Image.Type.Sliced) img.type = Image.Type.Tiled;
             var ol = GetComponent<Outline>();     // the placeholder border; the art has its own frame
             if (ol != null) ol.enabled = false;
 

@@ -23,7 +23,8 @@ namespace IdleGrounds.Sim
             if (grid != null)
             {
                 cfg.grid.cell = Int(grid, "cell", 32);
-                cfg.grid.cells = Int(grid, "cells", 93);
+                cfg.grid.cells = Int(grid, "cells", GridDef.ShippedCells);
+                cfg.grid.nodeScale = Int(grid, "nodeScale", 0);
                 cfg.grid.margin = Int(grid, "margin", 10);
                 cfg.grid.gap = Int(grid, "gap", 5);
                 var bs = Obj(grid, "building");
@@ -148,10 +149,10 @@ namespace IdleGrounds.Sim
                     else if (nb is List<object> nl) foreach (var x in nl) reg.noBuild.Add(x as string);
                     var wr = wRegions != null ? Obj(wRegions, e.Key) : null;
                     if (wr != null) { reg.rx = Int(wr, "rx", 0); reg.ry = Int(wr, "ry", 0); }
-                    // ADR 0003: default Island offsets; absent ⇒ the old neighbour grid spread out (93 cells + 30 sky)
+                    // ADR 0003: default Island offsets; absent ⇒ the neighbour grid spread out (one Island + 30 sky)
                     var wi = wIslands != null ? Obj(wIslands, e.Key) : null;
-                    reg.islandCol = wi != null ? Int(wi, "col", 0) : reg.rx * 123;
-                    reg.islandRow = wi != null ? Int(wi, "row", 0) : reg.ry * 123;
+                    reg.islandCol = wi != null ? Int(wi, "col", 0) : reg.rx * (cfg.grid.cells + 30);
+                    reg.islandRow = wi != null ? Int(wi, "row", 0) : reg.ry * (cfg.grid.cells + 30);
                     reg.tributeOrder = shOrder.IndexOf(e.Key) + 1;
                     var tr = shTributes != null ? Obj(shTributes, e.Key) : null;
                     reg.tribute = Map(tr != null ? Obj(tr, "needs") : null);

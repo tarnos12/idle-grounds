@@ -33,6 +33,15 @@ namespace IdleGrounds.Sim.Tests
             return b;
         }
 
+        /// <summary>A spot seen from the quarry field's middle / the wood field's middle: two landmarks far apart on the Center.</summary>
+        static Building Quarry(Simulation sim, string type, int dr, int dc, string lockItem = null) => At(sim, "quarryField", type, dr, dc, lockItem);
+        static Building Wood(Simulation sim, string type, int dr, int dc, string lockItem = null) => At(sim, "woodField", type, dr, dc, lockItem);
+        static Building At(Simulation sim, string zone, string type, int dr, int dc, string lockItem)
+        {
+            var (r, c) = sim.Config.MidOf(zone);
+            return Put(sim, type, r + dr, c + dc, lockItem);
+        }
+
         static void Fill(Building gs, string item, int n)
         {
             gs.inv ??= new List<HandStack>();
@@ -96,11 +105,11 @@ namespace IdleGrounds.Sim.Tests
         {
             var sim = Bare(out var clock);
             var log = new Log(sim);
-            var gs = Put(sim, "gathering_stone", 80, 13);
-            var seal = Put(sim, "warding_seal", 74, 22, "wood");
-            var lan = Put(sim, "wisp_lantern", 76, 20);
-            var bench = Put(sim, "workbench", 70, 30);
-            var kiln = Put(sim, "kiln", 66, 18);
+            var gs = Quarry(sim, "gathering_stone", 0, 1);
+            var seal = Quarry(sim, "warding_seal", -6, 10, "wood");
+            var lan = Quarry(sim, "wisp_lantern", -4, 8);
+            var bench = Quarry(sim, "workbench", -10, 18);
+            var kiln = Quarry(sim, "kiln", -14, 6);
             Fill(gs, "wood", 50);
             Link(sim, lan, gs, seal); Link(sim, lan, seal, bench); Link(sim, lan, seal, kiln);
 
@@ -119,9 +128,9 @@ namespace IdleGrounds.Sim.Tests
             var sim = Bare(out var clock);
             var c = sim.State.Area(A);
             var log = new Log(sim);
-            var gs = Put(sim, "gathering_stone", 80, 13);
-            var seal = Put(sim, "warding_seal", 30, 44, "wood");   // ~11 s flight
-            var lan = Put(sim, "wisp_lantern", 76, 20);
+            var gs = Quarry(sim, "gathering_stone", 0, 1);
+            var seal = Wood(sim, "warding_seal", 14, 0, "wood");   // ~11 s flight
+            var lan = Quarry(sim, "wisp_lantern", -4, 8);
             seal.qty = 18;
             Fill(gs, "wood", 10);
             Link(sim, lan, gs, seal);
@@ -144,9 +153,9 @@ namespace IdleGrounds.Sim.Tests
             var sim = Bare(out var clock);
             var c = sim.State.Area(A);
             var log = new Log(sim);
-            var gs = Put(sim, "gathering_stone", 80, 13);
-            var seal = Put(sim, "warding_seal", 30, 44, "wood");
-            var lan = Put(sim, "wisp_lantern", 76, 20);
+            var gs = Quarry(sim, "gathering_stone", 0, 1);
+            var seal = Wood(sim, "warding_seal", 14, 0, "wood");
+            var lan = Quarry(sim, "wisp_lantern", -4, 8);
             Fill(gs, "wood", 1);
             Link(sim, lan, gs, seal);
             Run(sim, clock, 100);
@@ -172,9 +181,9 @@ namespace IdleGrounds.Sim.Tests
             var sim = Bare(out var clock);
             var c = sim.State.Area(A);
             var log = new Log(sim);
-            var gs = Put(sim, "gathering_stone", 80, 13);
-            var seal = Put(sim, "warding_seal", 30, 44, "wood");
-            var lan = Put(sim, "wisp_lantern", 76, 20);
+            var gs = Quarry(sim, "gathering_stone", 0, 1);
+            var seal = Wood(sim, "warding_seal", 14, 0, "wood");
+            var lan = Quarry(sim, "wisp_lantern", -4, 8);
             Fill(gs, "wood", 1);
             Link(sim, lan, gs, seal);
             Run(sim, clock, 1000);
@@ -192,9 +201,9 @@ namespace IdleGrounds.Sim.Tests
             var sim2 = Bare(out var clock2);
             var c2 = sim2.State.Area(A);
             var log2 = new Log(sim2);
-            var gs2 = Put(sim2, "gathering_stone", 80, 13);
-            var seal2 = Put(sim2, "warding_seal", 74, 22, "wood");
-            var lan2 = Put(sim2, "wisp_lantern", 76, 20);
+            var gs2 = Quarry(sim2, "gathering_stone", 0, 1);
+            var seal2 = Quarry(sim2, "warding_seal", -6, 10, "wood");
+            var lan2 = Quarry(sim2, "wisp_lantern", -4, 8);
             Fill(gs2, "wood", 1);
             Link(sim2, lan2, gs2, seal2);
             Run(sim2, clock2, 100);
@@ -212,9 +221,9 @@ namespace IdleGrounds.Sim.Tests
         {
             var sim = Bare(out var clock);
             var log = new Log(sim);
-            var src = Put(sim, "storehouse", 78, 27, "wood");
-            var dst = Put(sim, "storehouse", 26, 44, "wood");
-            var lan = Put(sim, "wisp_lantern", 76, 20);
+            var src = Quarry(sim, "storehouse", -2, 15, "wood");
+            var dst = Wood(sim, "storehouse", 10, 0, "wood");
+            var lan = Quarry(sim, "wisp_lantern", -4, 8);
             src.qty = 100;
             Link(sim, lan, src, dst);
             sim.Tick();                       // both runs start with a tick at t = 0
@@ -238,9 +247,9 @@ namespace IdleGrounds.Sim.Tests
         {
             var sim = Bare(out var clock);
             var c = sim.State.Area(A);
-            var gs = Put(sim, "gathering_stone", 80, 13);
-            var seal = Put(sim, "warding_seal", 74, 22, "wood");
-            var lan = Put(sim, "wisp_lantern", 76, 20);
+            var gs = Quarry(sim, "gathering_stone", 0, 1);
+            var seal = Quarry(sim, "warding_seal", -6, 10, "wood");
+            var lan = Quarry(sim, "wisp_lantern", -4, 8);
             Link(sim, lan, gs, seal);
             Fill(gs, "clay", 3);                               // junk vacuumed before the link
             var (cx, cy) = M3Util.Px(sim, gs);
@@ -263,7 +272,7 @@ namespace IdleGrounds.Sim.Tests
         {
             var sim = Bare(out var clock);
             var c = sim.State.Area(A);
-            var gs = Put(sim, "gathering_stone", 80, 13);
+            var gs = Quarry(sim, "gathering_stone", 0, 1);
             var (cx, cy) = M3Util.Px(sim, gs);
             double now = clock.NowMs;
             var manual = new GroundItem { id = c.nextGroundId++, item = "stone", x = cx + 5, y = cy, manualAt = now };            // 4 s grace
@@ -323,9 +332,9 @@ namespace IdleGrounds.Sim.Tests
         {
             var sim = Bare(out var clock);
             var c = sim.State.Area(A);
-            var src = Put(sim, "storehouse", 78, 27, "wood");
-            var dst = Put(sim, "storehouse", 26, 44, "wood");
-            var lan = Put(sim, "wisp_lantern", 76, 20);
+            var src = Quarry(sim, "storehouse", -2, 15, "wood");
+            var dst = Wood(sim, "storehouse", 10, 0, "wood");
+            var lan = Quarry(sim, "wisp_lantern", -4, 8);
             src.qty = 1;
             Link(sim, lan, src, dst);
             Run(sim, clock, 50);

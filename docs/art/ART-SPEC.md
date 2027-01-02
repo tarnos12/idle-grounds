@@ -20,7 +20,7 @@
 > | 10 | `fixtures/…-Props-64-008` … `-016.zip` | Props, the other 9 Islands. **After we have reviewed step 5** | 26 |
 > | 11 | `ui/Idle-Grounds-UI-028.zip`, then `-029` … `-031.zip` | 8 bar and menu icons, then 44 building icons | 8 + 44 |
 >
-> **Delivered, in review, do not redo:** `Idle-Grounds-Islands-084.zip` (Center paving).
+> **Accepted and in game, do not redo:** `Idle-Grounds-Islands-084.zip` (Center paving, §3.10.9). A good example of what we want: shaded stones, no visible repeat.
 >
 > **Cancelled — please do not draw these any more:** `Idle-Grounds-Islands-076` … `-081` (all auto-tile sheets, side walls and paving for Mine, Fishing, Farm, Spirit Grove, Volcano, Celestial, §3.10.5); any `_macro_`, `_ground_fill_`, `_ground_blob_`, `_cliffwall_`, `_sidewall_`, `_flowers_`, `_scatter_` or `zone_*_patch` redo; path sheets; loop strips for buildings and NPCs (§3.9.8); moving-part layers. Full table: §3.11.10. Everything marked "requested", "redo", "P1" or "TOP PRIORITY" elsewhere in this file is history.
 
@@ -1706,6 +1706,10 @@ Request `Idle-Grounds-Islands-084.zip`, two files:
 
 **Integration note (ours, not the artist's):** in `IslandDressingBuilder.BuildCenterPath` sample `(gx & 127, gy & 127)` from the plaza texture inside the plaza radius and from the path texture on the spurs, then apply the `EnsureWarmStone` colour map with `#4A5068` added (about stone × 0.68). Keep the curved geometry, frayed rim and south shadow line.
 
+#### 3.10.9 Center seamless paving review (2027-01-02, in-game art reviewer)
+
+`Idle-Grounds-Islands-084.zip` (checksums OK): `island_center_paving_path_128x128.png` and `island_center_paving_plaza_128x128.png` are **accepted**. In Play at 1x, 2x and whole-Island view there is no grid and no visible repeat, and both read better than the previous 32 px cobbles. Integration: `BuildCenterPath` samples them by world pixel (period 128 px); a plaza flagstone is drawn whole when its centre lies inside the plaza. Colour map: stone `#A6A580`, joint moss `#5C693C`, highlight stone x 1.2, shadow stone x 0.68. Redraw with `Idle Grounds/World/Rebuild Center Path`. Center paving is complete.
+
 ---
 
 ### 3.11 NEW (v6.56, 2027-01-02) — Art audit: richer ground, real props, calm sky — **CURRENT REQUEST**
@@ -1844,7 +1848,7 @@ Evidence: `2027-01-02_audit_ui_icons.png`.
 
 | Older request | Now |
 |---|---|
-| `Islands-084` Center paving (§3.10.8) | **delivered, in review**; do not redo |
+| `Islands-084` Center paving (§3.10.8) | **accepted 2027-01-02, in game** (§3.10.9) |
 | `Islands-076` … `-081`: ground / gravel / drift / tilled / litter / ash / starstone sheets | **cancelled** → `tex_ground` + `tex_patch` (§3.11.3) |
 | same zips: path sheets; Volcano and Celestial paving (§3.10.8) | **cancelled**; no Island but the Center has paths |
 | same zips: Fishing water, Farm paddy, Volcano lava sheets | **cancelled**; the Fishing pond stays, paddies are nodes, lava is in the Volcano patch |
@@ -2213,7 +2217,7 @@ The game UI is Unity uGUI. Provide **9-slice** sprites with the stated insets (L
 | `ui_panel_scroll_64x64.png` | **Scroll panel**: aged rice-paper parchment with rolled wooden rod ends top and bottom, soft vignette; for story modals, help, welcome | 64×64 | 20,20,18,18 | P3 | requested |
 | `ui_panel_jade_64x64.png` | **Jade-framed panel**: dark ink-lacquer centre (P02), 3-px jade frame (P09/P10/P11) with gold (P24) corner studs; main modal box | 64×64 | 16,16,16,16 | P3 | requested |
 | `ui_panel_dark_32x32.png` | Plain dark panel: P02 fill, 1-px P04 border, rounded 2-px corners; for strips and minor popups | 32×32 | 8,8,8,8 | P3 | requested |
-| `ui_bottombar_bg_64x48.png` | **Bottom-bar background**: lacquered wood/ink strip with a thin gold top line and tiny cloud-scroll pattern; stretches horizontally | 64×48 | 12,12,10,0 | P3 | requested |
+| `ui_bottombar_bg_64x48.png` | **Bottom-bar background**: lacquered wood/ink strip with a thin gold top line and tiny cloud-scroll pattern; stretches horizontally | 64×48 | 19,36,10,0 | P3 | requested |
 | `ui_questpanel_frame_64x64.png` | **Quest panel frame**: scroll-ish, parchment-dark panel with a cinnabar seal-stamp corner | 64×64 | 20,20,20,20 | P3 | requested |
 | `ui_tooltip_frame_24x24.png` | **Tooltip frame**: near-black P01 box, 1-px P04 border, small cinnabar corner mark | 24×24 | 8,8,8,8 | P3 | requested |
 | `ui_handchip_frame_24x24.png` | Hand-chip frame (follows cursor): dark rounded box with a thin gold border | 24×24 | 8,8,8,8 | P3 | requested |
@@ -2457,6 +2461,7 @@ Intake: `node tools/art-intake/pull.js` (Drive `incoming/<category>/` -> `Assets
 | Date | File | Source zip | Status |
 |---|---|---|---|
 | 2026-12-30 | **AT2 Center paving reviewed (files + script checks + Play), v6.55:** `island_center_auto_{path,plaza}_128x160.png` **rejected** (32-px grid in game, caused by our rule; seamless textures requested, §3.10.8) | `incoming/islands/Idle-Grounds-Islands-083.zip` | 2 rejected |
+| 2027-01-02 | **Center seamless paving reviewed (files + Play):** `island_center_paving_{path,plaza}_128x128.png` **accepted**, in game (§3.10.9) | `incoming/islands/Idle-Grounds-Islands-084.zip` | 2 accepted |
 | 2026-12-25 | **AT2 Center repair reviewed (files + script checks + Play), v6.54:** `island_center_auto_{path,plaza}_128x160.png` **rejected** (seams fixed, surfaces read flat; paving rule added, §3.10.7) | `incoming/islands/Idle-Grounds-Islands-082.zip` | 2 rejected |
 | 2026-12-25 | **AT2 Center reviewed (files + script checks + Play), v6.53:** `island_center_auto_{ground,meadow}_128x160.png`, `island_center_auto_sidewall_64x128.png` **accepted** and integrated; `island_center_auto_{path,plaza}_128x160.png` **rejected** (§3.10.6) | `incoming/islands/Idle-Grounds-Islands-075.zip` | 3 accepted, 2 rejected |
 | 2026-11-10 | `island_{lotus,thunder,ravine,tribulation}_auto_*_128x160.png` (13 sheets) and `island_{lotus,thunder,tribulation}_auto_sidewall_64x128.png` (3) | `incoming/islands/Idle-Grounds-Islands-071.zip` ... `-074.zip` | **v6.50 accepted in game and integrated** (dual grid, preview Island 1x / 2x; canvas-edge band removed in-house, see 3.10.4) |

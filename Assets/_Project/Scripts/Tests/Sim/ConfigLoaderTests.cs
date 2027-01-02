@@ -51,7 +51,7 @@ namespace IdleGrounds.Sim.Tests
             CollectionAssert.AreEqual(new[] { "wood", "bamboo", "charcoal", "firestone", "thunderwood" }, cfg.FuelKeys.ToArray());
             Assert.AreEqual(60000, cfg.FuelMs("firestone"));
             Assert.AreEqual(32, cfg.grid.cell);
-            Assert.AreEqual(93, cfg.grid.cells);
+            Assert.AreEqual(GridDef.ShippedCells, cfg.grid.cells, "the compile-time constant (Island.Cells, editor builders) says what the data says");
         }
 
         [Test]
@@ -171,6 +171,26 @@ namespace IdleGrounds.Sim.Tests
             }
             var corners = cfg.ZoneRects("corners").Select(r => r.ToString()).ToArray();
             CollectionAssert.AreEqual(new[] { "0..24,0..24", "0..24,68..92", "68..92,0..24", "68..92,68..92" }, corners);
+        }
+
+        /// <summary>Where the shipped layout puts things: the one table of literal cells (other tests derive theirs from the config).</summary>
+        [Test]
+        public void ShippedLayout_Landmarks()
+        {
+            var sim = SimTestUtil.NewSim(out _);
+            (int, int) B(string area, string type) { var b = sim.State.Area(area).buildings.First(x => x.type == type); return (b.row, b.col); }
+            (int, int) N(string area, string kind) { var n = sim.State.Area(area).nodes.First(x => x.kind == kind); return (n.row, n.col); }
+            (int, int) I(string key) { var r = sim.Config.Region(key); return (r.islandCol, r.islandRow); }
+            Assert.AreEqual(93, sim.Ctx.N);
+            Assert.AreEqual(15, sim.Nodes.AreaScale(), "node count factor of the big fields");
+            Assert.AreEqual((44, 44), B("center", "center"));
+            Assert.AreEqual((10, 10), B("center", "dragon"));
+            Assert.AreEqual((1, 44), B("center", "sky_shrine"));
+            Assert.AreEqual((79, 11), N("center", "quarry"));
+            Assert.AreEqual((10, 44), N("center", "spirittree"));
+            Assert.AreEqual((11, 11), N("fishing", "spring"));
+            Assert.AreEqual((45, 45), N("tribulation", "peachtree"));
+            Assert.AreEqual(((123, 0), (249, 4), (125, -128)), (I("center"), I("mine"), I("celestial")));
         }
 
         [Test]

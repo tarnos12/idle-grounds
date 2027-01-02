@@ -24,7 +24,7 @@ namespace IdleGrounds.Sim.Tests
             }
             var peach = sim.State.Area("tribulation").nodes.Single(n => n.isFixed && n.kind == "peachtree");
             Assert.AreEqual("immortal_peach", peach.dropItem);
-            Assert.AreEqual((45, 45, 3), (peach.row, peach.col, peach.size), "centred in the peakHeart zone");
+            Assert.AreEqual((sim.Config.MidOf("peakHeart", 3), 3), ((peach.row, peach.col), peach.size), "centred in the peakHeart zone");
             // lotus pads float on the marsh only; reeds grow on its shore
             foreach (var n in sim.State.Area("lotus").nodes)
             {
@@ -58,11 +58,11 @@ namespace IdleGrounds.Sim.Tests
             Assert.IsNull(w.PlaceReason("lotus", marsh.r0 + 2, marsh.c0 + 2, "lotus_pond"), "Lotus Pond on marsh water");
             Assert.AreEqual("Water only", w.PlaceReason("lotus", 5, 45, "lotus_pond"), "not on the rim");
             Assert.AreEqual("Water only", w.PlaceReason("mine", 5, 45, "lotus_pond"), "no water on the Mine");
-            Assert.AreEqual("Water only", w.PlaceReason("thunder", 40, 40, "algae_farm"));
+            Assert.AreEqual("Water only", w.PlaceReason("thunder", sim.Config.MidOf("centre").r, sim.Config.MidOf("centre").c, "algae_farm"));
             var pond = sim.Config.ZoneRects(PondShape.ZoneKey);
             var cell = pond.OrderByDescending(r => r.c1 - r.c0).First();
             Assert.IsNull(w.PlaceReason("fishing", cell.r0, cell.c0 + 1, "lotus_pond") == null ? null : w.PlaceReason("fishing", cell.r0 - 1, cell.c0 + 1, "algae_farm") == "Water only" ? null : "fishing water", "Fishing keeps its pond");
-            Assert.AreEqual("Build on the rim, outside the field", w.PlaceReason("lotus", 45, 45, "workbench"), "the marsh is not building land");
+            Assert.AreEqual("Build on the rim, outside the field", w.PlaceReason("lotus", sim.Config.MidOf("marsh").r, sim.Config.MidOf("marsh").c, "workbench"), "the marsh is not building land");
         }
 
         [Test]

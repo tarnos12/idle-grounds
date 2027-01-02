@@ -11,7 +11,7 @@ namespace IdleGrounds.Editor
     public static class DataImporter
     {
         const string Root = "Assets/_Project/Data/";
-        const string JsonPath = Root + "Source/game-data.json";
+        internal const string JsonPath = Root + "Source/game-data.json";
         const string AtlasPath = "Assets/_Project/Art/Sprites/Emoji/emoji_atlas.png";
         const string ItemSpriteDir = "Assets/_Project/Art/Sprites/Items/";
         const string OldIcons = "old-game/assets/icons/";

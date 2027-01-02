@@ -1,6 +1,6 @@
 {
   "title": "Idle Grounds: plan",
-  "updated": "2027-01-02 05:30",
+  "updated": "2027-01-02 06:47",
   "source": "Source of truth: docs/Design/plan.json, edited with tools/plan/set-task.cjs.",
   "statusMeaning": {
     "task": {
@@ -663,10 +663,9 @@
         {
           "title": "Auto tiles AT2: built islands (ground, overlays, paths, side walls)",
           "detail": "Owner note 2026-11-09: auto tiles for each island. AT1 (4 future islands) is done; AT2 requests the sheets for the 7 built islands per ART-SPEC 3.10, then the builder switches them over after review.",
-          "status": "in-progress",
+          "status": "done",
           "size": "L",
-          "owner": "Claude",
-          "now": "Checking the new seamless Center paving (Islands-084) in game"
+          "owner": "Claude"
         },
         {
           "title": "New Islands look pass (Lotus, Thunder, Ravine, Tribulation)",
@@ -723,7 +722,7 @@
           "status": "in-progress",
           "size": "L",
           "owner": "Claude",
-          "now": "Measuring how much space is used and choosing the new size"
+          "now": "Save support done; switching the game rules to 61x61, then rebuilding the Islands"
         },
         {
           "title": "Better art for everything that looks bad",
@@ -744,10 +743,9 @@
         {
           "title": "Look fixes on our side: UI icons",
           "detail": "From the art audit: raw sprite text in Request panels (12 items missing from the text atlas), emoji still used for items in text, Stats/Demolish icons not wired, stretched frame textures, lotus pads not showing.",
-          "status": "in-progress",
+          "status": "done",
           "size": "M",
-          "owner": "Claude",
-          "now": "Fixing raw icon text in the Request panels"
+          "owner": "Claude"
         },
         {
           "title": "Curved edges for patches and ponds",

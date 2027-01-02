@@ -11,6 +11,7 @@ namespace IdleGrounds.Game
     ///   (<see cref="AskAscend"/>) — the confirm dialog offers "Ascend to Immortality"; the ending card itself is
     ///   <see cref="DragonDialogView"/> (pull-based on <see cref="Simulation.EndingPending"/>). Free play continues.</item>
     /// <item>Esc chain (BuildController.Escape: confirm, then the world panels, then these): stats → help → welcome.</item>
+    /// <item>Smaller Islands (ADR 0008): short toasts when a save was moved onto the smaller grid, while buildings wait for room, and when they come back.</item>
     /// <item>RunReset (in-place load): closes the world panels (BuildController) and cancels hand holds.</item>
     /// </list>
     /// </summary>
@@ -21,6 +22,9 @@ namespace IdleGrounds.Game
         public const string AscendText = "The ending plays once - then your grounds stay as they are and free play continues.";
         public const string AscendAgainTitle = "Watch the ending again?";
         public const string AscendAgainText = "The Heavenly Gate plays the ending once more. Your grounds stay as they are.";
+
+        /// <summary>Notices about moved buildings stay longer than other toasts (two lines to read at the start of a session).</summary>
+        const float GridNoticeSeconds = 9f;
 
         [SerializeField] GameRunner runner;
         [SerializeField] BuildController build;
@@ -64,6 +68,10 @@ namespace IdleGrounds.Game
             subscribed = runner.Sim;
             subscribed.Events.RunReset += OnRunReset;
             subscribed.Events.HeavenlyGateRaised += OnGateRaised;
+            subscribed.Events.ParkedPlaced += OnParkedPlaced;
+            Notice(subscribed.Parking.MovedNotice());
+            Notice(subscribed.Parking.WaitingNotice());
+            subscribed.State.gridMove = null;      // told once
             if (!runner.State.introSeen) welcome.ShowIntro();
         }
 
@@ -90,6 +98,7 @@ namespace IdleGrounds.Game
             if (subscribed == null) return;
             subscribed.Events.RunReset -= OnRunReset;
             subscribed.Events.HeavenlyGateRaised -= OnGateRaised;
+            subscribed.Events.ParkedPlaced -= OnParkedPlaced;
             subscribed = null;
         }
 
@@ -100,6 +109,10 @@ namespace IdleGrounds.Game
             var hand = FindFirstObjectByType<HandController>();
             if (hand != null) hand.CancelHolds();
         }
+
+        void OnParkedPlaced(int placed, string area, Building last) => Notice(subscribed.Parking.PlacedNotice(placed, area, last));
+
+        void Notice(string text) { if (text != null && toast != null) toast.Show(text, ToastKind.Info, GridNoticeSeconds); }
 
         void OnGateRaised(string area, Building gate) => AskAscend();
 

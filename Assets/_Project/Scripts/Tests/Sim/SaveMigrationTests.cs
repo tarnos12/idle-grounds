@@ -25,9 +25,9 @@ namespace IdleGrounds.Sim.Tests
             S.bonuses.entries.Clear();
             S.legacyPerks.entries.Clear();
             S.quest.chain = 2; S.quest.idx = 3;     // an older quest chain
-            builtGate = new Building { id = S.Area("center").nextBuildId++, type = "ascension_gate", row = 40, col = 70, built = true };
+            builtGate = new Building { id = S.Area("center").nextBuildId++, type = "ascension_gate", row = sim.Ctx.N - 53, col = sim.Ctx.N - 23, built = true };
             S.Area("center").buildings.Add(builtGate);
-            ghostGate = new Building { id = S.Area("mine").nextBuildId++, type = "ascension_gate", row = 10, col = 60, built = false };
+            ghostGate = new Building { id = S.Area("mine").nextBuildId++, type = "ascension_gate", row = 10, col = sim.Ctx.N - 33, built = false };
             ghostGate.paid.Set("talisman", 3); ghostGate.paid.Set("dragon_scale", 1);
             S.Area("mine").buildings.Add(ghostGate);
             string j = SaveCodec.Serialize(S, clock.NowMs);
@@ -94,7 +94,7 @@ namespace IdleGrounds.Sim.Tests
             Assert.AreEqual(mineTal0 + 3, Ground(s, "mine", "talisman"));
             Assert.AreEqual(mineScale0 + 1, Ground(s, "mine", "dragon_scale"));
             double cell = sim.Config.grid.cell;
-            var talAtGate = s.Area("center").ground.Where(g => g.item == "talisman" && System.Math.Abs(g.x - (70 + 2.5) * cell) < 40 && System.Math.Abs(g.y - (40 + 2.5) * cell) < 40).Count();
+            var talAtGate = s.Area("center").ground.Where(g => g.item == "talisman" && System.Math.Abs(g.x - (built.col + 2.5) * cell) < 40 && System.Math.Abs(g.y - (built.row + 2.5) * cell) < 40).Count();
             Assert.AreEqual(14, talAtGate, "the gate's cost drops at its cell");
             foreach (var a in s.areas)
             {

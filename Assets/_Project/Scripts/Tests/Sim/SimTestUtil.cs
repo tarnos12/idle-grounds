@@ -46,6 +46,28 @@ namespace IdleGrounds.Sim.Tests
             return sim;
         }
 
+        // ---- places on an Island, from the config (ADR 0008: the grid size may change) ----
+
+        public static ZoneRect Rect(this GameConfig c, string zone) => c.ZoneRects(zone)[0];
+        /// <summary>Top-left cell of a <paramref name="size"/> x <paramref name="size"/> thing in the middle of a zone.</summary>
+        public static (int r, int c) MidOf(this GameConfig cfg, string zone, int size = 1)
+        {
+            var z = cfg.Rect(zone);
+            return (z.r0 + (z.r1 - z.r0 + 1 - size) / 2, z.c0 + (z.c1 - z.c0 + 1 - size) / 2);
+        }
+        /// <summary>The Altar's top-left cell (the middle of the grid).</summary>
+        public static (int r, int c) Altar(this GameConfig cfg) => ((cfg.grid.cells - 5) / 2, (cfg.grid.cells - 5) / 2);
+        /// <summary>Open build land on the Center: inside the Altar clearing, near its north-west corner.</summary>
+        public static (int r, int c) Open(this GameConfig cfg) { var z = cfg.Rect("centre"); return (z.r0 + 5, z.c0 + 5); }
+        /// <summary>Open build land on the Center, south-west of the Altar (the starter Workbench's place).</summary>
+        public static (int r, int c) BelowAltar(this GameConfig cfg) { var a = cfg.Altar(); return (a.r + 11, a.c - 8); }
+        /// <summary>Build land on an outer Island's northern rim, right of the middle.</summary>
+        public static (int r, int c) Rim(this GameConfig cfg) => (5, cfg.grid.cells - 33);
+        public static (int r, int c) Plus(this (int r, int c) p, int dr, int dc) => (p.r + dr, p.c + dc);
+        public static Building PlaceBuilt(this BuildingSystem s, string area, string type, (int r, int c) at, string lockItem = null, bool starter = true) => s.PlaceBuilt(area, type, at.r, at.c, lockItem, starter);
+        public static Building PlaceGhost(this Simulation s, string area, string type, (int r, int c) at) => s.PlaceGhost(area, type, at.r, at.c);
+        public static string PlaceReason(this Simulation s, string area, string type, (int r, int c) at) => s.PlaceReason(area, type, at.r, at.c);
+
         public static int CountGround(AreaState a, string item)
         {
             int n = 0;

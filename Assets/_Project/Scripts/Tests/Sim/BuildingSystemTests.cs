@@ -46,12 +46,12 @@ namespace IdleGrounds.Sim.Tests
             var c = sim.State.Area("center");
             var altar = c.buildings.Single(b => b.type == "center");
             var dragon = c.buildings.Single(b => b.type == "dragon");
-            Assert.AreEqual((44, 44, true), (altar.row, altar.col, altar.built));
-            Assert.AreEqual((10, 10, true), (dragon.row, dragon.col, dragon.built));
+            Assert.AreEqual((sim.Config.Altar(), true), ((altar.row, altar.col), altar.built));
+            Assert.AreEqual((sim.Config.MidOf("cornerTL", 5), true), ((dragon.row, dragon.col), dragon.built));
             Assert.AreEqual(1, altar.id); Assert.AreEqual(2, dragon.id);
             Assert.IsFalse(sim.Demolish("center", altar.id));
             Assert.IsFalse(sim.Demolish("center", dragon.id));
-            Assert.AreSame(altar, sim.BuildingAt("center", 46 * 32 + 5, 46 * 32 + 5));
+            Assert.AreSame(altar, sim.BuildingAt("center", sim.Ctx.PlayPx / 2, sim.Ctx.PlayPx / 2));
             // right-click on the altar / dragon never drops the item (M5 hooks unset)
             sim.Hand.Add("wood", 3);
             Assert.IsNull(MClick(sim, altar));
@@ -149,26 +149,27 @@ namespace IdleGrounds.Sim.Tests
         public void PlaceReasons()
         {
             var sim = M3Util.NoSpawnCenter(out _);
-            Assert.AreEqual("Off the edge", sim.PlaceReason("center", "workbench", 91, 30));
+            var open = sim.Config.Open();
+            Assert.AreEqual("Off the edge", sim.PlaceReason("center", "workbench", sim.Ctx.N - 2, 30));
             Assert.AreEqual("Off the edge", sim.PlaceReason("center", "workbench", -1, 30));
             Assert.AreEqual("Build around the Altar clearing", sim.PlaceReason("center", "workbench", 2, 30));   // midTop
             Assert.AreEqual("Build around the Altar clearing", sim.PlaceReason("center", "workbench", 3, 3));    // cornerTL
-            Assert.AreEqual("Blocked", sim.PlaceReason("center", "workbench", 45, 45));                          // the Altar
-            Assert.IsNull(sim.PlaceReason("center", "workbench", 30, 30));
+            Assert.AreEqual("Blocked", sim.PlaceReason("center", "workbench", sim.Config.Altar().Plus(1, 1)));       // the Altar
+            Assert.IsNull(sim.PlaceReason("center", "workbench", open));
             Assert.IsNull(sim.PlaceReason("center", "gathering_stone", 3, 3), "anyZone ignores noBuild");
-            Assert.AreEqual("Blocked", sim.PlaceReason("center", "gathering_stone", 12, 12), "dragon");
-            Assert.AreEqual("Build on the rim, outside the field", sim.PlaceReason("farm", "workbench", 40, 40));
-            Assert.AreEqual("Fuel rack blocked", sim.PlaceReason("center", "kiln", 30, 2), "col-3 < 0");
-            Assert.IsNull(sim.PlaceReason("center", "kiln", 30, 26), "midLeft is buildable in center");
-            Assert.AreEqual("Locked", sim.PlaceReason("center", "algae_farm", 30, 30));   // stage-locked first
+            Assert.AreEqual("Blocked", sim.PlaceReason("center", "gathering_stone", sim.Config.MidOf("cornerTL")), "dragon");
+            Assert.AreEqual("Build on the rim, outside the field", sim.PlaceReason("farm", "workbench", sim.Config.MidOf("centre")));
+            Assert.AreEqual("Fuel rack blocked", sim.PlaceReason("center", "kiln", open.r, 2), "col-3 < 0");
+            Assert.IsNull(sim.PlaceReason("center", "kiln", open.r, open.c - 4), "its rack reaches midLeft: buildable in center");
+            Assert.AreEqual("Locked", sim.PlaceReason("center", "algae_farm", open));   // stage-locked first
         }
 
         [Test]
         public void PlaceReasons_LockedAndWaterAndRack()
         {
             var fresh = SimTestUtil.NewSim(out _);
-            Assert.AreEqual("Locked", fresh.PlaceReason("center", "kiln", 30, 30));
-            Assert.IsNull(fresh.PlaceGhost("center", "kiln", 30, 30));
+            Assert.AreEqual("Locked", fresh.PlaceReason("center", "kiln", fresh.Config.Open()));
+            Assert.IsNull(fresh.PlaceGhost("center", "kiln", fresh.Config.Open()));
             Assert.IsFalse(fresh.IsBuildingUnlocked("storehouse"));
             fresh.State.quest.idx = fresh.Config.QuestIndex("wood") + 1;
             Assert.IsTrue(fresh.IsBuildingUnlocked("storehouse"), "revealed by the wood quest");
@@ -184,14 +185,14 @@ namespace IdleGrounds.Sim.Tests
             Assert.AreEqual("Blocked", sim.PlaceReason("volcano", "gathering_stone", 5, 38));
             Assert.AreEqual("Blocked", sim.PlaceReason("volcano", "kiln", 5, 42));
             // anyZone 1x1 inside volcano's centre (noBuild) is fine
-            Assert.IsNull(sim.PlaceReason("volcano", "gathering_stone", 40, 40));
+            Assert.IsNull(sim.PlaceReason("volcano", "gathering_stone", sim.Config.MidOf("centre")));
             Assert.AreEqual("Water only", sim.PlaceReason("fishing", "algae_farm", 5, 30));
-            Assert.AreEqual("Water only", sim.PlaceReason("fishing", "algae_farm", 40, 40), "snow: only the drawn pond is water (PondTests)");
-            Assert.AreEqual("Locked", sim.PlaceReason("volcano", "heavenly_gate", 10, 60), "Celestial Peak still locked");
+            Assert.AreEqual("Water only", sim.PlaceReason("fishing", "algae_farm", sim.Config.Open()), "snow: only the drawn pond is water (PondTests)");
+            Assert.AreEqual("Locked", sim.PlaceReason("volcano", "heavenly_gate", sim.Config.Rim()), "Celestial Peak still locked");
             sim.State.world.SetUnlocked("celestial", true);
-            Assert.AreEqual("Only on Celestial Peak", sim.PlaceReason("volcano", "heavenly_gate", 10, 60));
-            Assert.IsNotNull(sim.PlaceGhost("celestial", "heavenly_gate", 10, 60));
-            Assert.AreEqual("Only one Heavenly Gate", sim.PlaceReason("celestial", "heavenly_gate", 10, 70));
+            Assert.AreEqual("Only on Celestial Peak", sim.PlaceReason("volcano", "heavenly_gate", sim.Config.Rim()));
+            Assert.IsNotNull(sim.PlaceGhost("celestial", "heavenly_gate", sim.Config.Rim()));
+            Assert.AreEqual("Only one Heavenly Gate", sim.PlaceReason("celestial", "heavenly_gate", sim.Config.Rim().Plus(0, 10)));
         }
 
         [Test]
@@ -202,9 +203,10 @@ namespace IdleGrounds.Sim.Tests
             sim.Events.BuildingPlaced += (a, b) => placed++;
             sim.Events.BuildingCompleted += (a, b) => completed++;
             sim.Events.SoundRequested += (n, a) => sfx.Add(n);
-            var g = sim.PlaceGhost("center", "workbench", 30, 30);
+            var open = sim.Config.Open();
+            var g = sim.PlaceGhost("center", "workbench", open);
             Assert.IsNotNull(g); Assert.IsFalse(g.built); Assert.AreEqual(1, placed);
-            Assert.IsTrue(sim.Occupancy.IsOccupied(sim.State.Area("center"), 31, 31), "ghosts occupy");
+            Assert.IsTrue(sim.Occupancy.IsOccupied(sim.State.Area("center"), open.r + 1, open.c + 1), "ghosts occupy");
             int wbCost = sim.Config.Building("workbench").cost.First(q => q.item == "wood").qty;
             sim.State.handCap = 100;                      // the shipped workbench cost exceeds the starting hand
             sim.Hand.Add("stone", 2);
@@ -259,7 +261,7 @@ namespace IdleGrounds.Sim.Tests
             c.ground.Clear();
             int demolished = 0; sim.Events.BuildingDemolished += (a, b) => demolished++;
             // ghost: only what was paid
-            var g = sim.PlaceGhost("center", "paper_mill", 30, 30);
+            var g = sim.PlaceGhost("center", "paper_mill", sim.Config.Open());
             sim.Hand.Add("wood", 3);
             for (int i = 0; i < 3; i++) M3Util.Click(sim, "center", g);
             Assert.IsTrue(sim.Demolish("center", g.id));
@@ -358,10 +360,10 @@ namespace IdleGrounds.Sim.Tests
             Assert.IsTrue(sim.Buildings.GenProducing("volcano", hg), "live: growing again at once (not the throttled pileFull)");
 
             // not a generator / not built: never producing
-            var kiln = sim.Buildings.PlaceBuilt("volcano", "kiln", 5, 60, starter: false);
+            var kiln = sim.Buildings.PlaceBuilt("volcano", "kiln", sim.Config.Rim(), starter: false);
             Assert.IsFalse(sim.Buildings.GenProducing("volcano", kiln));
             Building ghost = null;
-            for (int r = 5; r < 90 && ghost == null; r += 3) for (int c = 5; c < 90 && ghost == null; c += 3) if (sim.PlaceReason("volcano", "herb_garden", r, c) == null) ghost = sim.PlaceGhost("volcano", "herb_garden", r, c);
+            for (int r = 5; r < sim.Ctx.N && ghost == null; r += 3) for (int c = 5; c < sim.Ctx.N && ghost == null; c += 3) if (sim.PlaceReason("volcano", "herb_garden", r, c) == null) ghost = sim.PlaceGhost("volcano", "herb_garden", r, c);
             Assert.IsNotNull(ghost);
             Assert.IsFalse(sim.Buildings.GenProducing("volcano", ghost), "a ghost does not grow");
             Assert.IsFalse(sim.Buildings.GenProducing("volcano", null));

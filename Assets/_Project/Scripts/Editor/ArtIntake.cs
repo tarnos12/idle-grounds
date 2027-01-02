@@ -68,7 +68,7 @@ namespace IdleGrounds.Editor
                 "ui_btn_normal", "ui_btn_hover", "ui_btn_pressed", "ui_btn_disabled",
                 "ui_btn_primary_normal", "ui_btn_primary_hover", "ui_btn_primary_pressed", "ui_btn_primary_disabled",
                 "ui_btn_toggle_on", "ui_btn_toggle_danger");
-            Add(12, 12, 10, 0, "ui_bottombar_bg");
+            Add(19, 36, 10, 0, "ui_bottombar_bg");     // the stretched centre is columns 19..27, which are identical: no smear
             Add(20, 20, 20, 20, "ui_questpanel_frame");
             Add(10, 10, 10, 10, "ui_card_normal", "ui_card_target", "ui_card_affordable", "ui_card_dim");
             Add(3, 3, 3, 3, "ui_progress_track", "ui_progress_fill_gold", "ui_progress_fill_green", "ui_progress_fill_red", "ui_scrollbar");
@@ -405,7 +405,7 @@ namespace IdleGrounds.Editor
             foreach (var k in new[] { "island_lotus_water", "island_ravine_glowvine", "island_thunder_spark", "island_tribulation_runes" })
                 used.Add(k);
             foreach (var biome in AllBiomes) used.Add("island_" + biome + "_ground_blob");
-            foreach (var k in new[] { "island_center_path", "island_center_plaza", "island_fishing_water", "island_volcano_lavacrack",
+            foreach (var k in new[] { "island_center_path", "island_center_plaza", "island_center_paving_path", "island_center_paving_plaza", "island_fishing_water", "island_volcano_lavacrack",
                 "island_celestial_twinkle", "zone_wood_patch", "zone_stone_patch", "zone_clay_patch", "zone_sand_patch", "zone_water_patch" })
                 used.Add(k);
             used.Add("bld_dragon");     // compatibility key, superseded by dragon_sleeping
@@ -455,6 +455,7 @@ namespace IdleGrounds.Editor
                 Debug.LogWarning($"ArtIntake: '{key}' has no wiring target yet (kept in Art/Incoming; unknown or not-yet-consumed key).");
             }
 
+            ItemSpriteAssetBuilder.Build();      // inline text icons follow the item art
             AssetDatabase.SaveAssets();
             int hi = 0; foreach (var d in densityMap.Values) if (d == ArtKeys.HighDensity) hi++;
             Debug.Log($"ArtIntake: {wired} assignment(s) changed, {replaced} placeholder file(s) replaced, {warnings} unwired key(s) of {map.Count} delivered ({hi} at 64 px per cell).");

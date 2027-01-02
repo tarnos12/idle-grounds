@@ -35,22 +35,13 @@ namespace IdleGrounds.Editor
             public (string zone, string role)[] zones;
         }
 
-        // Zone rectangles (inclusive r0,c0,r1,c1) from data-catalog section 4.
-        static readonly Dictionary<string, CellRect> ZoneRects = new Dictionary<string, CellRect>
+        /// <summary>A zone's rectangle from game-data.json (the one source of the layout).</summary>
+        static CellRect ZoneRectOf(string zone)
         {
-            { "cornerTL", new CellRect(0, 0, 24, 24) },
-            { "cornerTR", new CellRect(0, 68, 24, 92) },
-            { "cornerBL", new CellRect(68, 0, 92, 24) },
-            { "cornerBR", new CellRect(68, 68, 92, 92) },
-            { "centre", new CellRect(25, 25, 67, 67) },
-            { "midTop", new CellRect(0, 25, 24, 67) },
-            { "midLeft", new CellRect(25, 0, 67, 24) },
-            { "clayField", new CellRect(76, 76, 84, 84) },
-            { "quarryField", new CellRect(76, 8, 84, 16) },
-            { "springField", new CellRect(8, 8, 16, 16) },
-            { "woodField", new CellRect(12, 40, 20, 48) },
-            { "sandField", new CellRect(42, 14, 50, 22) },
-        };
+            var z = (zoneConfig ??= Sim.GameConfigJson.Load(File.ReadAllText(DataImporter.JsonPath)).Build()).ZoneRects(zone)[0];
+            return new CellRect(z.r0, z.c0, z.r1, z.c1);
+        }
+        static Sim.GameConfig zoneConfig;     // reloaded with every script reload
 
         struct CoastKeep
         {
@@ -280,7 +271,7 @@ namespace IdleGrounds.Editor
                 zm.zoneName = zone;
                 zm.role = role;
                 zm.color = ZoneColor(role);
-                zm.rects.Add(ZoneRects[zone]);
+                zm.rects.Add(ZoneRectOf(zone));
             }
 
             // Veil (enabled while locked): fog masked to the whole landmass; sized/masked by IslandCoastBuilder.RebuildDerived.

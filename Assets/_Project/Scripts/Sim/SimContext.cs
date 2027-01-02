@@ -48,6 +48,7 @@ namespace IdleGrounds.Sim
         public AutomationSystem Automation;
         public ShrineSystem Shrine;
         public RequesterSystem Requests;
+        public ParkingSystem Parking;
 
         public SimContext(GameConfig cfg, GameState state, IClock clock, IRng rng)
         {

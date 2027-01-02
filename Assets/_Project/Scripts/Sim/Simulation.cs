@@ -48,6 +48,7 @@ namespace IdleGrounds.Sim
             Ctx.Automation = new AutomationSystem(Ctx);
             Ctx.Shrine = new ShrineSystem(Ctx);
             Ctx.Requests = new RequesterSystem(Ctx);
+            Ctx.Parking = new ParkingSystem(Ctx);
             Ctx.Hand.FeedBuilding = Ctx.Buildings.FeedBuilding;
             Ctx.Buildings.AltarFeed = Ctx.Upgrades.AltarFeed;
             Ctx.Buildings.DragonFeed = Ctx.Dragon.Feed;
@@ -113,6 +114,7 @@ namespace IdleGrounds.Sim
         public void MarkIntroSeen() => State.introSeen = true;
 
         public BuildingSystem Buildings => Ctx.Buildings;
+        public ParkingSystem Parking => Ctx.Parking;
         public ConverterSystem Converters => Ctx.Converters;
         public FuelSystem Fuel => Ctx.Fuel;
         public LogisticsSystem Logistics => Ctx.Logistics;
@@ -127,6 +129,8 @@ namespace IdleGrounds.Sim
             Ctx.Shrine.EnsurePlaced(Ctx.Shrine.Area);
             // ADR 0007 §4: the requester NPCs (after the Shrine; inserted into older saves at the nearest free spot)
             Ctx.Requests.EnsurePlaced();
+            // ADR 0008: buildings still waiting for room since the Islands shrank
+            Ctx.Parking.Retry();
         }
 
         /// <summary>`gameTick()` engine.js:2325. Returns the repaint hint.</summary>

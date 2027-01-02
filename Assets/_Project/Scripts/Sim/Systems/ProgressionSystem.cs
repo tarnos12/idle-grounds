@@ -550,6 +550,7 @@ namespace IdleGrounds.Sim
                 foreach (var n in area.nodes)
                     if (n.surfaceUntil != 0) n.surfaceUntil = _ctx.Now + win * 1000 * (0.5 + _ctx.Rng.Next01());
             _ctx.Events.RaiseRegionUnlocked(k);
+            _ctx.Parking.Retry(k);
         }
 
         /// <summary>
