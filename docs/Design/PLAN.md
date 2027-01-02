@@ -1,15 +1,14 @@
 # Idle Grounds: plan
 
-Updated 2027-01-02 05:30. Source of truth: docs/Design/plan.json, edited with tools/plan/set-task.cjs. Do not edit PLAN.md by hand: edit plan.json and run `node tools/plan/build-plan.cjs`.
+Updated 2027-01-02 05:59. Source of truth: docs/Design/plan.json, edited with tools/plan/set-task.cjs. Do not edit PLAN.md by hand: edit plan.json and run `node tools/plan/build-plan.cjs`.
 
-**99 of 112 tasks done**, 6 in progress, 0 to do, 1 blocked, 4 waiting.
+**100 of 112 tasks done**, 5 in progress, 0 to do, 1 blocked, 4 waiting.
 
 ## Being worked on now
 
 - **M3** Designer team visual pass: find and fix what makes the game look off: Batch A done; waiting for your answers (batch B) and sending the art request (batch C)
 - **M3** Art redo: dragon_stir@64, icicle underside, snowfall loop (Creatures-64-007 / Islands-066 / FX-009 rejections): Islands-070 accepted in game 2026-10-27 (v6.32)
 - **M3** Art redo: icicle underside (Islands-066 / -068 rejections; dragon_stir + snowfall passed in v6.26): Islands-070 accepted in game 2026-10-27 (v6.32)
-- **M3** Auto tiles AT2: built islands (ground, overlays, paths, side walls): Checking the new seamless Center paving (Islands-084) in game
 - **M3** Smaller Islands: Measuring how much space is used and choosing the new size
 - **M3** Look fixes on our side: world: Fixing green blobs, prop tint, bush rows and patch layers
 - **M3** Look fixes on our side: UI icons: Fixing raw icon text in the Request panels
@@ -20,7 +19,7 @@ Updated 2027-01-02 05:30. Source of truth: docs/Design/plan.json, edited with to
 | M1 | Unity port of the browser game |  | Done | 2 / 2 |
 | M2 | Balance and onboarding |  | Done | 5 / 5 |
 | M2b | Island requesters replace ascension (ADR 0007, accepted) |  | Waiting | 7 / 8 |
-| M3 | 3/4 world look (ADR 0005) |  | In progress | 75 / 83 |
+| M3 | 3/4 world look (ADR 0005) |  | In progress | 76 / 83 |
 | M4 | Art coverage |  | Later | 2 / 4 |
 | M5 | Builds and tech health |  | Waiting | 3 / 3 |
 | M6 | Agent team and background copy |  | In progress | 2 / 2 |
@@ -150,7 +149,7 @@ Give every Island the agreed 3/4 look: cliff walls, side faces, hanging undersid
 | Done | Auto tiles: dual-grid builder for the Wang-16 sheets (feature builder) | ART-SPEC §3.10.3 contract: import 128x160 sheets as 32x32 sprites (layout L = [[10,13,12,4],[14,15,7,9],[3,11,5,2],[8,6,1,0]] + F0-F3), display tilemap Auto_<terrain> offset (-0.5,-0.5) fed from a data cell set / hidden data tilemap, overlays at the Macro slot, water 3, path 4, side-face strip frame = cellY mod 4, menu Rebuild Auto Tiles, EditMode test 2x2 block -> [8,12,4]/[10,15,5]/[2,3,1]. Can start now on the template alpha (docs/art/reference/autotile) as placeholder art; preview Island for the AT1 review. | Claude |
 | Done | Apply in-house pixel fixes: 6 nodes + fox, boar, wolf | Owner pick 2026-11-09 (nodes_finish = use our fixes). Apply the prepared candidates (bamboo 1x1/2x2, reed bed 1x1/2x2, bone heap, soul vine leaves, fox 98 px, boar, wolf 33 px), integrate the ones whose islands exist (bamboo, fox, boar), check in Play; rest validated as previews. | Claude |
 | Done | Fishing: fish and algae only in the drawn pond, same pace | Owner pick 2026-11-09 (fish_zone = pond_zone). Spawn fish/algae and the Algae Farm water rule only on pond cells; rebalance spawn targets so the fishing pace stays the same (playthrough bot before/after). | Claude |
-| In progress | Auto tiles AT2: built islands (ground, overlays, paths, side walls) **(NOW)** | Owner note 2026-11-09: auto tiles for each island. AT1 (4 future islands) is done; AT2 requests the sheets for the 7 built islands per ART-SPEC 3.10, then the builder switches them over after review. | Claude |
+| Done | Auto tiles AT2: built islands (ground, overlays, paths, side walls) | Owner note 2026-11-09: auto tiles for each island. AT1 (4 future islands) is done; AT2 requests the sheets for the 7 built islands per ART-SPEC 3.10, then the builder switches them over after review. | Claude |
 | Done | New Islands look pass (Lotus, Thunder, Ravine, Tribulation) | Phase 4 ground is rough: blocky overlay patches at zoom-out, marsh water is a plain rectangle, Immortal Furnace uses the Pill Furnace icon. In-game art reviewer + art fixes in a bg copy. | Claude |
 | Done | Cleanup: unused stele art + Windows build size | Remove island_unlock_stele_* art (unused since Phase 2); find why the Windows build grew 482 -> 668 MB and trim if safe. | Claude |
 | Done | Wire side-face sheets on Lotus, Thunder, Tribulation coasts | AT1 side-face sheets show only in the autotile preview, not on those Islands coasts (found in AT2 Center review 2026-12-25). | Claude |
