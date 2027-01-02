@@ -1,0 +1,9 @@
+Center meadow ground, taller grass patch and south cliff pilot for v6.56 §3.11.3.
+
+Use by world position, Point filtering and Repeat. Ground and patch wrap in both axes. Cliff wraps horizontally only. The cliff 3×3 preview stacks three repeats to inspect the horizontal join.
+
+Technical checks: see VALIDATION.json.
+
+Point sampled to exact dimensions, adjusted average floor color, equalized opposing tile edges and reduced to 16 or fewer colors. Some larger natural features are recognizable across a deliberate 3×3 proof at 256 px periods. Check how noticeable they are at normal gameplay zoom alongside props and biome masks.
+
+Reviewed for packaging; in-game review pending.

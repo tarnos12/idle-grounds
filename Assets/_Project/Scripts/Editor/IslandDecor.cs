@@ -23,8 +23,10 @@ namespace IdleGrounds.Editor
         /// iceHoles: 2-frame ice-fishing hole sprites laid on the pond ice shelf (IslandDressingBuilder, FrameFlicker); underside: the
         /// Island's own hanging piece instead of vines / roots, hanging: which shared plants may hang there ("roots", "vines"; none when
         /// empty: bare rock) (IslandCoastBuilder.BuildUnderside); snowfall: fx key of the overlay
-        /// (SnowfallOverlay, hidden under Motion: calm).</summary>
-        [System.Serializable] public class Entry { public string island; public string trees; public bool noTrees; public int[] treeFrames; public string[] cover; public string[] hanging; public string props; public string bigProps; public string lip; public string floes; public string iceHoles; public string underside; public string snowfall; public KeySwap[] swaps; }
+        /// (SnowfallOverlay, hidden under Motion: calm); rare: "&lt;large|medium|small&gt;:&lt;frame&gt;:&lt;max&gt;", landmarks of the §3.11.5 scenery
+        /// that may stand only a few times; floor: frames of the small sheet that also grow on the play square (never one that looks
+        /// like a resource node) (IslandProps).</summary>
+        [System.Serializable] public class Entry { public string island; public string trees; public bool noTrees; public int[] treeFrames; public string[] cover; public string[] hanging; public string props; public string bigProps; public string lip; public string floes; public string iceHoles; public string underside; public string snowfall; public KeySwap[] swaps; public string[] rare; public int[] floor; }
         [System.Serializable] public class KeySwap { public string key; public string with; }
         [System.Serializable] class FileData { public Entry[] islands; }
 

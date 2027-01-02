@@ -62,6 +62,9 @@ namespace IdleGrounds.Game
         const float NeutralRange = 0.105f;
         static readonly string[] StoneMaps = { "CliffRim", "CoastSide", "SideWallW", "SideWallE", "SideWallWFoot", "SideWallEFoot", "Path", "Water", "Auto_water" };
 
+        /// <summary>Layers of an Island with its own ground texture that keep their colours (TexGround / TexPatch / TexField are in no list).</summary>
+        static readonly string[] Untinted = { "Value", "CliffRim", "CoastSide" };
+
         bool done;
         int tries;
 
@@ -92,9 +95,11 @@ namespace IdleGrounds.Game
         public static void Apply(Island isl)
         {
             Color ground = GroundTint(isl.islandKey), stone = StoneTint(isl.islandKey);
+            bool textured = isl.transform.Find("Dressing/TexGround") != null;      // ART-SPEC 3.11: textures are shown as delivered
             foreach (var tm in isl.GetComponentsInChildren<Tilemap>(true))
             {
                 string map = tm.gameObject.name;
+                if (textured && System.Array.IndexOf(Untinted, map) >= 0) continue;
                 if (IsGround(map)) tm.color = Mul(tm.color, ground);
                 else if (System.Array.IndexOf(StoneMaps, map) >= 0) tm.color = Mul(tm.color, stone);
                 else if (System.Array.IndexOf(DecorMaps, map) >= 0) tm.color = Mul(tm.color, DecorTint);
