@@ -1,0 +1,9 @@
+Wood, stone, clay, sand and spring water work fields for v6.56 §3.11.4.
+
+Sample by world position with Point filter and Repeat in both directions. Use the game’s rounded field mask.
+
+Technical checks: see VALIDATION.json.
+
+Point sampled to 128×128, reconciled wrap edges and reduced to 16 colors or fewer. 3×3 previews show any repeat in the chosen textures at normal viewing scale.
+
+Reviewed for packaging; in-game review pending.

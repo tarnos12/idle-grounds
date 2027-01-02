@@ -1,0 +1,48 @@
+{
+ "mode": "play",
+ "width": 1600,
+ "height": 900,
+ "warmupFrames": 60,
+ "ui": false,
+ "save": "",
+ "hideVeils": true,
+ "timeoutSeconds": 900,
+ "shots": [
+  { "name": "center_whole", "island": "center", "fit": true
+  },
+  { "name": "center_start", "island": "center", "x": 0, "y": 0, "size": 8.4
+  },
+  { "name": "center_play", "island": "center", "x": 0, "y": 0, "size": 14
+  },
+  { "name": "center_wood", "island": "center", "x": 0, "y": 21, "size": 10
+  },
+  { "name": "center_fields", "island": "center", "x": -22, "y": -24, "size": 12
+  },
+  { "name": "center_s", "island": "center", "x": 4, "y": -39, "size": 14
+  },
+  { "name": "center_s_close", "island": "center", "x": -18, "y": -35, "size": 7
+  },
+  { "name": "center_w", "island": "center", "x": -38, "y": 13, "size": 14
+  },
+  { "name": "center_n", "island": "center", "x": -30, "y": 41, "size": 14
+  },
+  { "name": "mine_whole", "island": "mine", "fit": true
+  },
+  { "name": "mine_play", "island": "mine", "x": 0, "y": 0, "size": 14
+  },
+  { "name": "mine_start", "island": "mine", "x": 13, "y": 9, "size": 8.4
+  },
+  { "name": "mine_s", "island": "mine", "x": 4, "y": -41, "size": 14
+  },
+  { "name": "mine_s_close", "island": "mine", "x": -18, "y": -38, "size": 7
+  },
+  { "name": "mine_e", "island": "mine", "x": 35, "y": 0, "size": 14
+  },
+  { "name": "fishing_spring", "island": "fishing", "x": -24, "y": 24, "size": 10
+  },
+  { "name": "farm_sand", "island": "farm", "x": -24, "y": 0, "size": 10
+  },
+  { "name": "sky_far", "island": "center", "x": 0, "y": -39, "size": 34
+  }
+ ]
+}

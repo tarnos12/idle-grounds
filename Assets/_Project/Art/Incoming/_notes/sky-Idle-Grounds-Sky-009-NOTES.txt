@@ -1,0 +1,9 @@
+Calm cloud sea and separate wisp overlay for v6.56 §3.11.6.
+
+Sample 1:1 without tint with Repeat in both directions. Move the wisp layer independently of the opaque base for parallax. Four nonzero alpha steps, 20.4% overlay coverage.
+
+Technical checks: see VALIDATION.json.
+
+The first wisp candidate was too sparse and replaced. The final image uses subtle hard-edged opacity bands and each PNG includes a 3×3 wrap preview. Check perceived repeat in Play.
+
+Reviewed for packaging; in-game review pending.

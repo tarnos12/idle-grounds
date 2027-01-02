@@ -83,6 +83,7 @@ namespace IdleGrounds.Editor
             if (!IsIncomingArt(assetPath)) return;
             if (AutoTileBuilder.IsSheet(assetPath)) return;      // §3.10 auto-tile sheets: 32 x 32 grid, AutoTileBuilder.Import
             var ti = (TextureImporter)assetImporter;
+            if (IslandTextures.IsSliced(assetPath)) { IslandTextures.Import(ti, assetPath); return; }      // §3.11 seamless textures
             string cat = CategoryOf(assetPath);
             string bn = Path.GetFileNameWithoutExtension(assetPath);
             ParseName(bn, out int frames, out int fw, out int fh, out int density);
@@ -437,6 +438,14 @@ namespace IdleGrounds.Editor
             foreach (var k in new[] { "island_center_auto_ground", "island_center_auto_meadow", "island_center_auto_sidewall",
                 "island_lotus_auto_sidewall", "island_thunder_auto_sidewall", "island_tribulation_auto_sidewall" })
                 used.Add(k);                             // AT2 Center sheets + AT1 side faces (AutoTileBuilder / CoastCurves)
+            // ART-SPEC §3.11: seamless textures (IslandTextures), scenery (IslandProps), calm sea (IslandsBuilder.BuildSky)
+            foreach (var biome in AllBiomes)
+            {
+                foreach (var t in new[] { "ground", "patch", "cliff" }) used.Add("island_" + biome + "_tex_" + t);
+                foreach (var s in new[] { "large", "medium", "small" }) used.Add("deco_" + biome + "_" + s);
+            }
+            foreach (var item in new[] { "wood", "stone", "clay", "sand", "water" }) used.Add("zone_" + item + "_tex");
+            used.Add("sky_sea_base"); used.Add("sky_sea_wisps");
             foreach (var k in IslandDecor.AllKeys()) used.Add(k);     // per-Island decor (island-decor.json; IslandCoastBuilder.BuildBoundary)
             if (IslandsBuilder.UseSkyDepthTexture) used.Add("sky_depth");
 
