@@ -1,0 +1,9 @@
+Immortal Furnace still for Idle Grounds v6.56 §3.11.1.
+
+Use 64 PPU, Point, no compression, no mipmaps, bottom-center pivot. Add animated flame and embers in the lower front opening during gameplay.
+
+Technical checks: see VALIDATION.json.
+
+ImageGen output was resized to the exact canvas at point sampling, then normalized to the 40 approved colors and binary alpha. Flat plinth centered at x=96. No Unity Play test was run.
+
+Reviewed for packaging; in-game review pending.

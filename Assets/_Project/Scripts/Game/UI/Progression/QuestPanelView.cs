@@ -248,7 +248,7 @@ namespace IdleGrounds.Game
                 unlockPool.Add(l);
             }
             int k = 0;
-            foreach (var b in reveals) unlockPool[k++].Set(sprites.Building(b.key), "", UiPalette.Gold);
+            foreach (var b in reveals) unlockPool[k++].Set(sprites.BuildingSmall(b.key), "", UiPalette.Gold);
             foreach (var e in items) unlockPool[k++].Set(sprites.Item(e.item), "+" + e.qty, UiPalette.Gold);
             for (int j = 0; j < unlockPool.Count; j++)
             {

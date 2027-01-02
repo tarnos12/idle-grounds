@@ -56,7 +56,7 @@ namespace IdleGrounds.Editor
                 var a = Get<BuildingAsset>(Root + "Buildings/Building_" + d.key + ".asset");
                 // TODO(ADR 0003): spirit_bridge has no atlas emoji yet — the Wisp Lantern icon stands in
                 a.def = d; a.icon = Atlas(ArtKeys.Building(d.key)) ?? (d.key == "spirit_bridge" ? Atlas("bld_wisp_lantern")
-                    : d.key == "immortal_furnace" ? Atlas("bld_pill_furnace") : null);     // ADR 0007 Phase 4: no art delivered yet, the Pill Furnace stands in
+                    : d.key == "immortal_furnace" ? Atlas("bld_pill_furnace") : null);     // fallback without delivered art (bld_immortal_furnace@64 is wired by ArtIntake)
                 a.hasRealArt = false;   // ArtIntake re-flags delivered art
                 Dirty(a); db.buildings.Add(a);
             }

@@ -213,7 +213,7 @@ namespace IdleGrounds.Game
         /// <summary>Delivered icon of an action button (the scene holds an emoji placeholder), or null to keep what is there.</summary>
         Sprite ActionArt(string button)
         {
-            string key = button == "StatsButton" ? "ui_stats" : button == "DemolishButton" ? "ui_demolish" : null;
+            string key = button == "StatsButton" ? "ui_stats" : button == "BuildButton" ? "ui_build" : button == "DemolishButton" ? "ui_demolish" : null;
             return key == null ? null : runner.Database.UiSprite(key);
         }
 

@@ -415,6 +415,21 @@
       ]
     },
     {
+      "key": "bld_immortal_furnace",
+      "note": "Still bld_immortal_furnace@64 (Buildings-64-024, accepted 2027-01-02). While it burns: ember glow and flames in the dark front mouth, the violet lid crystal and door gem pulse.",
+      "still": [192, 384], "fps": 8, "steps": 8, "play": "working", "replaceDeliveredLoop": true,
+      "effects": [
+        { "type": "glow", "name": "embers", "rect": [72, 300, 48, 22], "masks": [ { "hue": [0, 55], "sat": [0.45, 1], "val": [0.35, 1] } ],
+          "colorA": "#C2521C", "colorB": "#FF8A1F", "alpha": [0.25, 0.75], "period": 0.7, "additive": true },
+        { "type": "flicker", "name": "flames", "sprite": "flame", "size": [6, 16], "count": 4, "points": [84, 319, 92, 320, 100, 319, 108, 320],
+          "alpha": [0.75, 1], "calm": "1", "sort": 1 },
+        { "type": "glow", "name": "lid crystal", "rect": [80, 0, 32, 46], "masks": [ { "hue": [240, 300], "sat": [0.2, 1], "val": [0.5, 1] } ],
+          "colorA": "#7D5FC4", "colorB": "#B9A2F0", "alpha": [0, 0.5], "period": 1.6, "additive": true },
+        { "type": "glow", "name": "door gem", "rect": [88, 254, 16, 22], "masks": [ { "hue": [240, 300], "sat": [0.2, 1], "val": [0.5, 1] } ],
+          "colorA": "#7D5FC4", "colorB": "#B9A2F0", "alpha": [0, 0.5], "period": 1.6, "phase": 0.5, "additive": true }
+      ]
+    },
+    {
       "key": "bld_thunder_forge",
       "note": "Still bld_thunder_forge@64 (Buildings-64-019, validated 2026-10-27; Thunder Crag burner, waits on ADR 0007 Phase 3+). While it burns: the violet embers in the dark mouth glow, lightning sparks crackle over the anvil, the anvil crystal and the chimney crystal pulse and the two hanging crystal lanterns flicker violet.",
       "still": [192, 384], "fps": 8, "steps": 8, "play": "working", "replaceDeliveredLoop": true,

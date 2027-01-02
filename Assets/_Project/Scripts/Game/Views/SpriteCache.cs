@@ -66,6 +66,14 @@ namespace IdleGrounds.Game
             return s;
         }
 
+        /// <summary>The small icon of a building for menus and panels (ART-SPEC §3.11.9 "ui_bld_&lt;key&gt;", 32x32): the
+        /// shrunk building art turns to mush at ~30 px. Falls back to <see cref="Building"/> when there is none.</summary>
+        public Sprite BuildingSmall(string type)
+        {
+            var s = type != null ? db.UiSprite("ui_bld_" + type) : null;
+            return s != null ? s : Building(type);
+        }
+
         public Sprite BuildingArt(string type)
         {
             if (type == null) return db.BuildingArt(type);

@@ -53,6 +53,9 @@ namespace IdleGrounds.Game
             menu = m; Type = def.key; IsNew = isNew; IsTarget = target && lockedReason == null; Affordable = affordable; Locked = lockedReason != null; Tooltip = tooltip;
             name = "Card_" + def.key;
             icon.sprite = iconSprite;
+            // a ui_bld_* menu icon is 32x32: shown 1:1 (the 36 px box would scale its pixels unevenly)
+            if (iconSprite != null && iconSprite.rect.width == 32f && icon.TryGetComponent<LayoutElement>(out var ile))
+                ile.preferredWidth = ile.preferredHeight = ile.minWidth = ile.minHeight = 32f;
             if (nameText.enableAutoSizing)
             {
                 // the name keeps the body size (22 px on screen) and the card grows to fit it: auto-size drew 10-13 px names at

@@ -241,7 +241,7 @@ namespace IdleGrounds.Game
         {
             if (b == null) { LinkRow.SetEndpoint(e, null, null, "?"); return; }
             var def = runner.Config.Building(b.type);
-            Sprite icon = sprites.Building(b.type), item = null;
+            Sprite icon = sprites.BuildingSmall(b.type), item = null;
             string text;
             if (def != null && def.gather.enabled)
             {
