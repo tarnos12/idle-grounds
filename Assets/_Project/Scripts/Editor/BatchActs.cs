@@ -20,6 +20,7 @@ namespace IdleGrounds.Editor
     ///   pairBridges:island (art reviews: the first two built Spirit Bridges there are paired in memory, 1st sends, 2nd receives)
     ///   give:ITEM,N (hand) | clearHand | tribute:island (pay Shrine Tributes in order up to it) | shrinePanel
     ///   requestPanel:npc | pickRequest:id | payRequest:id,PCT (installments through the NPC) | completeRequest:id   (ADR 0007 §4)
+    ///   revealAll | buildScroll:0..1 (build menu reviews)
     ///   flowerSpot:TYPE@island (log free spots whose footprint covers a flower decor tile) | demolishAt:island,row,col | drop:ITEM,N@island,row,col
     /// </summary>
     public static partial class Batch
@@ -146,6 +147,18 @@ namespace IdleGrounds.Editor
                     var p = arg.Substring(at + 1).Split(',');
                     var gb = runner.Sim.PlaceGhost(p[0].Trim(), arg.Substring(0, at), int.Parse(p[1]), int.Parse(p[2]));
                     if (gb == null) Debug.LogError(Tag + "ghost refused: " + arg);
+                    break;
+                }
+                case "revealAll":   // art reviews: every building is listed in the build menu (quests, Dragon stages and requests done)
+                {
+                    runner.State.quest.idx = runner.Config.quests.Count; runner.State.dragon.stage = 4;
+                    foreach (var rq in runner.Config.balance.requesters) foreach (var q in rq.requests) runner.Sim.Requests.Complete(q.id);
+                    break;
+                }
+                case "buildScroll":   // art reviews: scroll the open build menu's strip (buildScroll:0..1)
+                {
+                    foreach (var sr in UnityEngine.Object.FindObjectsByType<UnityEngine.UI.ScrollRect>(FindObjectsSortMode.None))
+                        if (sr.horizontal && sr.content != null && sr.content.childCount > 10) { Canvas.ForceUpdateCanvases(); sr.horizontalNormalizedPosition = F(arg); }
                     break;
                 }
                 case "built":   // finished building placed straight through the sim near a cell (built:TYPE@island,row,col; art reviews)

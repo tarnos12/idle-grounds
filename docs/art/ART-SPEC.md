@@ -18,7 +18,7 @@
 > | 8 | `islands/…-096` + `fixtures/…-015` | **Tribulation Peak** | 3 + 3 |
 > | 9 | `islands/…-097` + `fixtures/…-016` | **Celestial Peak** | 3 + 3 |
 >
-> **Delivered, in review (do not redo, wait for our answer):** `Buildings-64-024` (Immortal Furnace), `Items-010`, `-011` (14 icons), `UI-027` (5 portraits), `UI-028` … `-031` (bar and building icons).
+> **Accepted and in game, do not redo:** `Buildings-64-024` (Immortal Furnace), `Items-010`, `-011` (14 icons), `UI-027` (5 portraits), `UI-028` … `-031` (bar, menu and building icons). Excellent work, no repairs.
 >
 > **Accepted and in game, do not redo:** `Islands-084` (Center paving), `Islands-085` (Mine key art), `-086`, `-087`, `-088`, `Props-64-006`, `-007`, `Sky-009` (sea base; the wisps layer was replaced in-house, nothing to redo).
 >
@@ -2614,5 +2614,5 @@ Intake: `node tools/art-intake/pull.js` (Drive `incoming/<category>/` -> `Assets
 | 2026-11-09 | **Requested (v6.49):** batch L1R3 (17 layer / base files, §3.9.8) and auto tiles AT1 (14 sheets + 3 side-face strips, §3.10) | to come: `incoming/buildings/Idle-Grounds-Layers-64-007.zip`, `incoming/creatures/Idle-Grounds-Layers-64-008.zip`, `incoming/islands/Idle-Grounds-Islands-071.zip` … `-074.zip` | requested (templates on Drive `feedback/autotile_*.png`) |
 | 2027-01-02 | **Art audit pilot reviewed in game, v6.57:** `island_{mine,center}_tex_{ground,patch}_256x256.png`, `island_{mine,center}_tex_cliff_256x96.png`, `zone_{wood,stone,clay,sand,water}_tex_128x128.png`, `deco_{center,mine}_{large_192x256_3f,medium_128x128_4f,small_64x64_6f}@64.png`, `sky_sea_base_1024x1024.png`; key art `keyart_mine_preview_960x540.png` | `incoming/islands/Idle-Grounds-Islands-085.zip` … `-088.zip`, `incoming/fixtures/Idle-Grounds-Props-64-006.zip`, `-007.zip`, `incoming/sky/Idle-Grounds-Sky-009.zip` (SHA256SUMS OK) | **accepted in game** (ground, patch, Mine cliff and sea base with in-house pixel fixes, script `tools/art-ref/textures/fix-textures.ps1`). Integrate: 0 assignments, 0 on the re-run, none of these keys unwired. Evidence `feedback/2027-01-02_world6_*.jpg`, details §3.11.12 |
 | 2027-01-02 | `sky_sea_wisps_1024x1024.png` | `incoming/sky/Idle-Grounds-Sky-009.zip` | **rejected** (concentric contour rings), replaced in-house from the sea's own crests; no redo. Delivered file: `docs/art/rejected/sky_sea_wisps_1024x1024_v1_REJECTED.png` |
-| 2027-01-02 | `Buildings-64-024`, `Items-010`, `-011`, `UI-027` … `-031` | `incoming/buildings`, `items`, `ui` | **delivered, in review** |
+| 2027-01-02 | `Buildings-64-024`, `Items-010`, `-011`, `UI-027` … `-031` reviewed in Play (`ui_sound_off`, `ui_motion_calm` as files only); 11 stray px cleared in `ui_bld_immortal_furnace` | `incoming/buildings`, `items`, `ui` | **all accepted**, in game |
 | 2027-01-02 | **Released (v6.57):** `Islands-089` … `-097`, `Props-64-008` … `-016` | to come | requested |

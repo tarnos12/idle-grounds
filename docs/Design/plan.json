@@ -727,10 +727,10 @@
         {
           "title": "Better art for everything that looks bad",
           "detail": "Owner 2027-01-02: \"Ask cahtgpt to generate better art for things that look bad\". Look at every Island, building, prop, NPC and icon in game, rank the worst, and request replacements from ChatGPT in ART-SPEC on Drive.",
-          "status": "in-progress",
+          "status": "waiting",
           "size": "L",
           "owner": "Claude",
-          "now": "Mine + Center ground, cliffs, props, fields and sky accepted; they appear when the smaller Islands are rebuilt. Icons still being checked; the other 9 Islands are requested"
+          "blockedBy": "First batch accepted (furnace, icons, portraits in the game; Mine + Center world art comes with the smaller Islands). ChatGPT: ground, cliffs and props for the other 9 Islands (Islands-089..097, Props-64-008..016)"
         },
         {
           "title": "Look fixes on our side: world",
